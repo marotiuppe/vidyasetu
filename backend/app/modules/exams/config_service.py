@@ -349,6 +349,7 @@ async def list_exams(
     actor: User,
     term_id: int | None,
     branch_id: int | None,
+    academic_year_id: int | None = None,
 ) -> list[ExamOut]:
     stmt = scope_exams(
         select(Exam, ExamTerm.name).join(ExamTerm, ExamTerm.id == Exam.term_id), Exam, actor
@@ -358,6 +359,8 @@ async def list_exams(
         stmt = stmt.where(Exam.branch_id == scoped_branch)
     if term_id is not None:
         stmt = stmt.where(Exam.term_id == term_id)
+    if academic_year_id is not None:
+        stmt = stmt.where(ExamTerm.academic_year_id == academic_year_id)
     rows = await db.execute(stmt.order_by(ExamTerm.sequence, Exam.name, Exam.id).limit(300))
     return [exam_out(exam, name) for exam, name in rows.all()]
 

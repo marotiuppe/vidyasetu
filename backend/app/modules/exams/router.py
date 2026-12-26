@@ -130,8 +130,9 @@ async def list_exams(
     actor: CurrentUser,
     term_id: Annotated[int | None, Query(ge=1)] = None,
     branch_id: BranchQuery = None,
+    academic_year_id: Annotated[int | None, Query(ge=1)] = None,
 ) -> list[ExamOut]:
-    return await service.list_exams(db, actor, term_id, branch_id)
+    return await service.list_exams(db, actor, term_id, branch_id, academic_year_id)
 
 
 @router.post(

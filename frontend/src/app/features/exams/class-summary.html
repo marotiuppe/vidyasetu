@@ -50,14 +50,16 @@
     <h2 class="card-title" id="summary-title">{{ s.exam.name }}</h2>
     <ul class="stat-strip">
       <li class="badge">
-        {{ i18n.t('exams.summary.students', { count: countText(s.student_count) }) }}
+        {{ i18n.t('exams.summary.students', { count: countText(s.students_count) }) }}
       </li>
       <li class="badge">
-        {{ i18n.t('exams.summary.average', { value: percentText(s.average) }) }}
+        {{ i18n.t('exams.summary.average', { value: percentText(s.overall.average_percent) }) }}
       </li>
-      <li class="badge">{{ i18n.t('exams.summary.highest', { value: numberText(s.highest) }) }}</li>
+      <li class="badge">
+        {{ i18n.t('exams.summary.highest', { value: percentText(s.overall.highest_percent) }) }}
+      </li>
       <li class="badge badge-danger">
-        {{ i18n.t('exams.summary.failed', { count: countText(s.fail_count) }) }}
+        {{ i18n.t('exams.summary.failed', { count: countText(s.overall.fail_count) }) }}
       </li>
     </ul>
 
@@ -81,8 +83,8 @@
             @for (sub of s.subjects; track sub.subject_id) {
               <tr>
                 <td>{{ sub.name }}</td>
-                <td class="num">{{ percentText(sub.average) }}</td>
-                <td class="num">{{ numberText(sub.highest) }}</td>
+                <td class="num">{{ percentText(sub.average_percent) }}</td>
+                <td class="num">{{ percentText(sub.highest_percent) }}</td>
                 <td class="num">{{ countText(sub.fail_count) }}</td>
               </tr>
             }

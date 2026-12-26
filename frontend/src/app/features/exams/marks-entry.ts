@@ -292,7 +292,7 @@ export class MarksEntry {
     const section = this.lookups.sections().find((s) => s.id === sectionId);
     if (!section) return;
     this.api.classSubjects(section.class_id).subscribe({
-      next: (res) => this.classSubjectIds.set(res.subject_ids),
+      next: (res) => this.classSubjectIds.set(res.subjects.map((s) => s.id)),
       error: (err: unknown) => this.error.set(apiErrorMessage(err)),
     });
   }

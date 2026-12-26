@@ -14,7 +14,7 @@ import { ClassSummary, Exam, ExamsApi } from '../../core/api/exams.api';
 import { I18n } from '../../core/i18n/i18n';
 import { FeeLookups } from '../fees/fee-lookups';
 import { ExamsNav } from './exams-nav';
-import { countText, fieldValue, numberText, percentText } from './exam-labels';
+import { countText, fieldValue, percentText } from './exam-labels';
 
 /** Class averages, highest marks and failures for one exam and section (staff only). */
 @Component({
@@ -29,7 +29,6 @@ export class ClassSummaryPage {
   private readonly lookups = inject(FeeLookups);
   protected readonly i18n = inject(I18n);
 
-  protected readonly numberText = numberText;
   protected readonly percentText = percentText;
   protected readonly countText = countText;
 

@@ -68,7 +68,8 @@ export interface SubjectInput {
 
 export interface ClassSubjects {
   class_id: number;
-  subject_ids: number[];
+  class_name: string;
+  subjects: Subject[];
 }
 
 export interface Exam {
@@ -292,17 +293,19 @@ export interface ResultQuery {
 export interface ClassSubjectSummary {
   subject_id: number;
   name: string;
-  average: Decimal | null;
-  highest: Decimal | null;
+  average_percent: Decimal | null;
+  highest_percent: Decimal | null;
   fail_count: number;
 }
 
 export interface ClassSummary {
-  exam: Exam;
-  student_count: number;
-  average: Decimal | null;
-  highest: Decimal | null;
-  fail_count: number;
+  exam: { id: number; name: string };
+  students_count: number;
+  overall: {
+    average_percent: Decimal | null;
+    highest_percent: Decimal | null;
+    fail_count: number;
+  };
   subjects: ClassSubjectSummary[];
 }
 

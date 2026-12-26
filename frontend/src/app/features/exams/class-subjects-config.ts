@@ -74,7 +74,7 @@ export class ClassSubjectsConfig {
     this.loading.set(true);
     this.api.classSubjects(id).subscribe({
       next: (res) => {
-        this.selected.set(new Set(res.subject_ids));
+        this.selected.set(new Set(res.subjects.map((s) => s.id)));
         this.loading.set(false);
       },
       error: (err: unknown) => {
