@@ -11,9 +11,9 @@ Reference notes about the first school using this system. The application itself
 | Map | https://www.mappls.com/y5abcv (about 19.1712 N, 77.2968 E) |
 | Established | 1987 (per public listing) |
 | Management | Private aided (per public listing) |
-| Classes | 1st to 10th, split into two branches (below) |
+| Classes | 1st to 10th: primary 1 to 4, secondary 5 to 10 |
 | Medium | Marathi (per public listing); the app supports English and Marathi |
-| Board | CBSE rules are the app default. Public listings say State Board, so **confirm with the school**. |
+| Board | CBSE rules are the app default. The state board's SSC March 2022 result list includes this school, so it follows the Maharashtra State Board; **confirm the report card pattern with the school**. |
 | Academic year | Starts in April |
 | UDISE code | 27151703405 |
 | Library | About 630 books (per listing) |
@@ -31,8 +31,8 @@ The school runs two branches with **separate timings and separate management**. 
 
 | Branch | Classes | Timings | Management |
 |---|---|---|---|
-| Primary | 1 to 5 | *to be filled* | *to be filled* |
-| Secondary | 6 to 10 | *to be filled* | *to be filled* |
+| Primary | 1 to 4 | *to be filled* | *to be filled* |
+| Secondary | 5 to 10 | *to be filled* | *to be filled* |
 
 ## Local reference material (not committed)
 
