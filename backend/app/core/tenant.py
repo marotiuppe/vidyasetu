@@ -12,6 +12,7 @@ from app.modules.branches.models import Branch
 from app.modules.exams.models import GradeScale
 from app.modules.notices.models import Notice, TargetType
 from app.modules.promotion.models import PromotionBatch, PromotionItem
+from app.modules.staff.models import LeaveRequest
 from app.modules.students.models import Enrollment, Guardian, Student, StudentStatus
 from app.modules.users.models import Role, User
 
@@ -19,6 +20,15 @@ from app.modules.users.models import Role, User
 EXAM_STAFF = frozenset(
     {Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER, Role.TEACHER, Role.CLERK}
 )
+# Staff who see the staff directory of their school or branch (the owner: whole school).
+# The accountant is included: salary lines are set from a staff member's record.
+STAFF_DIRECTORY_ROLES = frozenset(
+    {Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER, Role.CLERK, Role.ACCOUNTANT}
+)
+# Staff who handle payroll (salary lines, runs, payslips) of their school or branch.
+PAYROLL_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.ACCOUNTANT})
+# Staff who may decide leave requests (who may decide whom is decided in the staff service).
+LEAVE_DECIDER_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER})
 
 type AnySelect = Select[*tuple[Any, ...]]
 
@@ -173,6 +183,47 @@ def scope_holidays(stmt: AnySelect, user: User) -> AnySelect:
     if user.branch_id is None:
         return stmt.where(Holiday.branch_id.is_(None))
     return stmt.where(or_(Holiday.branch_id.is_(None), Holiday.branch_id == user.branch_id))
+
+
+def scope_staff_directory(stmt: AnySelect, user: User) -> AnySelect:
+    """Staff directory (any select that includes `User`): the owner sees the school, the other
+    directory roles their branch. A branch-level user without a branch sees nothing."""
+    if user.role not in STAFF_DIRECTORY_ROLES or user.school_id is None:
+        return stmt.where(false())
+    stmt = stmt.where(User.school_id == user.school_id)
+    if user.role == Role.SCHOOL_OWNER:
+        return stmt
+    if user.branch_id is None:
+        return stmt.where(false())
+    return stmt.where(User.branch_id == user.branch_id)
+
+
+def scope_payroll(stmt: AnySelect, model: Any, user: User) -> AnySelect:
+    """Payroll data of a model with school_id and branch_id (users too). Only payroll roles: the
+    owner sees the whole school, management and accountants their branch. Everyone else gets
+    nothing here (staff reach their own payslips through the staff service)."""
+    if user.role not in PAYROLL_ROLES or user.school_id is None:
+        return stmt.where(false())
+    stmt = stmt.where(model.school_id == user.school_id)
+    if user.role == Role.SCHOOL_OWNER:
+        return stmt
+    if user.branch_id is None:
+        return stmt.where(false())
+    return stmt.where(model.branch_id == user.branch_id)
+
+
+def scope_leave_requests(stmt: AnySelect, user: User) -> AnySelect:
+    """Leave requests the user may see: their own; management and headmasters also their
+    branch's; the school owner the whole school. Other roles see only their own."""
+    if user.school_id is None or user.role in (Role.SUPER_ADMIN, Role.PARENT, Role.STUDENT):
+        return stmt.where(false())
+    stmt = stmt.where(LeaveRequest.school_id == user.school_id)
+    if user.role == Role.SCHOOL_OWNER:
+        return stmt
+    own = LeaveRequest.user_id == user.id
+    if user.role in (Role.MANAGEMENT, Role.HEADMASTER) and user.branch_id is not None:
+        return stmt.where(or_(own, LeaveRequest.branch_id == user.branch_id))
+    return stmt.where(own)
 
 
 def notice_manager_clause(user: User) -> Any:

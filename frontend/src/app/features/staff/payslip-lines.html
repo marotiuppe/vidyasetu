@@ -1,0 +1,51 @@
+<div class="table-wrap">
+  <table class="staff-table">
+    <thead>
+      <tr>
+        <th scope="col">{{ i18n.t('staff.salary.lineName') }}</th>
+        <th scope="col">{{ i18n.t('staff.salary.lineKind') }}</th>
+        <th scope="col" class="num">{{ i18n.t('staff.salary.lineAmount') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of slip().lines; track $index) {
+        <tr>
+          <td>{{ line.name }}</td>
+          <td>{{ i18n.t(kindKey(line.kind)) }}</td>
+          <td class="num">{{ formatPaise(line.amount_paise) }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="3" class="empty">{{ i18n.t('staff.salary.empty') }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<dl class="facts pad-top">
+  <div>
+    <dt>{{ i18n.t('staff.pay.gross') }}</dt>
+    <dd>{{ formatPaise(slip().gross_paise) }}</dd>
+  </div>
+  <div>
+    <dt>{{ i18n.t('staff.pay.deductions') }}</dt>
+    <dd>{{ formatPaise(slip().deductions_paise) }}</dd>
+  </div>
+  <div>
+    <dt>{{ i18n.t('staff.pay.unpaidDays') }}</dt>
+    <dd>{{ daysText(slip().unpaid_half_days, i18n.lang()) }}</dd>
+  </div>
+  <div>
+    <dt>{{ i18n.t('staff.pay.lossOfPay') }}</dt>
+    <dd>{{ formatPaise(slip().loss_of_pay_paise) }}</dd>
+  </div>
+  <div>
+    <dt>{{ i18n.t('staff.pay.net') }}</dt>
+    <dd>{{ formatPaise(slip().net_paise) }}</dd>
+  </div>
+  <div>
+    <dt>{{ i18n.t('staff.pay.paidOn') }}</dt>
+    <dd>{{ paidText(slip()) }}</dd>
+  </div>
+</dl>

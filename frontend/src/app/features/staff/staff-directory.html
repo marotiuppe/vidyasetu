@@ -1,0 +1,106 @@
+<section class="card" aria-labelledby="directory-title">
+  <h2 class="card-title" id="directory-title">{{ i18n.t('staff.directory.title') }}</h2>
+  <p class="hint">{{ i18n.t('staff.directory.hint') }}</p>
+
+  <div class="toolbar" role="search">
+    <label class="field">
+      {{ i18n.t('staff.directory.search') }}
+      <input
+        class="input"
+        type="search"
+        autocomplete="off"
+        [placeholder]="i18n.t('staff.directory.searchPlaceholder')"
+        [value]="filters().q"
+        (input)="onSearch($event)"
+      />
+    </label>
+    @if (canPickBranch) {
+      <label class="field">
+        {{ i18n.t('staff.branch') }}
+        <select class="input" (change)="onBranch($event)">
+          <option value="0" [selected]="filters().branchId === 0">
+            {{ i18n.t('staff.allBranches') }}
+          </option>
+          @for (b of branches(); track b.id) {
+            <option [value]="b.id" [selected]="filters().branchId === b.id">{{ b.name }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('staff.directory.empty') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('staff.directory.name') }}</th>
+            <th scope="col">{{ i18n.t('staff.directory.role') }}</th>
+            <th scope="col">{{ i18n.t('staff.directory.designation') }}</th>
+            <th scope="col">{{ i18n.t('staff.directory.code') }}</th>
+            @if (canPickBranch) {
+              <th scope="col">{{ i18n.t('staff.branch') }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of items(); track m.user_id) {
+            <tr>
+              <td>
+                <a class="row-link" [routerLink]="['/staff/directory', m.user_id]">
+                  {{ m.full_name }}
+                </a>
+                <span class="sub">{{ m.username }}</span>
+              </td>
+              <td>{{ i18n.t(roleKeys[m.role]) }}</td>
+              <td>
+                {{ m.designation || '—' }}
+                @if (m.department) {
+                  <span class="sub">{{ m.department }}</span>
+                }
+              </td>
+              <td>{{ m.employee_code || '—' }}</td>
+              @if (canPickBranch) {
+                <td>{{ m.branch_name || '—' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager" [attr.aria-label]="i18n.t('staff.directory.title')">
+      <span>{{ i18n.t('staff.range', { from: from(), to: to(), total: total() }) }}</span>
+      <span class="row-actions">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="filters().page <= 1"
+          (click)="prev()"
+        >
+          {{ i18n.t('staff.prev') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="to() >= total()"
+          (click)="next()"
+        >
+          {{ i18n.t('staff.next') }}
+        </button>
+      </span>
+    </nav>
+  }
+</section>
+
+<sms-drawer [open]="detailOpen()" (closed)="closeDetail()">
+  <router-outlet (activate)="detailOpen.set(true)" (deactivate)="detailClosed()" />
+</sms-drawer>

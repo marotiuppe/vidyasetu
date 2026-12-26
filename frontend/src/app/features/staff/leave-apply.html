@@ -1,0 +1,66 @@
+<section class="card" aria-labelledby="apply-title">
+  <h2 class="card-title" id="apply-title">{{ i18n.t('staff.leave.apply') }}</h2>
+  <p class="hint">{{ i18n.t('staff.leave.applyHint') }}</p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+  } @else if (types().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('staff.leave.noTypes') }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="form-grid">
+        <label class="field">
+          {{ i18n.t('staff.leave.type') }}
+          <select class="input" formControlName="leave_type_id">
+            @for (t of types(); track t.id) {
+              <option [ngValue]="t.id">{{ optionText(t) }}</option>
+            }
+          </select>
+          @if (fieldError(form.controls.leave_type_id); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </label>
+        <label class="field">
+          {{ i18n.t('staff.leave.fromDate') }}
+          <input class="input" type="date" formControlName="from_date" />
+        </label>
+        <label class="field">
+          {{ i18n.t('staff.leave.toDate') }}
+          <input class="input" type="date" formControlName="to_date" />
+        </label>
+        <label class="field check">
+          <input
+            type="checkbox"
+            formControlName="half_day"
+            [attr.disabled]="singleDay() ? null : true"
+          />
+          {{ i18n.t('staff.leave.halfDay') }}
+        </label>
+      </div>
+      <p class="hint">
+        {{ i18n.t(singleDay() ? 'staff.leave.halfDayHint' : 'staff.leave.halfDayOnlyOneDay') }}
+      </p>
+
+      <label class="field">
+        {{ i18n.t('staff.leave.reason') }}
+        <textarea class="input" rows="3" maxlength="500" formControlName="reason"></textarea>
+        @if (fieldError(form.controls.reason); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ busy() ? i18n.t('staff.saving') : i18n.t('staff.leave.submit') }}
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="cancelled.emit()">
+          {{ i18n.t('staff.cancel') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

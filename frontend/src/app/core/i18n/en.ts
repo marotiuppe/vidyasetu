@@ -13,6 +13,7 @@ import { EN_FEES_TOOLS } from './en.fees-tools';
 import { EN_TOOLS } from './en.tools';
 import { EN_EXAMS } from './en.exams';
 import { EN_TIMETABLE } from './en.timetable';
+import { EN_STAFF } from './en.staff';
 
 /** English UI strings for the Settings area. English is the fallback for every language. */
 export const EN: Record<string, string> = {
@@ -31,6 +32,7 @@ export const EN: Record<string, string> = {
   ...EN_TOOLS,
   ...EN_EXAMS,
   ...EN_TIMETABLE,
+  ...EN_STAFF,
   'nav.settings': 'Settings',
   'settings.choice.en': 'English',
   'settings.choice.mr': 'मराठी',

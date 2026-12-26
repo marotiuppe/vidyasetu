@@ -65,3 +65,41 @@ export const TIMETABLE_MY_ROLES: Role[] = ['teacher', 'parent', 'student'];
 export const HOMEWORK_STAFF_ROLES: Role[] = [...TIMETABLE_CONFIG_ROLES, 'teacher', 'clerk'];
 export const HOMEWORK_WRITE_ROLES: Role[] = [...TIMETABLE_CONFIG_ROLES, 'teacher'];
 export const HOMEWORK_ROLES: Role[] = [...HOMEWORK_STAFF_ROLES, 'parent', 'student'];
+
+/** Staff module pages (directory, leave, payroll, payslips): every staff role and the school owner. */
+export const STAFF_PAGE_ROLES: Role[] = [
+  'school_owner',
+  'management',
+  'headmaster',
+  'teacher',
+  'accountant',
+  'clerk',
+];
+/** Staff directory: read-only for the setup roles and clerks. */
+export const STAFF_DIRECTORY_ROLES: Role[] = [
+  'school_owner',
+  'management',
+  'headmaster',
+  'clerk',
+  'accountant',
+];
+/** Edit a staff member's profile (UX only; the backend enforces it). */
+export const STAFF_PROFILE_WRITE_ROLES: Role[] = ['school_owner', 'management'];
+/** Staff who have their own leave balance and can apply (the school owner is not staff). */
+export const STAFF_MEMBER_ROLES: Role[] = [
+  'management',
+  'headmaster',
+  'teacher',
+  'accountant',
+  'clerk',
+];
+/** Approve or reject leave, and see the approvals list. */
+export const LEAVE_APPROVER_ROLES: Role[] = ['school_owner', 'management', 'headmaster'];
+/** Create and edit leave types. */
+export const LEAVE_TYPE_WRITE_ROLES: Role[] = ['school_owner'];
+/** Salary lines and payroll runs. */
+export const PAYROLL_ROLES: Role[] = ['school_owner', 'management', 'accountant'];
+/** Finalise a payroll run (finalised runs are never reopened). */
+export const PAYROLL_FINALISE_ROLES: Role[] = ['school_owner', 'management'];
+/** Own payslips (the school owner is not staff). */
+export const PAYSLIP_ROLES: Role[] = ['management', 'headmaster', 'teacher', 'accountant', 'clerk'];

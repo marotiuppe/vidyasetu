@@ -1,0 +1,119 @@
+<section class="card" aria-labelledby="runs-title">
+  <div class="card-head">
+    <h2 class="card-title" id="runs-title">{{ i18n.t('staff.pay.runs') }}</h2>
+    <button type="button" class="btn btn-primary btn-sm" (click)="openNew()">
+      <sms-icon name="plus" [size]="16" />
+      {{ i18n.t('staff.pay.newRun') }}
+    </button>
+  </div>
+  <p class="hint">{{ i18n.t('staff.pay.runsHint') }}</p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+  } @else if (runs().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('staff.pay.empty') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('staff.pay.month') }}</th>
+            @if (canPickBranch) {
+              <th scope="col">{{ i18n.t('staff.branch') }}</th>
+            }
+            <th scope="col">{{ i18n.t('staff.pay.status') }}</th>
+            <th scope="col" class="num">{{ i18n.t('staff.pay.staffCount') }}</th>
+            <th scope="col" class="num">{{ i18n.t('staff.pay.netTotal') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of runs(); track r.id) {
+            <tr>
+              <td>
+                <a class="row-link" [routerLink]="['/staff/payroll', r.id]">
+                  {{ monthLabel(r.year, r.month, i18n.lang()) }}
+                </a>
+              </td>
+              @if (canPickBranch) {
+                <td>{{ r.branch_name }}</td>
+              }
+              <td>
+                <span class="badge" [class]="statusBadge(r.status)">{{
+                  i18n.t(statusKey(r.status))
+                }}</span>
+              </td>
+              <td class="num">{{ r.staff_count }}</td>
+              <td class="num">{{ formatPaise(r.net_total_paise) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (creating()) {
+  <sms-drawer (closed)="closeNew()">
+    <section class="card" aria-labelledby="new-run-title">
+      <h2 class="card-title" id="new-run-title">{{ i18n.t('staff.pay.newRun') }}</h2>
+      <p class="hint">{{ i18n.t('staff.pay.newRunHint') }}</p>
+      @if (formError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="saveNew()" novalidate>
+        <div class="form-grid">
+          <label class="field">
+            {{ i18n.t('staff.pay.month') }}
+            <select class="input" formControlName="month">
+              @for (m of months; track m) {
+                <option [ngValue]="m">{{ monthName(m, i18n.lang()) }}</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            {{ i18n.t('staff.pay.year') }}
+            <input
+              class="input"
+              type="number"
+              min="2000"
+              max="2100"
+              step="1"
+              inputmode="numeric"
+              formControlName="year"
+            />
+            @if (fieldError(form.controls.year); as msg) {
+              <span class="field-error">{{ msg }}</span>
+            }
+          </label>
+          @if (canPickBranch) {
+            <label class="field">
+              {{ i18n.t('staff.branch') }}
+              <select class="input" formControlName="branch_id">
+                <option [ngValue]="0">{{ i18n.t('staff.pay.chooseBranch') }}</option>
+                @for (b of branches(); track b.id) {
+                  <option [ngValue]="b.id">{{ b.name }}</option>
+                }
+              </select>
+            </label>
+          }
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
+            {{ busy() ? i18n.t('staff.saving') : i18n.t('staff.pay.create') }}
+          </button>
+          <button type="button" class="btn btn-ghost" (click)="closeNew()">
+            {{ i18n.t('staff.cancel') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </sms-drawer>
+}
+
+<sms-drawer [open]="detailOpen()" (closed)="closeDetail()">
+  <router-outlet (activate)="detailOpen.set(true)" (deactivate)="detailClosed()" />
+</sms-drawer>

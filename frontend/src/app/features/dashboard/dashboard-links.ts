@@ -39,6 +39,7 @@ const TARGETS: Record<string, Target> = {
   '/schools': { roles: ['super_admin'] },
   '/branches': { roles: BRANCH_CREATOR_ROLES },
   '/users': { roles: USER_ADMINS },
+  '/staff/leave': { roles: STAFF, feature: 'staff' },
   '/setup': { roles: SETUP_ROLES },
   '/students': { roles: STAFF, feature: 'students' },
   '/students/new': { roles: STUDENT_WRITER_ROLES, feature: 'students' },
@@ -91,6 +92,7 @@ export const STAT_LINKS: Record<string, string> = {
   my_periods_today: '/timetable/my',
   my_homework: '/homework',
   not_enrolled: '/students',
+  pending_leave: '/staff/leave',
 };
 
 export const STAT_ICONS: Record<string, IconName> = {
@@ -109,6 +111,7 @@ export const STAT_ICONS: Record<string, IconName> = {
   my_periods_today: 'calendar',
   my_homework: 'book',
   not_enrolled: 'users',
+  pending_leave: 'idcard',
 };
 
 /** Stats where the value is "marked of total" and a total of 0 means nothing is marked yet. */

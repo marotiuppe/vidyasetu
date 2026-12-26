@@ -129,6 +129,7 @@ export const EN_APP: Record<string, string> = {
   'app.dash.stat.sections_unmarked': 'Sections not marked today',
   'app.dash.stat.my_periods_today': 'My periods today',
   'app.dash.stat.my_homework': 'My homework',
+  'app.dash.stat.pending_leave': 'Leave awaiting you',
   'app.dash.stat.not_enrolled': 'Not yet in a section',
   'app.dash.children': 'Your children',
   'app.dash.myRecord': 'Your record',

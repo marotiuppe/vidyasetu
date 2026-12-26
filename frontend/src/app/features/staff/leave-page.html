@@ -1,0 +1,220 @@
+<div class="stack">
+  @if (isStaff) {
+    <section class="card" aria-labelledby="balances-title">
+      <div class="card-head">
+        <h2 class="card-title" id="balances-title">{{ i18n.t('staff.leave.balances') }}</h2>
+        <button type="button" class="btn btn-primary btn-sm" (click)="applying.set(true)">
+          <sms-icon name="plus" [size]="16" />
+          {{ i18n.t('staff.leave.apply') }}
+        </button>
+      </div>
+      <p class="hint">{{ i18n.t('staff.leave.balancesHint') }}</p>
+
+      @if (balancesError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      } @else if (balances().length === 0) {
+        <p class="empty" role="status">{{ i18n.t('staff.leave.noTypes') }}</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('staff.leave.type') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.leave.total') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.leave.used') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.leave.remaining') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of balances(); track b.leave_type_id) {
+                <tr>
+                  <td>
+                    {{ b.name }}
+                    <span class="sub">{{
+                      i18n.t(b.is_paid ? 'staff.leave.paid' : 'staff.leave.unpaid')
+                    }}</span>
+                  </td>
+                  <td class="num">
+                    {{ b.is_paid ? daysText(b.total_half_days, i18n.lang()) : '—' }}
+                  </td>
+                  <td class="num">{{ daysText(b.used_half_days, i18n.lang()) }}</td>
+                  <td class="num">
+                    {{ b.is_paid ? daysText(b.remaining_half_days, i18n.lang()) : '—' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="mine-title">
+      <h2 class="card-title" id="mine-title">{{ i18n.t('staff.leave.mine') }}</h2>
+      @if (mineError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+      @if (mineLoading()) {
+        <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+      } @else if (mine().length === 0) {
+        <p class="empty" role="status">{{ i18n.t('staff.leave.mineEmpty') }}</p>
+      } @else {
+        <ul class="rows">
+          @for (r of mine(); track r.id) {
+            <li class="row">
+              <span class="row-main">
+                <button type="button" class="row-link link-button" (click)="selected.set(r)">
+                  {{ r.leave_type_name }} · {{ dates(r) }}
+                </button>
+                <span class="row-sub">
+                  {{
+                    i18n.t(r.half_days === 2 ? 'staff.leave.oneDay' : 'staff.leave.daysCount', {
+                      count: daysText(r.half_days, i18n.lang()),
+                    })
+                  }}
+                  @if (r.half_day) {
+                    · {{ i18n.t('staff.leave.halfDayTag') }}
+                  }
+                </span>
+              </span>
+              <span class="badge" [class]="statusBadge(r.status)">{{
+                i18n.t(statusKey(r.status))
+              }}</span>
+            </li>
+          }
+        </ul>
+        <nav class="pager" [attr.aria-label]="i18n.t('staff.leave.mine')">
+          <span>{{ rangeText(minePage(), mineTotal(), mine().length) }}</span>
+          <span class="row-actions">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="minePage() <= 1"
+              (click)="page('mine', -1)"
+            >
+              {{ i18n.t('staff.prev') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="minePage() * pageSize >= mineTotal()"
+              (click)="page('mine', 1)"
+            >
+              {{ i18n.t('staff.next') }}
+            </button>
+          </span>
+        </nav>
+      }
+    </section>
+  }
+
+  @if (isApprover) {
+    <section class="card" aria-labelledby="approvals-title">
+      <div class="card-head">
+        <h2 class="card-title" id="approvals-title">{{ i18n.t('staff.leave.approvals') }}</h2>
+        <label class="field inline-field">
+          {{ i18n.t('staff.leave.statusFilter') }}
+          <select class="input" (change)="onApprovalsStatus($event)">
+            <option value="" [selected]="approvalsStatus() === ''">
+              {{ i18n.t('staff.leave.status.all') }}
+            </option>
+            @for (s of statuses; track s) {
+              <option [value]="s" [selected]="approvalsStatus() === s">
+                {{ i18n.t(statusKey(s)) }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+      @if (approvalsError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+      @if (approvalsLoading()) {
+        <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+      } @else if (approvals().length === 0) {
+        <p class="empty" role="status">{{ i18n.t('staff.leave.approvalsEmpty') }}</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('staff.leave.person') }}</th>
+                <th scope="col">{{ i18n.t('staff.leave.type') }}</th>
+                <th scope="col">{{ i18n.t('staff.leave.dates') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.leave.days') }}</th>
+                <th scope="col">{{ i18n.t('staff.leave.statusCol') }}</th>
+                <th scope="col">
+                  <span class="sr-only">{{ i18n.t('staff.actions') }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of approvals(); track r.id) {
+                <tr>
+                  <td>{{ r.full_name }}</td>
+                  <td>{{ r.leave_type_name }}</td>
+                  <td>
+                    {{ dates(r) }}
+                    @if (r.half_day) {
+                      <span class="sub">{{ i18n.t('staff.leave.halfDayTag') }}</span>
+                    }
+                  </td>
+                  <td class="num">{{ daysText(r.half_days, i18n.lang()) }}</td>
+                  <td>
+                    <span class="badge" [class]="statusBadge(r.status)">{{
+                      i18n.t(statusKey(r.status))
+                    }}</span>
+                  </td>
+                  <td class="actions">
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="selected.set(r)">
+                      {{ r.can_decide ? i18n.t('staff.leave.review') : i18n.t('staff.leave.view') }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <nav class="pager" [attr.aria-label]="i18n.t('staff.leave.approvals')">
+          <span>{{ rangeText(approvalsPage(), approvalsTotal(), approvals().length) }}</span>
+          <span class="row-actions">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="approvalsPage() <= 1"
+              (click)="page('approvals', -1)"
+            >
+              {{ i18n.t('staff.prev') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="approvalsPage() * pageSize >= approvalsTotal()"
+              (click)="page('approvals', 1)"
+            >
+              {{ i18n.t('staff.next') }}
+            </button>
+          </span>
+        </nav>
+      }
+    </section>
+  }
+
+  <sms-leave-types [canWrite]="isOwner" />
+</div>
+
+@if (applying()) {
+  <sms-drawer (closed)="applying.set(false)">
+    <sms-leave-apply
+      [balances]="balances()"
+      (saved)="changed()"
+      (cancelled)="applying.set(false)"
+    />
+  </sms-drawer>
+}
+
+@if (selected(); as leave) {
+  <sms-drawer (closed)="selected.set(null)">
+    <sms-leave-detail [leave]="leave" (changed)="changed()" />
+  </sms-drawer>
+}

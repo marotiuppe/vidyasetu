@@ -1,0 +1,167 @@
+@if (loading()) {
+  <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+} @else if (notFound()) {
+  <p class="empty" role="alert">{{ i18n.t('staff.run.notFound') }}</p>
+} @else if (run(); as r) {
+  <div class="stack">
+    <header>
+      <h2 class="card-title" id="run-title">{{ title(r) }}</h2>
+      <p class="row-sub">
+        {{ r.branch_name }} ·
+        <span class="badge" [class]="statusBadge(r.status)">{{ i18n.t(statusKey(r.status)) }}</span>
+      </p>
+    </header>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+    <div aria-live="polite">
+      @if (notice(); as message) {
+        <p class="notice" role="status">{{ message }}</p>
+      }
+    </div>
+
+    <section class="card" aria-labelledby="run-summary-title">
+      <h3 class="card-title" id="run-summary-title">{{ i18n.t('staff.run.summary') }}</h3>
+      <dl class="facts">
+        <div>
+          <dt>{{ i18n.t('staff.pay.staffCount') }}</dt>
+          <dd>{{ r.staff_count }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('staff.pay.netTotal') }}</dt>
+          <dd>{{ formatPaise(r.net_total_paise) }}</dd>
+        </div>
+      </dl>
+
+      @if (r.status === 'draft') {
+        <p class="hint pad-top">{{ i18n.t('staff.run.draftHint') }}</p>
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            [disabled]="busy()"
+            (click)="regenerate()"
+          >
+            {{ i18n.t('staff.run.regenerate') }}
+          </button>
+          @if (canFinalise) {
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              [disabled]="busy() || r.payslips.length === 0"
+              (click)="finalise()"
+            >
+              {{ i18n.t('staff.run.finalise') }}
+            </button>
+          }
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy()" (click)="remove()">
+            {{ i18n.t('staff.run.delete') }}
+          </button>
+        </div>
+      } @else {
+        <p class="hint pad-top">{{ i18n.t('staff.run.finalisedHint') }}</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="payslips-title">
+      <h3 class="card-title" id="payslips-title">{{ i18n.t('staff.run.payslips') }}</h3>
+      @if (r.payslips.length === 0) {
+        <p class="empty" role="status">{{ i18n.t('staff.run.noPayslips') }}</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('staff.directory.name') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.pay.gross') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.pay.deductions') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.pay.unpaidDays') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.pay.lossOfPay') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.pay.net') }}</th>
+                <th scope="col">{{ i18n.t('staff.pay.paidOn') }}</th>
+                <th scope="col">
+                  <span class="sr-only">{{ i18n.t('staff.actions') }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of r.payslips; track p.id) {
+                <tr>
+                  <td>{{ p.full_name }}</td>
+                  <td class="num">{{ formatPaise(p.gross_paise) }}</td>
+                  <td class="num">{{ formatPaise(p.deductions_paise) }}</td>
+                  <td class="num">{{ daysText(p.unpaid_half_days, i18n.lang()) }}</td>
+                  <td class="num">{{ formatPaise(p.loss_of_pay_paise) }}</td>
+                  <td class="num">{{ formatPaise(p.net_paise) }}</td>
+                  <td>{{ paidOn(p) }}</td>
+                  <td class="actions">
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      [attr.aria-expanded]="openId() === p.id"
+                      [attr.aria-label]="i18n.t('staff.run.detailsNamed', { name: p.full_name })"
+                      (click)="toggle(p)"
+                    >
+                      {{
+                        openId() === p.id ? i18n.t('staff.run.hide') : i18n.t('staff.run.details')
+                      }}
+                    </button>
+                  </td>
+                </tr>
+                @if (openId() === p.id) {
+                  <tr class="open-row">
+                    <td colspan="8">
+                      <sms-payslip-lines [slip]="p" />
+
+                      @if (r.status === 'finalised') {
+                        <div class="form-actions">
+                          <button type="button" class="btn btn-ghost btn-sm" (click)="download(p)">
+                            {{ i18n.t('staff.pay.pdf') }}
+                          </button>
+                        </div>
+                        @if (!p.paid_on) {
+                          <form
+                            class="pad-top"
+                            [formGroup]="paidForm"
+                            (ngSubmit)="markPaid(p)"
+                            novalidate
+                          >
+                            <h4 class="card-title">{{ i18n.t('staff.pay.markPaid') }}</h4>
+                            <div class="form-grid">
+                              <label class="field">
+                                {{ i18n.t('staff.pay.paidDate') }}
+                                <input class="input" type="date" formControlName="paid_on" />
+                              </label>
+                              <label class="field">
+                                {{ i18n.t('staff.pay.mode') }}
+                                <select class="input" formControlName="payment_mode">
+                                  @for (m of modes; track m) {
+                                    <option [ngValue]="m">{{ i18n.t(modeKey(m)) }}</option>
+                                  }
+                                </select>
+                              </label>
+                            </div>
+                            <div class="form-actions">
+                              <button
+                                type="submit"
+                                class="btn btn-primary btn-sm"
+                                [disabled]="busy()"
+                              >
+                                {{ i18n.t('staff.pay.markPaidConfirm') }}
+                              </button>
+                            </div>
+                          </form>
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+}

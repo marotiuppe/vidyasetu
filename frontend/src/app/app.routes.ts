@@ -1,3 +1,4 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
 import {
@@ -15,12 +16,17 @@ import {
   FEE_MANAGER_ROLES,
   FEE_VIEW_ROLES,
   HOMEWORK_ROLES,
+  PAYROLL_ROLES,
+  PAYSLIP_ROLES,
   PRIVACY_ADMIN_ROLES,
   PROMOTION_ROLES,
+  STAFF_DIRECTORY_ROLES,
+  STAFF_PAGE_ROLES,
   STUDENT_WRITER_ROLES,
   TIMETABLE_CONFIG_ROLES,
   TIMETABLE_MY_ROLES,
 } from './core/auth/permissions';
+import { AuthService } from './core/auth/auth.service';
 import { moduleGuard } from './core/api/module.guard';
 
 const LEGAL_CHILDREN: Routes = [
@@ -293,6 +299,65 @@ export const routes: Routes = [
         data: { title: 'Homework', titleKey: 'homework.nav' },
         canActivate: [roleGuard(...HOMEWORK_ROLES), moduleGuard('homework')],
         loadComponent: () => import('./features/homework/homework').then((m) => m.HomeworkPage),
+      },
+      {
+        path: 'staff',
+        data: { title: 'Staff', titleKey: 'staff.nav' },
+        canActivate: [roleGuard(...STAFF_PAGE_ROLES), moduleGuard('staff')],
+        loadComponent: () => import('./features/staff/staff').then((m) => m.StaffPage),
+        children: [
+          {
+            // Land on the first tab this role may open.
+            path: '',
+            pathMatch: 'full',
+            redirectTo: () => {
+              const auth = inject(AuthService);
+              if (auth.hasRole(...STAFF_DIRECTORY_ROLES)) return '/staff/directory';
+              if (auth.hasRole(...PAYROLL_ROLES)) return '/staff/payroll';
+              return '/staff/leave';
+            },
+          },
+          {
+            path: 'directory',
+            data: { title: 'Directory', titleKey: 'staff.tab.directory' },
+            canActivate: [roleGuard(...STAFF_DIRECTORY_ROLES)],
+            loadComponent: () =>
+              import('./features/staff/staff-directory').then((m) => m.StaffDirectory),
+            children: [
+              {
+                path: ':userId',
+                data: { title: 'Staff profile', titleKey: 'staff.crumb.profile' },
+                loadComponent: () =>
+                  import('./features/staff/staff-detail').then((m) => m.StaffDetail),
+              },
+            ],
+          },
+          {
+            path: 'leave',
+            data: { title: 'Leave', titleKey: 'staff.tab.leave' },
+            loadComponent: () => import('./features/staff/leave-page').then((m) => m.LeavePage),
+          },
+          {
+            path: 'payroll',
+            data: { title: 'Payroll', titleKey: 'staff.tab.payroll' },
+            canActivate: [roleGuard(...PAYROLL_ROLES)],
+            loadComponent: () => import('./features/staff/payroll-page').then((m) => m.PayrollPage),
+            children: [
+              {
+                path: ':id',
+                data: { title: 'Payroll run', titleKey: 'staff.crumb.run' },
+                loadComponent: () =>
+                  import('./features/staff/payroll-run').then((m) => m.PayrollRunPanel),
+              },
+            ],
+          },
+          {
+            path: 'payslips',
+            data: { title: 'My payslips', titleKey: 'staff.tab.payslips' },
+            canActivate: [roleGuard(...PAYSLIP_ROLES)],
+            loadComponent: () => import('./features/staff/my-payslips').then((m) => m.MyPayslips),
+          },
+        ],
       },
       {
         path: 'setup',

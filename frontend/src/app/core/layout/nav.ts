@@ -5,6 +5,7 @@ import {
   HOMEWORK_ROLES,
   PRIVACY_ADMIN_ROLES,
   PROMOTION_ROLES,
+  STAFF_PAGE_ROLES,
   TIMETABLE_CONFIG_ROLES,
   TIMETABLE_MY_ROLES,
 } from '../auth/permissions';
@@ -137,6 +138,14 @@ export const NAV_ITEMS: NavItem[] = [
     icon: 'wallet',
     roles: FEE_USERS,
     feature: 'fees',
+  },
+  {
+    label: 'Staff',
+    labelKey: 'staff.nav',
+    path: '/staff',
+    icon: 'idcard',
+    roles: STAFF_PAGE_ROLES,
+    feature: 'staff',
   },
   {
     label: 'Schools',

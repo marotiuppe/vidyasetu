@@ -1,0 +1,66 @@
+<section class="card" aria-labelledby="my-payslips-title">
+  <h2 class="card-title" id="my-payslips-title">{{ i18n.t('staff.pay.mine') }}</h2>
+  <p class="hint">{{ i18n.t('staff.pay.mineHint') }}</p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+  } @else if (slips().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('staff.pay.mineEmpty') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('staff.pay.month') }}</th>
+            <th scope="col" class="num">{{ i18n.t('staff.pay.net') }}</th>
+            <th scope="col">{{ i18n.t('staff.pay.paidOn') }}</th>
+            <th scope="col">
+              <span class="sr-only">{{ i18n.t('staff.actions') }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of slips(); track s.id) {
+            <tr>
+              <td>{{ monthLabel(s.year, s.month, i18n.lang()) }}</td>
+              <td class="num">{{ formatPaise(s.net_paise) }}</td>
+              <td>{{ paidText(s) }}</td>
+              <td class="actions">
+                <button type="button" class="btn btn-ghost btn-sm" (click)="selected.set(s)">
+                  {{ i18n.t('staff.run.details') }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (selected(); as slip) {
+  <sms-drawer (closed)="selected.set(null)">
+    <div class="stack">
+      <header>
+        <h2 class="card-title" id="payslip-title">
+          {{
+            i18n.t('staff.pay.slipTitle', { month: monthLabel(slip.year, slip.month, i18n.lang()) })
+          }}
+        </h2>
+      </header>
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+      <sms-payslip-lines [slip]="slip" />
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-sm" (click)="download(slip)">
+          {{ i18n.t('staff.pay.pdf') }}
+        </button>
+      </div>
+    </div>
+  </sms-drawer>
+}

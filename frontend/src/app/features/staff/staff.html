@@ -1,0 +1,22 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ i18n.t('staff.title') }}</h1>
+    <p class="page-subtitle">{{ i18n.t('staff.subtitle') }}</p>
+  </div>
+</div>
+
+<nav class="tabs" [attr.aria-label]="i18n.t('staff.tabs')">
+  @for (t of tabs(); track t.path) {
+    <a
+      class="tab"
+      [routerLink]="t.path"
+      routerLinkActive
+      #rla="routerLinkActive"
+      [attr.aria-current]="rla.isActive ? 'page' : null"
+    >
+      {{ i18n.t(t.label) }}
+    </a>
+  }
+</nav>
+
+<router-outlet />

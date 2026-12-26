@@ -123,6 +123,7 @@ export const MR_APP: Record<string, string> = {
   'app.dash.stat.sections_unmarked': 'आज उपस्थिती न नोंदवलेल्या तुकड्या',
   'app.dash.stat.my_periods_today': 'आज माझे तास',
   'app.dash.stat.my_homework': 'माझा गृहपाठ',
+  'app.dash.stat.pending_leave': 'तुमच्या निर्णयाची रजा',
   'app.dash.stat.not_enrolled': 'अद्याप तुकडीत नाही',
   'app.dash.children': 'तुमची मुले',
   'app.dash.myRecord': 'तुमची नोंद',

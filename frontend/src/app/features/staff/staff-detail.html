@@ -1,0 +1,160 @@
+@if (loading()) {
+  <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+} @else if (notFound()) {
+  <p class="empty" role="alert">{{ i18n.t('staff.detail.notFound') }}</p>
+} @else if (member(); as m) {
+  <div class="stack">
+    <header>
+      <h2 class="card-title" id="staff-detail-title">{{ m.full_name }}</h2>
+      <p class="row-sub">
+        {{ i18n.t(roleKeys[m.role]) }}
+        @if (m.branch_name) {
+          · {{ m.branch_name }}
+        }
+      </p>
+    </header>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+    @if (notice(); as message) {
+      <p class="notice" role="status">{{ message }}</p>
+    }
+
+    <section class="card" aria-labelledby="profile-title">
+      <div class="card-head">
+        <h3 class="card-title" id="profile-title">{{ i18n.t('staff.detail.profile') }}</h3>
+        @if (canEditProfile && !editing()) {
+          <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit()">
+            {{ i18n.t('staff.detail.edit') }}
+          </button>
+        }
+      </div>
+
+      @if (editing()) {
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="form-grid">
+            <label class="field">
+              {{ i18n.t('staff.profile.employeeCode') }}
+              <input class="input" type="text" formControlName="employee_code" autocomplete="off" />
+              @if (fieldError(form.controls.employee_code); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('staff.profile.designation') }}
+              <input class="input" type="text" formControlName="designation" autocomplete="off" />
+              @if (fieldError(form.controls.designation); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('staff.profile.department') }}
+              <input class="input" type="text" formControlName="department" autocomplete="off" />
+              @if (fieldError(form.controls.department); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('staff.profile.joiningDate') }}
+              <input class="input" type="date" formControlName="joining_date" />
+            </label>
+            <label class="field">
+              {{ i18n.t('staff.profile.leavingDate') }}
+              <input class="input" type="date" formControlName="leaving_date" />
+            </label>
+            <label class="field">
+              {{ i18n.t('staff.profile.dob') }}
+              <input class="input" type="date" formControlName="date_of_birth" />
+            </label>
+            <label class="field">
+              {{ i18n.t('staff.profile.qualification') }}
+              <input class="input" type="text" formControlName="qualification" autocomplete="off" />
+              @if (fieldError(form.controls.qualification); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('staff.profile.emergency') }}
+              <input
+                class="input"
+                type="text"
+                formControlName="emergency_contact"
+                autocomplete="off"
+              />
+              @if (fieldError(form.controls.emergency_contact); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('staff.profile.address') }}
+              <textarea class="input" rows="3" formControlName="address"></textarea>
+              @if (fieldError(form.controls.address); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">
+              {{ saving() ? i18n.t('staff.saving') : i18n.t('staff.save') }}
+            </button>
+            <button type="button" class="btn btn-ghost" (click)="cancelEdit()">
+              {{ i18n.t('staff.cancel') }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <dl class="facts">
+          <div>
+            <dt>{{ i18n.t('staff.profile.username') }}</dt>
+            <dd>{{ m.username }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.phone') }}</dt>
+            <dd>{{ m.phone || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.employeeCode') }}</dt>
+            <dd>{{ m.employee_code || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.designation') }}</dt>
+            <dd>{{ m.designation || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.department') }}</dt>
+            <dd>{{ m.department || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.joiningDate') }}</dt>
+            <dd>{{ dateText(m.joining_date) }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.leavingDate') }}</dt>
+            <dd>{{ dateText(m.leaving_date) }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.qualification') }}</dt>
+            <dd>{{ m.qualification || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.dob') }}</dt>
+            <dd>{{ dateText(m.date_of_birth) }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.emergency') }}</dt>
+            <dd>{{ m.emergency_contact || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('staff.profile.address') }}</dt>
+            <dd>{{ m.address || '—' }}</dd>
+          </div>
+        </dl>
+      }
+    </section>
+
+    @if (canSeePay) {
+      <sms-staff-salary [userId]="m.user_id" [canEdit]="!isSelf()" />
+    }
+  </div>
+}

@@ -1,0 +1,122 @@
+<section class="card" aria-labelledby="leave-types-title">
+  <div class="card-head">
+    <h2 class="card-title" id="leave-types-title">{{ i18n.t('staff.leave.types') }}</h2>
+    @if (canWrite()) {
+      <button type="button" class="btn btn-primary btn-sm" (click)="startAdd()">
+        {{ i18n.t('staff.leave.addType') }}
+      </button>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('staff.loading') }}</p>
+  } @else if (types().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('staff.leave.noTypes') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('staff.leave.typeName') }}</th>
+            <th scope="col" class="num">{{ i18n.t('staff.leave.perYear') }}</th>
+            <th scope="col">{{ i18n.t('staff.leave.paidCol') }}</th>
+            <th scope="col">{{ i18n.t('staff.leave.activeCol') }}</th>
+            @if (canWrite()) {
+              <th scope="col">
+                <span class="sr-only">{{ i18n.t('staff.actions') }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of types(); track t.id) {
+            <tr>
+              <td>{{ t.name }}</td>
+              <td class="num">{{ t.days_per_year }}</td>
+              <td>{{ i18n.t(t.is_paid ? 'staff.yes' : 'staff.no') }}</td>
+              <td>{{ i18n.t(t.is_active ? 'staff.yes' : 'staff.no') }}</td>
+              @if (canWrite()) {
+                <td class="actions">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    [attr.aria-label]="i18n.t('staff.leave.editNamed', { name: t.name })"
+                    (click)="startEdit(t)"
+                  >
+                    {{ i18n.t('staff.edit') }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (editing(); as ed) {
+  <sms-drawer (closed)="close()">
+    <section class="card" aria-labelledby="leave-type-form-title">
+      <h2 class="card-title" id="leave-type-form-title">
+        {{ i18n.t(ed === 'new' ? 'staff.leave.addType' : 'staff.leave.editType') }}
+      </h2>
+      @if (formError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="form-grid">
+          <label class="field">
+            {{ i18n.t('staff.leave.typeName') }}
+            <input
+              class="input"
+              type="text"
+              maxlength="60"
+              autocomplete="off"
+              formControlName="name"
+            />
+            @if (fieldError(form.controls.name); as msg) {
+              <span class="field-error">{{ msg }}</span>
+            }
+          </label>
+          <label class="field">
+            {{ i18n.t('staff.leave.perYear') }}
+            <input
+              class="input"
+              type="number"
+              min="0"
+              max="366"
+              step="1"
+              inputmode="numeric"
+              formControlName="days_per_year"
+            />
+            @if (fieldError(form.controls.days_per_year); as msg) {
+              <span class="field-error">{{ msg }}</span>
+            }
+          </label>
+          <label class="field check">
+            <input type="checkbox" formControlName="is_paid" />
+            {{ i18n.t('staff.leave.paidCol') }}
+          </label>
+          <label class="field check">
+            <input type="checkbox" formControlName="is_active" />
+            {{ i18n.t('staff.leave.activeCol') }}
+          </label>
+        </div>
+        <p class="hint">{{ i18n.t('staff.leave.typeHint') }}</p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? i18n.t('staff.saving') : i18n.t('staff.save') }}
+          </button>
+          <button type="button" class="btn btn-ghost" (click)="close()">
+            {{ i18n.t('staff.cancel') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </sms-drawer>
+}

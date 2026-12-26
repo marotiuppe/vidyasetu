@@ -1,0 +1,142 @@
+<section class="card pad-top" aria-labelledby="salary-title">
+  <div class="card-head">
+    <h3 class="card-title" id="salary-title">{{ i18n.t('staff.salary.title') }}</h3>
+  </div>
+  <p class="hint">{{ i18n.t(canEdit() ? 'staff.salary.hint' : 'staff.salary.ownHint') }}</p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('staff.salary.loading') }}</p>
+  } @else if (canEdit()) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      @if (lines.length === 0) {
+        <p class="empty">{{ i18n.t('staff.salary.empty') }}</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('staff.salary.lineName') }}</th>
+                <th scope="col">{{ i18n.t('staff.salary.lineKind') }}</th>
+                <th scope="col" class="num">{{ i18n.t('staff.salary.lineAmount') }}</th>
+                <th scope="col">
+                  <span class="sr-only">{{ i18n.t('staff.actions') }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody formArrayName="lines">
+              @for (line of lines.controls; track line; let i = $index) {
+                <tr [formGroupName]="i">
+                  <td>
+                    <label class="sr-only" [attr.for]="'salary-name-' + i">
+                      {{ i18n.t('staff.salary.lineName') }}
+                    </label>
+                    <input
+                      class="input"
+                      type="text"
+                      maxlength="80"
+                      autocomplete="off"
+                      [id]="'salary-name-' + i"
+                      formControlName="name"
+                    />
+                    @if (fieldError(line.controls.name); as msg) {
+                      <span class="field-error">{{ msg }}</span>
+                    }
+                  </td>
+                  <td>
+                    <label class="sr-only" [attr.for]="'salary-kind-' + i">
+                      {{ i18n.t('staff.salary.lineKind') }}
+                    </label>
+                    <select class="input" [id]="'salary-kind-' + i" formControlName="kind">
+                      @for (k of kinds; track k) {
+                        <option [ngValue]="k">{{ i18n.t(kindKey(k)) }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="num">
+                    <label class="sr-only" [attr.for]="'salary-amount-' + i">
+                      {{ i18n.t('staff.salary.lineAmount') }}
+                    </label>
+                    <input
+                      class="input"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      [id]="'salary-amount-' + i"
+                      formControlName="amount"
+                    />
+                    @if (fieldError(line.controls.amount); as msg) {
+                      <span class="field-error">{{ msg }}</span>
+                    }
+                  </td>
+                  <td class="actions">
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      [attr.aria-label]="i18n.t('staff.salary.remove') + ' ' + (i + 1)"
+                      (click)="remove(i)"
+                    >
+                      <sms-icon name="trash" [size]="16" />
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <p class="totals" aria-live="polite">
+        <span
+          >{{ i18n.t('staff.salary.gross') }}:
+          <strong>{{ formatPaise(liveTotals().gross) }}</strong></span
+        >
+        <span
+          >{{ i18n.t('staff.salary.deductions') }}:
+          <strong>{{ formatPaise(liveTotals().deductions) }}</strong></span
+        >
+      </p>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="add()">
+          <sms-icon name="plus" [size]="16" />
+          {{ i18n.t('staff.salary.add') }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? i18n.t('staff.saving') : i18n.t('staff.salary.save') }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    @if (saved().length === 0) {
+      <p class="empty">{{ i18n.t('staff.salary.empty') }}</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ i18n.t('staff.salary.lineName') }}</th>
+              <th scope="col">{{ i18n.t('staff.salary.lineKind') }}</th>
+              <th scope="col" class="num">{{ i18n.t('staff.salary.lineAmount') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of saved(); track $index) {
+              <tr>
+                <td>{{ line.name }}</td>
+                <td>{{ i18n.t(kindKey(line.kind)) }}</td>
+                <td class="num">{{ formatPaise(line.amount_paise) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

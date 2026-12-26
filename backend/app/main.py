@@ -48,6 +48,7 @@ from app.modules.public.router import site_router as public_site_router
 from app.modules.schools.router import router as schools_router
 from app.modules.search.router import router as search_router
 from app.modules.settings.router import router as settings_router
+from app.modules.staff.router import router as staff_router
 from app.modules.students.router import parents_router
 from app.modules.students.router import router as students_router
 from app.modules.timetable.router import router as timetable_router
@@ -179,6 +180,7 @@ api.include_router(exams_entry_router)
 api.include_router(exams_results_router)
 api.include_router(timetable_router)
 api.include_router(homework_router)
+api.include_router(staff_router)
 api.include_router(admissions_router)
 api.include_router(admissions_public_router)
 api.include_router(promotion_router)

@@ -1,0 +1,74 @@
+@let r = leave();
+<div class="stack">
+  <header>
+    <h2 class="card-title" id="leave-detail-title">{{ r.full_name }}</h2>
+    <p class="row-sub">{{ r.leave_type_name }}</p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="leave-facts-title">
+    <div class="card-head">
+      <h3 class="card-title" id="leave-facts-title">{{ i18n.t('staff.leave.request') }}</h3>
+      <span class="badge" [class]="statusBadge(r.status)">{{ i18n.t(statusKey(r.status)) }}</span>
+    </div>
+    <dl class="facts">
+      <div>
+        <dt>{{ i18n.t('staff.leave.dates') }}</dt>
+        <dd>{{ dates(r) }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('staff.leave.days') }}</dt>
+        <dd>
+          {{
+            i18n.t(r.half_days === 2 ? 'staff.leave.oneDay' : 'staff.leave.daysCount', {
+              count: daysText(r.half_days, i18n.lang()),
+            })
+          }}
+          @if (r.half_day) {
+            ({{ i18n.t('staff.leave.halfDayTag') }})
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('staff.leave.reason') }}</dt>
+        <dd>{{ r.reason || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('staff.leave.decisionNote') }}</dt>
+        <dd>{{ r.decision_note || '—' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  @if (r.can_decide || r.can_cancel) {
+    <section class="card" aria-labelledby="leave-actions-title">
+      <h3 class="card-title" id="leave-actions-title">
+        {{ i18n.t(r.can_decide ? 'staff.leave.decide' : 'staff.leave.cancelTitle') }}
+      </h3>
+      @if (r.can_decide) {
+        <label class="field">
+          {{ i18n.t('staff.leave.noteLabel') }}
+          <textarea class="input" rows="3" maxlength="500" [formControl]="note"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="approve()">
+            {{ i18n.t('staff.leave.approve') }}
+          </button>
+          <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="reject()">
+            {{ i18n.t('staff.leave.reject') }}
+          </button>
+        </div>
+      }
+      @if (r.can_cancel) {
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="cancel()">
+            {{ i18n.t('staff.leave.cancel') }}
+          </button>
+        </div>
+      }
+    </section>
+  }
+</div>

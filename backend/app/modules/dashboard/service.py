@@ -28,6 +28,7 @@ from app.core.tenant import (
     scope_branches,
     scope_exams,
     scope_fees,
+    scope_leave_requests,
     scope_students,
     scope_tenant,
 )
@@ -56,6 +57,8 @@ from app.modules.fees.service import _Money  # the fee balance rule, shared with
 from app.modules.homework.models import Homework
 from app.modules.schools.models import School
 from app.modules.settings import service as settings_service
+from app.modules.staff.common import HEADMASTER_DECIDES
+from app.modules.staff.models import LeaveRequest, LeaveStatus
 from app.modules.students.models import Enrollment, Student, StudentStatus
 from app.modules.timetable.models import TimetableEntry
 from app.modules.users.models import Role, User
@@ -239,6 +242,26 @@ async def _recent_admissions(db: AsyncSession, ctx: _Ctx) -> list[RecentAdmissio
         )
         for a in rows
     ]
+
+
+# ---- staff leave ----
+
+
+async def _pending_leave(db: AsyncSession, ctx: _Ctx) -> int:
+    """Leave requests waiting for this user's decision (the staff module's `may_decide` rule)."""
+    if ctx.unscoped:
+        return 0
+    stmt = scope_leave_requests(
+        select(func.count(LeaveRequest.id))
+        .join(User, User.id == LeaveRequest.user_id)
+        .where(LeaveRequest.status == LeaveStatus.PENDING, LeaveRequest.user_id != ctx.user.id),
+        ctx.user,
+    )
+    if ctx.user.role == Role.MANAGEMENT:
+        stmt = stmt.where(User.role != Role.MANAGEMENT)
+    elif ctx.user.role == Role.HEADMASTER:
+        stmt = stmt.where(User.role.in_(HEADMASTER_DECIDES))
+    return await _count(db, stmt)
 
 
 # ---- fees ----
@@ -575,6 +598,8 @@ async def _admin_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
     if ctx.on("fees"):
         stats.append(StatOut(key="collected_today_paise", value=await _collected_today(db, ctx)))
         stats.append(StatOut(key="dues_paise", value=await _dues(db, ctx)))
+    if ctx.on("staff"):
+        stats.append(StatOut(key="pending_leave", value=await _pending_leave(db, ctx)))
     return DashboardOut(
         role=ctx.user.role.value,
         stats=stats,
@@ -593,6 +618,8 @@ async def _headmaster_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
         stats.append(StatOut(key="staff_attendance_today", value=present, total=marked))
     if ctx.on("admissions"):
         stats.append(StatOut(key="open_admissions", value=await _open_admissions(db, ctx)))
+    if ctx.on("staff"):
+        stats.append(StatOut(key="pending_leave", value=await _pending_leave(db, ctx)))
     to_mark = await _sections_to_mark(db, ctx, teacher_only=False) if ctx.on("attendance") else []
     return DashboardOut(role=ctx.user.role.value, stats=stats, sections_to_mark=to_mark)
 
