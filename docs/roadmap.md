@@ -38,10 +38,12 @@ Phases 0 to 9 were built in number order; the remaining work follows "Build orde
 | 16 | Attendance devices | QR attendance, then optional biometric and RFID adapters | Not started | | |
 | 17 | Store apps | Publish the PWA in Google Play and the Apple App Store (wrapper), with push notifications | Not started | | |
 | 18 | AI assistance (optional, off by default) | Drafts of question papers and report card remarks, attendance and fee-risk hints, always reviewed by a person; no student personal data sent to an outside service without the school's opt-in | Not started | | |
+| 19 | School public website | A public page for each school at `/s/<code>`, with its own branding: about, history, branches and classes, facilities, achievements and results, photo gallery, news and events, contact, map and admission enquiry form (feeds phase 5.9). The school edits it in the app and chooses what to publish; off until published. English and Marathi, mobile first, search-engine friendly, and a showcase screen of the same content for signed-in users. Only photos the school owns or has permission to use; no student names or photos without recorded parental consent; image size limits and metadata (location) removed | Not started | | |
 
 ## Build order for the remaining work (set 2026-12-26)
 
 1. **13 Demo and onboarding readiness:** needed to show the product to schools and investors.
+   **19 School public website** follows directly: it shows well in a demo and schools without a website get one.
 2. **11 Alerts and online payment:** SMS (with each school's own DLT entity, sender and template ids), WhatsApp with message cost shown, email (also enables forgot password), Razorpay and UPI payment links and AutoPay.
 3. **10 Portals and dashboards:** parent-teacher messages, leave applications, events calendar, offline attendance, push notifications; add Hindi alongside English and Marathi.
 4. **12 Release:** must be finished before any real student data is stored.
