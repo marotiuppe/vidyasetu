@@ -382,7 +382,7 @@ export class StudentProfile {
   private watchCreate(control: FormControl<number>, kind: CreateKind): void {
     control.valueChanges
       .pipe(
-        filter((v) => v === CREATE_NEW),
+        filter((v) => Number(v) === CREATE_NEW), // a [value] option emits text
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {

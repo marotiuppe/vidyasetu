@@ -3,9 +3,7 @@
     <h1 class="page-title">{{ i18n.t('students.form.title') }}</h1>
     <p class="page-subtitle">{{ i18n.t('students.form.subtitle') }}</p>
   </div>
-  @if (!credentials()) {
-    <a class="btn btn-ghost" routerLink="/students">{{ i18n.t('students.form.backToStudents') }}</a>
-  }
+  @if (!credentials()) {}
 </div>
 
 @if (credentials(); as list) {

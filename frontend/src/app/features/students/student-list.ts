@@ -130,7 +130,9 @@ export class StudentList {
 
   constructor() {
     // Back from a create screen: the filters are restored with the new record selected.
-    const back = this.returnState.take(this.router.url);
+    // The form and profile panels are child routes: their drafts are theirs to collect.
+    const url = this.router.url;
+    const back = url.split('?')[0] === '/students' ? this.returnState.take(url) : null;
     if (back) {
       this.filters.set(
         restoreIds(back, this.filters(), {

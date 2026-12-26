@@ -117,17 +117,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
-        path: 'students/new',
-        data: { title: 'New admission', titleKey: 'app.crumb.newAdmission' },
-        canActivate: [moduleGuard('students'), roleGuard(...STUDENT_WRITER_ROLES)],
-        loadComponent: () => import('./features/students/student-form').then((m) => m.StudentForm),
-      },
-      {
         path: 'students',
         data: { title: 'Student records', titleKey: 'app.nav.students' },
         canActivate: [moduleGuard('students')],
         loadComponent: () => import('./features/students/student-list').then((m) => m.StudentList),
         children: [
+          {
+            path: 'new',
+            data: { title: 'New admission', titleKey: 'app.crumb.newAdmission' },
+            canActivate: [moduleGuard('students'), roleGuard(...STUDENT_WRITER_ROLES)],
+            loadComponent: () =>
+              import('./features/students/student-form').then((m) => m.StudentForm),
+          },
           {
             path: ':id',
             data: { title: 'Student profile', titleKey: 'app.crumb.studentProfile' },
@@ -137,19 +138,19 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'admissions/new',
-        data: { title: 'New enquiry', titleKey: 'admissions.crumb.new' },
-        canActivate: [roleGuard(...ADMISSION_ROLES), moduleGuard('admissions')],
-        loadComponent: () =>
-          import('./features/admissions/admission-new').then((m) => m.AdmissionNew),
-      },
-      {
         path: 'admissions',
         data: { title: 'Admissions', titleKey: 'admissions.nav' },
         canActivate: [roleGuard(...ADMISSION_ROLES), moduleGuard('admissions')],
         loadComponent: () =>
           import('./features/admissions/admission-list').then((m) => m.AdmissionList),
         children: [
+          {
+            path: 'new',
+            data: { title: 'New enquiry', titleKey: 'admissions.crumb.new' },
+            canActivate: [roleGuard(...ADMISSION_ROLES), moduleGuard('admissions')],
+            loadComponent: () =>
+              import('./features/admissions/admission-new').then((m) => m.AdmissionNew),
+          },
           {
             path: ':id',
             data: { title: 'Application', titleKey: 'admissions.crumb.detail' },

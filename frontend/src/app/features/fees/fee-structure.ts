@@ -146,7 +146,7 @@ export class FeeStructure {
   ): void {
     control.valueChanges
       .pipe(
-        filter((v) => v === CREATE_NEW),
+        filter((v) => Number(v) === CREATE_NEW), // a [value] option emits text
         takeUntilDestroyed(),
       )
       .subscribe(() => {
