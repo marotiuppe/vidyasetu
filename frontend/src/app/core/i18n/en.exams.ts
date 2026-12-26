@@ -237,4 +237,7 @@ export const EN_EXAMS: Record<string, string> = {
   'exams.progress.none': 'Progress will show here once marks are published.',
   'exams.progress.chartSummary': 'Line chart of percent by term for: {subjects}',
   'exams.progress.tableCaption': 'Percent by term for each subject',
+  'exams.crumb.marks': 'Marks entry',
+  'exams.crumb.aspects': 'Aspect grades',
+  'exams.crumb.summary': 'Class summary',
 };

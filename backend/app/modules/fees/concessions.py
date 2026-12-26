@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.tenant import scope_fees, scope_students
+from app.modules.academics.models import SchoolClass, Section
 from app.modules.audit import service as audit
 from app.modules.fees.models import ConcessionKind, FeeConcession, FeeHead
 from app.modules.fees.service import (
@@ -22,19 +23,27 @@ from app.modules.fees.tools_schemas import (
     ConcessionPage,
     ConcessionUpdate,
 )
-from app.modules.students.models import Student
+from app.modules.students.models import Enrollment, Student
 from app.modules.users.models import User
 
 _BASIS_POINTS_MAX = 10_000
 _DUPLICATE = "A concession with this name already exists for the student and year"
 
 
-def _out(c: FeeConcession, student: Student, head_name: str | None) -> ConcessionOut:
+def _out(
+    c: FeeConcession,
+    student: Student,
+    head_name: str | None,
+    class_name: str | None,
+    section_name: str | None,
+) -> ConcessionOut:
     return ConcessionOut(
         id=c.id,
         student_id=c.student_id,
         student_name=f"{student.first_name} {student.last_name}".strip(),
         admission_no=student.admission_no,
+        class_name=class_name,
+        section_name=section_name,
         academic_year_id=c.academic_year_id,
         name=c.name,
         kind=c.kind,
@@ -48,11 +57,18 @@ def _out(c: FeeConcession, student: Student, head_name: str | None) -> Concessio
 
 
 def _joined(actor: User, conditions: list[Any]) -> Any:
-    """Concessions with their student and head name, scoped to the actor."""
+    """Concessions with their student, head name and that year's class, scoped to the actor."""
     stmt = (
-        select(FeeConcession, Student, FeeHead.name)
+        select(FeeConcession, Student, FeeHead.name, SchoolClass.name, Section.name)
         .join(Student, Student.id == FeeConcession.student_id)
         .outerjoin(FeeHead, FeeHead.id == FeeConcession.fee_head_id)
+        .outerjoin(
+            Enrollment,
+            (Enrollment.student_id == FeeConcession.student_id)
+            & (Enrollment.academic_year_id == FeeConcession.academic_year_id),
+        )
+        .outerjoin(SchoolClass, SchoolClass.id == Enrollment.class_id)
+        .outerjoin(Section, Section.id == Enrollment.section_id)
     )
     return scope_fees(stmt, FeeConcession, actor).where(*conditions)
 
@@ -61,7 +77,7 @@ async def _one(db: AsyncSession, actor: User, concession_id: int) -> ConcessionO
     row = (await db.execute(_joined(actor, [FeeConcession.id == concession_id]))).first()
     if row is None:
         raise _not_found("Concession")
-    return _out(row[0], row[1], row[2])
+    return _out(*row)
 
 
 async def list_concessions(
@@ -89,7 +105,7 @@ async def list_concessions(
     )
     rows = (await db.execute(stmt)).all()
     return ConcessionPage(
-        items=[_out(r[0], r[1], r[2]) for r in rows],
+        items=[_out(*r) for r in rows],
         total=total,
         page=page,
         page_size=page_size,

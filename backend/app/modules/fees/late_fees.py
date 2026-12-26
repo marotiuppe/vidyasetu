@@ -54,6 +54,7 @@ class _Candidate:
     invoice: Invoice
     student: Student
     class_name: str | None
+    section_name: str | None
     balance: int
     fee: int
 
@@ -117,7 +118,7 @@ async def _candidates(
         ).all()
     }
     out: list[_Candidate] = []
-    for inv, stu, class_name, _section, paid in rows:
+    for inv, stu, class_name, section_name, paid in rows:
         if inv.title.startswith(LATE_FEE_PREFIX):
             continue  # no late fee on a late fee
         if (inv.student_id, LATE_FEE_PREFIX + inv.invoice_no) in charged:
@@ -128,7 +129,7 @@ async def _candidates(
         fee = _fee_for(balance, rules)
         if fee <= 0:
             continue
-        out.append(_Candidate(inv, stu, class_name, balance, fee))
+        out.append(_Candidate(inv, stu, class_name, section_name, balance, fee))
     out.sort(key=lambda c: (c.invoice.due_date, c.invoice.id))
     return out
 
@@ -141,6 +142,7 @@ def _row(c: _Candidate) -> LateFeeRow:
         student_name=f"{c.student.first_name} {c.student.last_name}".strip(),
         admission_no=c.student.admission_no,
         class_name=c.class_name,
+        section_name=c.section_name,
         title=c.invoice.title,
         due_date=c.invoice.due_date,
         balance_paise=c.balance,

@@ -7,7 +7,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { forkJoin, of } from 'rxjs';
 
 import { AcademicYear, SchoolClass, Section } from '../../core/api/academics.api';
 import { apiErrorMessage } from '../../core/api/api-error';
@@ -42,7 +43,8 @@ export interface AspectEntry {
 /** Grades per aspect and the class teacher's remark, per student, for one term and section. */
 @Component({
   selector: 'sms-aspect-grades',
-  imports: [ExamsNav, ExamBranchPicker],
+  // FormsModule provides (ngSubmit); without it Save reloads the page and sends nothing.
+  imports: [FormsModule, ExamsNav, ExamBranchPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './aspect-grades.html',
   styleUrls: ['./exams-table.css', './aspect-grades.css'],
@@ -157,7 +159,10 @@ export class AspectGradesPage {
     }));
     this.saving.set(true);
     forkJoin([
-      this.api.saveAspectGrades({ term_id: term, section_id: section, rows: gradeRows }),
+      // The server refuses an empty list, which is what a branch without aspects would send.
+      gradeRows.length
+        ? this.api.saveAspectGrades({ term_id: term, section_id: section, rows: gradeRows })
+        : of(null),
       this.api.saveTermRemarks({ term_id: term, section_id: section, rows: remarkRows }),
     ]).subscribe({
       next: () => {

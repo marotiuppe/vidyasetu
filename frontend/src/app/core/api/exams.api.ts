@@ -447,13 +447,20 @@ export class ExamsApi {
   }
 
   termRemarks(termId: number, sectionId: number): Observable<TermRemarkRow[]> {
-    return this.http.get<TermRemarkRow[]>(`${API}/term-remarks`, {
-      params: toParams({ term_id: termId, section_id: sectionId }),
-    });
+    return this.http
+      .get<{ students: TermRemarkRow[] }>(`${API}/term-remarks`, {
+        params: toParams({ term_id: termId, section_id: sectionId }),
+      })
+      .pipe(map((res) => res.students));
   }
 
   saveTermRemarks(body: TermRemarkSaveInput): Observable<unknown> {
-    return this.http.put(`${API}/term-remarks`, body);
+    const { term_id, section_id, rows } = body;
+    return this.http.put(
+      `${API}/term-remarks`,
+      { rows },
+      { params: toParams({ term_id, section_id }) },
+    );
   }
 
   // Results

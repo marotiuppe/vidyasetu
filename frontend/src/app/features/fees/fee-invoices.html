@@ -145,6 +145,7 @@
                 type="button"
                 class="open"
                 [attr.aria-label]="i18n.t('fees.daily.invoices.openAria', { no: i.invoice_no })"
+                (click)="open(i)"
               >
                 {{ i.invoice_no }}
               </button>

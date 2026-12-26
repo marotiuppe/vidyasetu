@@ -7,6 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { AcademicYear, SchoolClass, Section } from '../../core/api/academics.api';
@@ -69,7 +70,8 @@ function rowErrorsFrom(err: unknown): Map<number, string> {
  */
 @Component({
   selector: 'sms-marks-entry',
-  imports: [ExamsNav, ExamBranchPicker],
+  // FormsModule provides (ngSubmit); without it Save reloads the page and sends nothing.
+  imports: [FormsModule, ExamsNav, ExamBranchPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './marks-entry.html',
   styleUrls: ['./exams-table.css', './marks-entry.css'],

@@ -61,6 +61,8 @@ class ConcessionOut(BaseModel):
     student_id: int
     student_name: str
     admission_no: str
+    class_name: str | None
+    section_name: str | None
     academic_year_id: int
     name: str
     kind: ConcessionKind
@@ -89,6 +91,7 @@ class LateFeeRow(BaseModel):
     student_name: str
     admission_no: str
     class_name: str | None
+    section_name: str | None
     title: str
     due_date: date
     balance_paise: int

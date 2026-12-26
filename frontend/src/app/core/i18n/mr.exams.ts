@@ -237,4 +237,7 @@ export const MR_EXAMS: Record<string, string> = {
   'exams.progress.none': 'गुण प्रसिद्ध झाल्यावर प्रगती इथे दिसेल.',
   'exams.progress.chartSummary': 'प्रत्येक सत्रातील टक्केवारीचा आलेख: {subjects}',
   'exams.progress.tableCaption': 'प्रत्येक विषयाची सत्रानुसार टक्केवारी',
+  'exams.crumb.marks': 'गुण नोंद',
+  'exams.crumb.aspects': 'पैलू श्रेणी',
+  'exams.crumb.summary': 'वर्ग सारांश',
 };
