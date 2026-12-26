@@ -49,6 +49,8 @@ Limits to know (read from <https://render.com/docs/free> and <https://neon.com/p
 
 Pushing to the repository does not deploy. Use **Manual Deploy** on the service.
 
+A change to `render.yaml` itself is different: Render syncs Blueprint changes automatically, and a new plan in that file can start billing. To stop that, turn off **Auto Sync** in the Blueprint's settings.
+
 ## Before a real school uses it
 
 Move to paid plans. Costs were read from <https://render.com/pricing> on 2026-12-26.
