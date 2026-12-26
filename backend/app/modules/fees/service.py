@@ -1494,6 +1494,24 @@ async def open_balances(
     return dict(out)
 
 
+async def dues_by_student(db: AsyncSession, student_ids: Collection[int]) -> dict[int, int]:
+    """Per student: the amount still owed over all of their non-cancelled invoices, by the dues
+    report's rule (billed less received payments, per invoice, summed). Students who owe nothing
+    are absent. Used by other modules (e.g. certificates) that must not reimplement the rule."""
+    ids = list(student_ids)
+    if not ids:
+        return {}
+    m = _Money()
+    rows = (
+        await db.execute(
+            m.base(Invoice.student_id, func.sum(m.balance))
+            .where(Invoice.student_id.in_(ids), Invoice.status_cancelled.is_(False))
+            .group_by(Invoice.student_id)
+        )
+    ).all()
+    return {int(student_id): int(owed) for student_id, owed in rows if int(owed) > 0}
+
+
 async def add_carry_over_invoices(
     db: AsyncSession, actor: User, school_id: int, rows: list[CarryRow]
 ) -> list[int]:

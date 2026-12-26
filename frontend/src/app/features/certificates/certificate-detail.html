@@ -1,0 +1,145 @@
+@if (loading()) {
+  <p class="empty" role="status">{{ i18n.t('certificates.loading') }}</p>
+} @else if (notFound()) {
+  <p class="empty" role="alert">{{ i18n.t('certificates.notFound') }}</p>
+} @else if (cert(); as c) {
+  <div class="stack-tight">
+    <header>
+      <h2 class="card-title" id="certificate-title">{{ c.serial_no }}</h2>
+      <p class="row-sub">
+        {{ i18n.t(typeKey(c.type)) }}
+        · <span [class]="statusBadge(c.status)">{{ i18n.t(statusKey(c.status)) }}</span>
+      </p>
+    </header>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+    @if (notice(); as message) {
+      <p class="notice" role="status">{{ message }}</p>
+    }
+
+    <section class="card" aria-labelledby="certificate-facts-title">
+      <h3 class="card-title" id="certificate-facts-title">
+        {{ i18n.t('certificates.detail.facts') }}
+      </h3>
+      <dl class="facts">
+        <div>
+          <dt>{{ i18n.t('certificates.field.student') }}</dt>
+          <dd>{{ c.student_name }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('certificates.field.admissionNo') }}</dt>
+          <dd>{{ c.admission_no }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('certificates.field.class') }}</dt>
+          <dd>{{ c.class_label || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('certificates.field.branch') }}</dt>
+          <dd>{{ c.branch_name }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('certificates.field.issuedOn') }}</dt>
+          <dd>{{ dateText(c.issued_on) }}</dd>
+        </div>
+        @if (c.purpose) {
+          <div>
+            <dt>{{ i18n.t('certificates.field.purpose') }}</dt>
+            <dd>{{ c.purpose }}</dd>
+          </div>
+        }
+        @if (c.leaving_date) {
+          <div>
+            <dt>{{ i18n.t('certificates.field.leavingDate') }}</dt>
+            <dd>{{ dateText(c.leaving_date) }}</dd>
+          </div>
+        }
+        @if (c.reason) {
+          <div class="wide">
+            <dt>{{ i18n.t('certificates.field.reason') }}</dt>
+            <dd>{{ c.reason }}</dd>
+          </div>
+        }
+        @if (c.conduct) {
+          <div>
+            <dt>{{ i18n.t('certificates.field.conduct') }}</dt>
+            <dd>{{ c.conduct }}</dd>
+          </div>
+        }
+        @if (c.remarks) {
+          <div class="wide">
+            <dt>{{ i18n.t('certificates.field.remarks') }}</dt>
+            <dd>{{ c.remarks }}</dd>
+          </div>
+        }
+        @if (c.status === 'cancelled') {
+          <div class="wide">
+            <dt>{{ i18n.t('certificates.field.cancelReason') }}</dt>
+            <dd>{{ c.cancel_reason || '—' }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="certificate-pdf-title">
+      <h3 class="card-title" id="certificate-pdf-title">
+        {{ i18n.t('certificates.detail.copies') }}
+      </h3>
+      <div class="inline-actions">
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="download(false)">
+          {{ i18n.t('certificates.detail.download') }}
+        </button>
+        <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="download(true)">
+          {{ i18n.t('certificates.detail.duplicate') }}
+        </button>
+      </div>
+      @if (busy()) {
+        <p class="hint" role="status">{{ i18n.t('certificates.working') }}</p>
+      }
+    </section>
+
+    @if (canCancel && c.status === 'issued') {
+      <section class="card" aria-labelledby="certificate-cancel-title">
+        <h3 class="card-title" id="certificate-cancel-title">
+          {{ i18n.t('certificates.detail.cancelTitle') }}
+        </h3>
+        @if (!cancelOpen()) {
+          <p class="hint">{{ i18n.t('certificates.detail.cancelHint') }}</p>
+          <button type="button" class="btn btn-ghost" (click)="openCancel()">
+            {{ i18n.t('certificates.detail.cancelOpen') }}
+          </button>
+        } @else {
+          <form [formGroup]="cancelForm" (ngSubmit)="cancel()" novalidate class="stack-tight">
+            <p class="warn-box danger">{{ i18n.t('certificates.detail.cancelWarning') }}</p>
+            <label class="field">
+              {{ i18n.t('certificates.detail.cancelReasonLabel') }}
+              <span class="req" aria-hidden="true">*</span>
+              <textarea class="input" rows="3" formControlName="reason" required></textarea>
+              @if (fieldError(cancelForm.controls.reason); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="check check-row">
+              <input type="checkbox" formControlName="confirm" />
+              {{ i18n.t('certificates.detail.cancelConfirm') }}
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                {{
+                  busy()
+                    ? i18n.t('certificates.working')
+                    : i18n.t('certificates.detail.cancelSubmit')
+                }}
+              </button>
+              <button type="button" class="btn btn-ghost" (click)="closeCancel()">
+                {{ i18n.t('certificates.detail.keep') }}
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+    }
+  </div>
+}

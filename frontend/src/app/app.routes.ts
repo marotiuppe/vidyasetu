@@ -11,6 +11,7 @@ import {
 } from './core/auth/auth.guard';
 import {
   ADMISSION_ROLES,
+  CERTIFICATE_VIEW_ROLES,
   EXAM_RESULT_ROLES,
   EXAM_VIEW_ROLES,
   FEE_MANAGER_ROLES,
@@ -356,6 +357,28 @@ export const routes: Routes = [
             data: { title: 'My payslips', titleKey: 'staff.tab.payslips' },
             canActivate: [roleGuard(...PAYSLIP_ROLES)],
             loadComponent: () => import('./features/staff/my-payslips').then((m) => m.MyPayslips),
+          },
+        ],
+      },
+      {
+        path: 'certificates',
+        data: { title: 'Certificates', titleKey: 'certificates.nav' },
+        canActivate: [roleGuard(...CERTIFICATE_VIEW_ROLES), moduleGuard('extras')],
+        loadComponent: () =>
+          import('./features/certificates/certificates').then((m) => m.CertificatesPage),
+        children: [
+          {
+            path: 'new',
+            data: { title: 'Issue certificate', titleKey: 'certificates.crumb.new' },
+            canActivate: [roleGuard(...CERTIFICATE_VIEW_ROLES), moduleGuard('extras')],
+            loadComponent: () =>
+              import('./features/certificates/certificate-issue').then((m) => m.CertificateIssue),
+          },
+          {
+            path: ':id',
+            data: { title: 'Certificate', titleKey: 'certificates.crumb.detail' },
+            loadComponent: () =>
+              import('./features/certificates/certificate-detail').then((m) => m.CertificateDetail),
           },
         ],
       },

@@ -9,6 +9,7 @@ from app.modules.academics.models import AcademicYear
 from app.modules.admissions.models import AdmissionApplication
 from app.modules.attendance.models import Holiday
 from app.modules.branches.models import Branch
+from app.modules.certificates.models import Certificate
 from app.modules.exams.models import GradeScale
 from app.modules.notices.models import Notice, TargetType
 from app.modules.promotion.models import PromotionBatch, PromotionItem
@@ -29,6 +30,10 @@ STAFF_DIRECTORY_ROLES = frozenset(
 PAYROLL_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.ACCOUNTANT})
 # Staff who may decide leave requests (who may decide whom is decided in the staff service).
 LEAVE_DECIDER_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER})
+# Staff who see and print student certificates (bonafide for all four; transfer and leaving
+# certificates, and cancelling any, only for the school owner, management and headmaster).
+CERTIFICATE_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER, Role.CLERK})
+CERTIFICATE_LEAVING_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER})
 
 type AnySelect = Select[*tuple[Any, ...]]
 
@@ -224,6 +229,21 @@ def scope_leave_requests(stmt: AnySelect, user: User) -> AnySelect:
     if user.role in (Role.MANAGEMENT, Role.HEADMASTER) and user.branch_id is not None:
         return stmt.where(or_(own, LeaveRequest.branch_id == user.branch_id))
     return stmt.where(own)
+
+
+def scope_certificates(stmt: AnySelect, user: User) -> AnySelect:
+    """Certificates (any select that includes `Certificate`): the school owner sees the whole
+    school; the other certificate staff see the certificates issued in their branch (a certificate
+    keeps the branch it was issued in). Other roles, and a branch-level user without a branch, see
+    nothing."""
+    if user.role not in CERTIFICATE_ROLES or user.school_id is None:
+        return stmt.where(false())
+    stmt = stmt.where(Certificate.school_id == user.school_id)
+    if user.role == Role.SCHOOL_OWNER:
+        return stmt
+    if user.branch_id is None:
+        return stmt.where(false())
+    return stmt.where(Certificate.branch_id == user.branch_id)
 
 
 def notice_manager_clause(user: User) -> Any:

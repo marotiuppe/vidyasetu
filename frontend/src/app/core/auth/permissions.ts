@@ -103,3 +103,8 @@ export const PAYROLL_ROLES: Role[] = ['school_owner', 'management', 'accountant'
 export const PAYROLL_FINALISE_ROLES: Role[] = ['school_owner', 'management'];
 /** Own payslips (the school owner is not staff). */
 export const PAYSLIP_ROLES: Role[] = ['management', 'headmaster', 'teacher', 'accountant', 'clerk'];
+
+/** Certificates: list, view, PDF and prefill. Clerks may issue bonafide certificates only (UX only; the backend enforces it). */
+export const CERTIFICATE_VIEW_ROLES: Role[] = ['school_owner', 'management', 'headmaster', 'clerk'];
+/** Transfer and leaving certificates, and cancelling any certificate (UX only; the backend enforces it). */
+export const CERTIFICATE_MANAGER_ROLES: Role[] = ['school_owner', 'management', 'headmaster'];

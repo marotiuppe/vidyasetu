@@ -1,0 +1,112 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ i18n.t('certificates.title') }}</h1>
+    <p class="page-subtitle">{{ i18n.t('certificates.subtitle') }}</p>
+  </div>
+  <span class="header-actions">
+    <a class="btn btn-primary" routerLink="/certificates/new">
+      {{ i18n.t('certificates.issue') }}
+    </a>
+  </span>
+</div>
+
+<section class="card" aria-labelledby="register-title">
+  <h2 class="card-title" id="register-title">{{ i18n.t('certificates.register') }}</h2>
+
+  <div class="toolbar" role="search">
+    <label class="field">
+      {{ i18n.t('certificates.search') }}
+      <input
+        class="input"
+        type="search"
+        autocomplete="off"
+        [placeholder]="i18n.t('certificates.searchPlaceholder')"
+        [value]="filters().q"
+        (input)="onSearch($event)"
+      />
+    </label>
+    <label class="field">
+      {{ i18n.t('certificates.typeFilter') }}
+      <select class="input" (change)="onType($event)">
+        <option value="" [selected]="filters().type === ''">
+          {{ i18n.t('certificates.allTypes') }}
+        </option>
+        @for (t of types; track t) {
+          <option [value]="t" [selected]="filters().type === t">
+            {{ i18n.t(typeKey(t)) }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('certificates.loading') }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('certificates.empty') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="cert-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('certificates.col.serial') }}</th>
+            <th scope="col">{{ i18n.t('certificates.col.student') }}</th>
+            <th scope="col">{{ i18n.t('certificates.col.type') }}</th>
+            <th scope="col">{{ i18n.t('certificates.col.issuedOn') }}</th>
+            <th scope="col">{{ i18n.t('certificates.col.status') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of items(); track c.id) {
+            <tr>
+              <td>
+                <a class="row-link" [routerLink]="['/certificates', c.id]">{{ c.serial_no }}</a>
+              </td>
+              <td>
+                {{ c.student_name }}
+                <span class="sub">{{
+                  i18n.t('certificates.admissionNo', { admission: c.admission_no })
+                }}</span>
+              </td>
+              <td>{{ i18n.t(typeKey(c.type)) }}</td>
+              <td>{{ dateText(c.issued_on) }}</td>
+              <td>
+                <span [class]="statusBadge(c.status)">{{ i18n.t(statusKey(c.status)) }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager" [attr.aria-label]="i18n.t('certificates.register')">
+      <span>{{ i18n.t('certificates.range', { from: from(), to: to(), total: total() }) }}</span>
+      <span class="row-actions">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="filters().page <= 1"
+          (click)="prev()"
+        >
+          {{ i18n.t('certificates.prev') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="to() >= total()"
+          (click)="next()"
+        >
+          {{ i18n.t('certificates.next') }}
+        </button>
+      </span>
+    </nav>
+  }
+</section>
+
+<sms-drawer [open]="detailOpen()" (closed)="closeDetail()">
+  <router-outlet (activate)="detailOpen.set(true)" (deactivate)="detailClosed()" />
+</sms-drawer>

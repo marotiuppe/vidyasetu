@@ -16,6 +16,11 @@
           {{ i18n.t('exams.results.openProfile') }}
         </a>
       }
+      @if (showCertificates()) {
+        <a class="btn btn-ghost" routerLink="/certificates/new" [queryParams]="{ studentId: s.id }">
+          {{ i18n.t('certificates.issueLink') }}
+        </a>
+      }
     }
   </span>
 </div>

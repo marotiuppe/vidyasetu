@@ -30,6 +30,7 @@ from app.modules.audit.router import router as audit_router
 from app.modules.auth.mfa_router import router as mfa_router
 from app.modules.auth.router import router as auth_router
 from app.modules.branches.router import router as branches_router
+from app.modules.certificates.router import router as certificates_router
 from app.modules.consent.router import router as consent_router
 from app.modules.consent.router import student_router as consent_student_router
 from app.modules.dashboard.router import router as dashboard_router
@@ -181,6 +182,7 @@ api.include_router(exams_results_router)
 api.include_router(timetable_router)
 api.include_router(homework_router)
 api.include_router(staff_router)
+api.include_router(certificates_router)
 api.include_router(admissions_router)
 api.include_router(admissions_public_router)
 api.include_router(promotion_router)

@@ -1,0 +1,276 @@
+<div class="stack-tight">
+  <header>
+    <h2 class="card-title" id="issue-title">{{ i18n.t('certificates.issue.title') }}</h2>
+    <p class="hint">{{ i18n.t('certificates.issue.hint') }}</p>
+  </header>
+
+  @if (issued(); as c) {
+    <section class="card" aria-labelledby="issued-title">
+      <h3 class="card-title" id="issued-title">{{ i18n.t('certificates.issue.issued') }}</h3>
+      <p class="notice" role="status">
+        {{ i18n.t('certificates.issue.issuedNotice', { serial: c.serial_no }) }}
+      </p>
+      <dl class="facts pad-top">
+        <div>
+          <dt>{{ i18n.t('certificates.field.serial') }}</dt>
+          <dd>{{ c.serial_no }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('certificates.field.type') }}</dt>
+          <dd>{{ i18n.t(typeKey(c.type)) }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('certificates.field.student') }}</dt>
+          <dd>{{ c.student_name }}</dd>
+        </div>
+      </dl>
+      @if (downloadError(); as message) {
+        <p class="form-error pad-top" role="alert">{{ message }}</p>
+      }
+      <div class="inline-actions pad-top">
+        <button type="button" class="btn btn-primary" (click)="download(c)">
+          {{ i18n.t('certificates.detail.download') }}
+        </button>
+        <a class="btn btn-ghost" [routerLink]="['/certificates', c.id]">
+          {{ i18n.t('certificates.issue.openCertificate') }}
+        </a>
+      </div>
+    </section>
+  } @else if (!prefill()) {
+    <section class="card" aria-labelledby="find-title">
+      <h3 class="card-title" id="find-title">{{ i18n.t('certificates.issue.findStudent') }}</h3>
+      <label class="field">
+        {{ i18n.t('certificates.issue.searchLabel') }}
+        <input
+          class="input"
+          type="search"
+          autocomplete="off"
+          [placeholder]="i18n.t('certificates.issue.searchPlaceholder')"
+          [value]="query()"
+          (input)="onQuery($event)"
+        />
+      </label>
+
+      @if (searchError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+      @if (searching()) {
+        <p class="hint" role="status">{{ i18n.t('certificates.issue.searching') }}</p>
+      } @else if (query().trim().length < 2) {
+        <p class="hint">{{ i18n.t('certificates.issue.minChars') }}</p>
+      } @else if (results().length === 0 && !searchError()) {
+        <p class="empty" role="status">{{ i18n.t('certificates.issue.noResults') }}</p>
+      }
+
+      @if (results().length) {
+        <ul class="pick-list" [attr.aria-label]="i18n.t('certificates.issue.findStudent')">
+          @for (s of results(); track s.id) {
+            <li>
+              <button type="button" class="pick-item" (click)="pick(s)">
+                <span>
+                  {{ s.full_name }}
+                  <span class="sub">
+                    {{ i18n.t('certificates.admissionNo', { admission: s.admission_no }) }}
+                    @if (s.current_enrollment; as en) {
+                      · {{ en.class_name }}
+                      @if (en.section_name) {
+                        {{ en.section_name }}
+                      }
+                    }
+                  </span>
+                </span>
+                <span class="btn btn-ghost btn-sm">{{ i18n.t('certificates.issue.choose') }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (prefillLoading()) {
+        <p class="hint" role="status">{{ i18n.t('certificates.issue.loadingStudent') }}</p>
+      }
+      @if (prefillError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+        <div class="inline-actions pad-top">
+          @if (canRetry) {
+            <button type="button" class="btn btn-ghost btn-sm" (click)="retryPrefill()">
+              {{ i18n.t('certificates.issue.retry') }}
+            </button>
+          }
+          <button type="button" class="btn btn-ghost btn-sm" (click)="changeStudent()">
+            {{ i18n.t('certificates.issue.searchAgain') }}
+          </button>
+        </div>
+      }
+    </section>
+  } @else if (prefill(); as p) {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="stack-tight">
+      <section class="card" aria-labelledby="student-title">
+        <div class="card-head">
+          <h3 class="card-title" id="student-title">{{ i18n.t('certificates.issue.student') }}</h3>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="changeStudent()">
+            {{ i18n.t('certificates.issue.change') }}
+          </button>
+        </div>
+        <dl class="facts">
+          <div>
+            <dt>{{ i18n.t('certificates.field.student') }}</dt>
+            <dd>{{ p.student_name }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('certificates.field.admissionNo') }}</dt>
+            <dd>{{ p.admission_no }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('certificates.field.class') }}</dt>
+            <dd>{{ p.class_label || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('certificates.field.admissionDate') }}</dt>
+            <dd>{{ dateText(p.admission_date) }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('certificates.field.dob') }}</dt>
+            <dd>{{ dateText(p.date_of_birth) }}</dd>
+          </div>
+          <div>
+            <dt>{{ i18n.t('certificates.field.studentStatus') }}</dt>
+            <dd>
+              {{
+                p.is_active
+                  ? i18n.t('certificates.issue.active')
+                  : i18n.t('certificates.issue.notActive')
+              }}
+            </dd>
+          </div>
+        </dl>
+
+        @if (p.existing_serial; as serial) {
+          <p class="warn-box pad-top" role="status">
+            {{ i18n.t('certificates.issue.existing', { serial }) }}
+          </p>
+        }
+        @if (prefillLoading()) {
+          <p class="hint pad-top" role="status">
+            {{ i18n.t('certificates.issue.loadingStudent') }}
+          </p>
+        }
+        @if (prefillError(); as message) {
+          <p class="form-error pad-top" role="alert">{{ message }}</p>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="fields-title">
+        <h3 class="card-title" id="fields-title">{{ i18n.t('certificates.issue.details') }}</h3>
+        <div class="form-grid">
+          <label class="field">
+            {{ i18n.t('certificates.field.type') }}
+            <select class="input" formControlName="type">
+              @for (t of types; track t) {
+                <option [ngValue]="t">{{ i18n.t(typeKey(t)) }}</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            {{ i18n.t('certificates.issue.issuedOn') }}
+            <span class="req" aria-hidden="true">*</span>
+            <input class="input" type="date" formControlName="issued_on" [max]="today" required />
+            @if (fieldErr(form.controls.issued_on); as msg) {
+              <span class="field-error">{{ msg }}</span>
+            }
+          </label>
+
+          @if (!leaving()) {
+            <label class="field">
+              {{ i18n.t('certificates.field.purpose') }}
+              <span class="req" aria-hidden="true">*</span>
+              <input
+                class="input"
+                type="text"
+                formControlName="purpose"
+                autocomplete="off"
+                required
+              />
+              @if (fieldErr(form.controls.purpose); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+          } @else {
+            <label class="field">
+              {{ i18n.t('certificates.field.leavingDate') }}
+              <span class="req" aria-hidden="true">*</span>
+              <input class="input" type="date" formControlName="leaving_date" required />
+              @if (fieldErr(form.controls.leaving_date); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('certificates.field.reason') }}
+              <span class="req" aria-hidden="true">*</span>
+              <input
+                class="input"
+                type="text"
+                formControlName="reason"
+                autocomplete="off"
+                required
+              />
+              @if (fieldErr(form.controls.reason); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('certificates.field.conduct') }}
+              <input class="input" type="text" formControlName="conduct" autocomplete="off" />
+              @if (fieldErr(form.controls.conduct); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('certificates.field.remarks') }}
+              <textarea class="input" rows="3" formControlName="remarks"></textarea>
+              @if (fieldErr(form.controls.remarks); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <div>
+              <label class="check check-row">
+                <input type="checkbox" formControlName="mark_left" />
+                {{ i18n.t('certificates.issue.markLeft') }}
+              </label>
+              <p class="hint">{{ i18n.t('certificates.issue.markLeftHint') }}</p>
+            </div>
+          }
+        </div>
+
+        @if (leaving() && duesPaise() > 0) {
+          <div class="stack-tight pad-top">
+            <p class="warn-box danger" role="status">
+              {{ i18n.t('certificates.issue.dues', { amount: money(duesPaise()) }) }}
+            </p>
+            <label class="check check-row">
+              <input type="checkbox" formControlName="allow_dues" />
+              {{ i18n.t('certificates.issue.allowDues') }}
+            </label>
+          </div>
+        }
+        @if (blockedByStatus()) {
+          <p class="warn-box danger pad-top" role="status">
+            {{ i18n.t('certificates.issue.blockedInactive') }}
+          </p>
+        }
+        @if (blockedByDues()) {
+          <p class="hint pad-top">{{ i18n.t('certificates.issue.blockedDues') }}</p>
+        }
+        @if (error(); as message) {
+          <p class="form-error pad-top" role="alert">{{ message }}</p>
+        }
+
+        <div class="form-actions pad-top">
+          <button type="submit" class="btn btn-primary" [disabled]="saving() || !canSubmit()">
+            {{ saving() ? i18n.t('certificates.working') : i18n.t('certificates.issue.submit') }}
+          </button>
+        </div>
+      </section>
+    </form>
+  }
+</div>

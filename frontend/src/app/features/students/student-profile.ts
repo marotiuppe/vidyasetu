@@ -36,6 +36,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { suggestUsername, usernameFormat } from '../../core/auth/identity';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../core/auth/password';
 import {
+  CERTIFICATE_VIEW_ROLES,
   EXAM_VIEW_ROLES,
   IDENTIFIER_REVEAL_ROLES,
   canWriteStudents,
@@ -86,6 +87,10 @@ export class StudentProfile {
   /** Staff who may read report cards, while the exams module is switched on. */
   protected readonly showResults = computed(
     () => this.auth.hasRole(...EXAM_VIEW_ROLES) && this.settings.isModuleOn('exams'),
+  );
+  /** Issue certificates from the profile: the certificate roles, while the extras module is on. */
+  protected readonly showCertificates = computed(
+    () => this.auth.hasRole(...CERTIFICATE_VIEW_ROLES) && this.settings.isModuleOn('extras'),
   );
   protected readonly canReveal = this.auth.hasRole(...IDENTIFIER_REVEAL_ROLES);
   /** Students see their own profile but consent is a matter for parents and the school. */

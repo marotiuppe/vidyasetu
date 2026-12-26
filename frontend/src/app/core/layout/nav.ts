@@ -1,6 +1,7 @@
 import { Role } from '../auth/auth.models';
 import {
   ADMISSION_ROLES,
+  CERTIFICATE_VIEW_ROLES,
   EXAM_VIEW_ROLES,
   HOMEWORK_ROLES,
   PRIVACY_ADMIN_ROLES,
@@ -146,6 +147,14 @@ export const NAV_ITEMS: NavItem[] = [
     icon: 'idcard',
     roles: STAFF_PAGE_ROLES,
     feature: 'staff',
+  },
+  {
+    label: 'Certificates',
+    labelKey: 'certificates.nav',
+    path: '/certificates',
+    icon: 'cap',
+    roles: CERTIFICATE_VIEW_ROLES,
+    feature: 'extras',
   },
   {
     label: 'Schools',
