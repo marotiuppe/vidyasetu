@@ -22,6 +22,7 @@ from app.modules.auth import mfa
 from app.modules.auth.models import RefreshToken
 from app.modules.schools.models import School
 from app.modules.settings import service as settings_service
+from app.modules.students.access import student_has_left
 from app.modules.users.identity import detect_kind, normalize_email, normalize_phone
 from app.modules.users.models import Role, User
 
@@ -61,11 +62,14 @@ async def _school_active(db: AsyncSession, user: User) -> bool:
 
 
 async def _login_allowed(db: AsyncSession, user: User) -> bool:
-    """Active account in an active school; students only while the school allows student logins."""
+    """Active account in an active school; students only while the school allows student logins
+    and their record is still active."""
     if not user.is_active or not await _school_active(db, user):
         return False
     if user.role == Role.STUDENT:
-        return await settings_service.student_logins_enabled(db, user.school_id)
+        return await settings_service.student_logins_enabled(
+            db, user.school_id
+        ) and not await student_has_left(db, user)
     return True
 
 

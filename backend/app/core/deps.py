@@ -13,6 +13,7 @@ from app.db.session import get_db
 from app.modules.consent.models import PolicyAcceptance
 from app.modules.schools.models import School
 from app.modules.settings import service as settings_service
+from app.modules.students.access import student_has_left
 from app.modules.users.models import Role, User
 
 bearer = HTTPBearer(auto_error=False)
@@ -94,8 +95,9 @@ async def get_current_user(
         school = await db.get(School, user.school_id)
         if school is None or not school.is_active:
             raise _UNAUTHORIZED
-    if user.role == Role.STUDENT and not await settings_service.student_logins_enabled(
-        db, user.school_id
+    if user.role == Role.STUDENT and (
+        not await settings_service.student_logins_enabled(db, user.school_id)
+        or await student_has_left(db, user)
     ):
         raise _UNAUTHORIZED
     if user.must_change_password and request.url.path not in PASSWORD_CHANGE_EXEMPT:
