@@ -249,46 +249,48 @@
                   (ngSubmit)="saveReset(school)"
                   novalidate
                 >
-                  <label class="field">
-                    {{ i18n.t('admin.schools.resetNew') }}
-                    <input
-                      class="input"
-                      type="password"
-                      formControlName="password"
-                      autocomplete="new-password"
-                    />
-                    @if (
-                      resetForm.controls.password.touched && resetForm.controls.password.invalid
-                    ) {
-                      <span class="field-error">{{
-                        i18n.t('admin.schools.passwordMin', { min: minLength })
-                      }}</span>
-                    }
-                  </label>
-                  <label class="field">
-                    {{ i18n.t('admin.schools.resetRepeat') }}
-                    <input
-                      class="input"
-                      type="password"
-                      formControlName="repeat"
-                      autocomplete="new-password"
-                    />
-                    @if (
-                      resetForm.controls.repeat.touched &&
-                      resetForm.controls.repeat.value !== resetForm.controls.password.value
-                    ) {
-                      <span class="field-error">{{ i18n.t('admin.schools.resetMismatch') }}</span>
-                    }
-                  </label>
-                  <label class="field">
-                    {{ i18n.t('admin.schools.resetCode', { code: school.code }) }}
-                    <input
-                      class="input"
-                      formControlName="code"
-                      autocomplete="off"
-                      autocapitalize="none"
-                    />
-                  </label>
+                  <div class="form-grid">
+                    <label class="field">
+                      {{ i18n.t('admin.schools.resetNew') }}
+                      <input
+                        class="input"
+                        type="password"
+                        formControlName="password"
+                        autocomplete="new-password"
+                      />
+                      @if (
+                        resetForm.controls.password.touched && resetForm.controls.password.invalid
+                      ) {
+                        <span class="field-error">{{
+                          i18n.t('admin.schools.passwordMin', { min: minLength })
+                        }}</span>
+                      }
+                    </label>
+                    <label class="field">
+                      {{ i18n.t('admin.schools.resetRepeat') }}
+                      <input
+                        class="input"
+                        type="password"
+                        formControlName="repeat"
+                        autocomplete="new-password"
+                      />
+                      @if (
+                        resetForm.controls.repeat.touched &&
+                        resetForm.controls.repeat.value !== resetForm.controls.password.value
+                      ) {
+                        <span class="field-error">{{ i18n.t('admin.schools.resetMismatch') }}</span>
+                      }
+                    </label>
+                    <label class="field">
+                      {{ i18n.t('admin.schools.resetCode', { code: school.code }) }}
+                      <input
+                        class="input"
+                        formControlName="code"
+                        autocomplete="off"
+                        autocapitalize="none"
+                      />
+                    </label>
+                  </div>
                   @if (resetError(); as message) {
                     <p class="form-error" role="alert">{{ message }}</p>
                   }
