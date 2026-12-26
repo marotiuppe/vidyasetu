@@ -91,6 +91,15 @@ export const EN_ADMIN: Record<string, string> = {
   'admin.schools.passwordHint':
     'Use at least 10 characters. Do not use your name or username, or a common password.',
   'admin.schools.passwordRequired': 'Enter a password.',
+  'admin.schools.resetPasswords': 'Reset passwords',
+  'admin.schools.resetWarning':
+    'Every account of {name}, including the owner, staff, parents and students, gets this one password and is signed out. If the school settings require it, each person must change it at next sign-in.',
+  'admin.schools.resetNew': 'New password for all accounts',
+  'admin.schools.resetRepeat': 'Type the password again',
+  'admin.schools.resetMismatch': 'The two passwords do not match',
+  'admin.schools.resetCode': 'Type the school code ({code}) to confirm',
+  'admin.schools.resetSubmit': 'Reset all passwords',
+  'admin.schools.resetDone': 'New password set on {count} accounts of {name}.',
   'admin.schools.passwordMin': 'Use at least {min} characters.',
   'admin.schools.logoOptional': 'Logo (optional)',
   'admin.schools.creating': 'Creating…',

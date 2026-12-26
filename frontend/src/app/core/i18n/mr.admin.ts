@@ -92,6 +92,15 @@ export const MR_ADMIN: Record<string, string> = {
   'admin.schools.passwordHint':
     'किमान 10 अक्षरे वापरा. तुमचे नाव किंवा युजरनेम, किंवा सामान्य पासवर्ड वापरू नका.',
   'admin.schools.passwordRequired': 'पासवर्ड टाका.',
+  'admin.schools.resetPasswords': 'पासवर्ड रीसेट करा',
+  'admin.schools.resetWarning':
+    '{name} मधील मालक, कर्मचारी, पालक आणि विद्यार्थी अशा सर्व खात्यांना हाच एक पासवर्ड मिळेल आणि सर्वजण साइन आउट होतील. शाळेच्या सेटिंगमध्ये आवश्यक असल्यास, प्रत्येकाला पुढील साइन इनवेळी तो बदलावा लागेल.',
+  'admin.schools.resetNew': 'सर्व खात्यांसाठी नवीन पासवर्ड',
+  'admin.schools.resetRepeat': 'पासवर्ड पुन्हा टाइप करा',
+  'admin.schools.resetMismatch': 'दोन्ही पासवर्ड जुळत नाहीत',
+  'admin.schools.resetCode': 'खात्री करण्यासाठी शाळेचा कोड ({code}) टाइप करा',
+  'admin.schools.resetSubmit': 'सर्व पासवर्ड रीसेट करा',
+  'admin.schools.resetDone': '{name} च्या {count} खात्यांवर नवीन पासवर्ड सेट झाला.',
   'admin.schools.passwordMin': 'किमान {min} अक्षरे वापरा.',
   'admin.schools.logoOptional': 'लोगो (ऐच्छिक)',
   'admin.schools.creating': 'तयार होत आहे…',

@@ -11,8 +11,12 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import ApiError
+from app.core.password_policy import enforce_password
+from app.core.security import hash_password
 from app.db.base import utcnow
 from app.modules.audit import service as audit
+from app.modules.auth.service import revoke_user_sessions
 from app.modules.schools.models import School, SchoolLogo
 from app.modules.schools.schemas import SchoolOut
 from app.modules.settings import service as settings_service
@@ -177,3 +181,41 @@ async def delete_logo(db: AsyncSession, actor: User, school_id: int) -> None:
             school_id=school_id, branch_id=None,
         )
         await db.commit()
+
+
+async def reset_passwords(
+    db: AsyncSession, actor: User, school: School, new_password: str, confirm_code: str
+) -> int:
+    """Set one password on every account of `school`; all of them or none.
+
+    Each account follows the school's "change password at first sign-in" setting, so for a real
+    school the shared password only works once. The caller has checked the platform admin role.
+    """
+    if confirm_code.strip().lower() != school.code:
+        raise ApiError(422, "The school code does not match", "school_code_mismatch")
+    users = list(await db.scalars(select(User).where(User.school_id == school.id)))
+    min_length = await settings_service.password_min_length(db, school.id)
+    for user in users:
+        enforce_password(
+            new_password,
+            username=user.username,
+            email=user.email,
+            full_name=user.full_name,
+            min_length=min_length,
+        )
+    must_change = await settings_service.force_password_change(db, school.id)
+    # One hash for all: the password is the same by design, and hashing it for every account
+    # would take minutes on a small server.
+    password_hash = hash_password(new_password)
+    for user in users:
+        user.password_hash = password_hash
+        user.must_change_password = must_change
+        user.failed_login_count = 0
+        user.locked_until = None
+        await revoke_user_sessions(db, user)
+    await audit.record(
+        db, actor, "school.passwords_reset", "school", school.id,
+        detail={"accounts": len(users)}, school_id=school.id, branch_id=None,
+    )
+    await db.commit()
+    return len(users)

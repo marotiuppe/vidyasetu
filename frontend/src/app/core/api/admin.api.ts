@@ -77,6 +77,14 @@ export class AdminApi {
   }
 
   /** Send the image bytes as the raw body; the server re-encodes it. */
+  /** Platform admin: one new password for every account of a school. */
+  resetSchoolPasswords(
+    id: number,
+    body: { new_password: string; confirm_code: string },
+  ): Observable<{ accounts: number }> {
+    return this.http.post<{ accounts: number }>(`${API}/schools/${id}/reset-passwords`, body);
+  }
+
   uploadLogo(id: number, file: File): Observable<School> {
     return this.http.put<School>(`${API}/schools/${id}/logo`, file, {
       headers: { 'Content-Type': file.type },

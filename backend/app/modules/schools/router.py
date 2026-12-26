@@ -12,7 +12,14 @@ from app.core.security import hash_password
 from app.modules.audit import service as audit
 from app.modules.schools import service
 from app.modules.schools.models import School, SchoolLogo
-from app.modules.schools.schemas import SchoolCreate, SchoolOut, SchoolOwnerUpdate, SchoolUpdate
+from app.modules.schools.schemas import (
+    SchoolCreate,
+    SchoolOut,
+    SchoolOwnerUpdate,
+    SchoolPasswordReset,
+    SchoolPasswordResetResult,
+    SchoolUpdate,
+)
 from app.modules.settings import service as settings_service
 from app.modules.users.models import Role, User
 from app.modules.users.service import derive_unique_username, ensure_identity_available
@@ -115,6 +122,24 @@ async def update_school(
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="School not found")
     await service.apply_school_update(db, actor, school, data.model_dump(exclude_unset=True))
     return await service.school_out(db, school)
+
+
+@router.post(
+    "/{school_id}/reset-passwords",
+    response_model=SchoolPasswordResetResult,
+    dependencies=[Depends(_platform)],
+)
+async def reset_school_passwords(
+    school_id: int, data: SchoolPasswordReset, db: DbSession, actor: CurrentUser
+) -> SchoolPasswordResetResult:
+    """Give every account of one school the same new password (platform admin only)."""
+    school = await db.get(School, school_id)
+    if school is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="School not found")
+    accounts = await service.reset_passwords(
+        db, actor, school, data.new_password, data.confirm_code
+    )
+    return SchoolPasswordResetResult(accounts=accounts)
 
 
 # ---- logo ----

@@ -39,9 +39,11 @@ Limits to know (read from <https://render.com/docs/free> and <https://neon.com/p
    python scripts/demo_data.py --url https://your-service.onrender.com
    ```
 
-   It asks for the platform admin's email, password and two-factor code, takes a few minutes (longer on the free plan) and prints the demo sign-ins and their password. **Save them: the password is shown only once.**
+   It asks for the platform admin's email, password and two-factor code, then for the password the demo accounts will share (press Enter for a random one). It takes a few minutes (longer on the free plan) and prints the demo sign-ins. **A random password is shown only once, so save it.**
 
    It creates "Suryodaya Demo School": two branches, six classes, 48 students, staff, two weeks of attendance, fees with payments and dues, a timetable, homework, published exam results, notices, leave, payroll, library loans, enquiries and a certificate. For this school only, it switches off the forced password change and the owner's two-factor sign-in, so that visitors go straight to the screens.
+
+   To change the password of every account of a school later, sign in as the platform admin and use **Schools → Reset passwords**.
 
    If it stops partway, or to refresh stale dates before a later demo, run it again with another code, for example `--code demo2`.
 

@@ -37,6 +37,23 @@ export class Schools {
   protected readonly editBusy = signal(false);
   protected readonly brokenLogos = signal<ReadonlySet<number>>(new Set());
 
+  protected readonly resetId = signal<number | null>(null);
+  protected readonly resetError = signal<string | null>(null);
+  protected readonly resetBusy = signal(false);
+
+  protected readonly resetForm = this.fb.group({
+    password: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(PASSWORD_MIN_LENGTH),
+        Validators.maxLength(PASSWORD_MAX_LENGTH),
+      ],
+    ],
+    repeat: ['', Validators.required],
+    code: ['', Validators.required],
+  });
+
   private readonly createPicker = viewChild<LogoPicker>('createPicker');
   private readonly editPicker = viewChild<LogoPicker>('editPicker');
 
@@ -202,6 +219,42 @@ export class Schools {
     this.editBusy.set(false);
     this.editError.set(apiErrorMessage(err));
     this.load();
+  }
+
+  protected startReset(school: School): void {
+    this.resetForm.reset();
+    this.resetError.set(null);
+    this.notice.set(null);
+    this.resetId.set(school.id);
+  }
+
+  protected cancelReset(): void {
+    this.resetId.set(null);
+    this.resetForm.reset();
+  }
+
+  protected saveReset(school: School): void {
+    const { password, repeat, code } = this.resetForm.getRawValue();
+    if (this.resetForm.invalid || password !== repeat) {
+      this.resetForm.markAllAsTouched();
+      return;
+    }
+    this.resetBusy.set(true);
+    this.resetError.set(null);
+    const body = { new_password: password, confirm_code: code };
+    this.api.resetSchoolPasswords(school.id, body).subscribe({
+      next: ({ accounts }) => {
+        this.resetBusy.set(false);
+        this.cancelReset();
+        this.notice.set(
+          this.i18n.t('admin.schools.resetDone', { count: accounts, name: school.name }),
+        );
+      },
+      error: (err: unknown) => {
+        this.resetBusy.set(false);
+        this.resetError.set(apiErrorMessage(err));
+      },
+    });
   }
 
   protected askToggle(id: number): void {

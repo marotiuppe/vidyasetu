@@ -68,3 +68,14 @@ class SchoolUpdate(SchoolOwnerUpdate):
     is_active: bool | None = None
 
     _no_null_active = field_validator("is_active")(_not_null)
+
+
+class SchoolPasswordReset(BaseModel):
+    # Policy is checked by the service against every account before anything changes.
+    new_password: str = Field(max_length=128)
+    # The school's code, typed by the platform admin so the wrong school is not reset.
+    confirm_code: str = Field(max_length=50)
+
+
+class SchoolPasswordResetResult(BaseModel):
+    accounts: int

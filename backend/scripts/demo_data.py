@@ -11,7 +11,8 @@ its principal and staff. Students, parents, marks and money are always made up, 
 leave is ever recorded against a real name.
 Each school needs its own code; several demo schools can share one installation.
 
-It asks for the platform admin's sign-in, works only through the public API (so every rule of
+It asks for the platform admin's sign-in and for the password the demo accounts will share
+(leave it empty to have one made up). It works only through the public API (so every rule of
 the app applies) and prints the demo sign-ins at the end. It needs only the standard library.
 """
 
@@ -137,6 +138,23 @@ def new_password() -> str:
     return "Sd-" + "".join(secrets.choice(alphabet) for _ in range(11)) + "7"
 
 
+def choose_password() -> str:
+    """The password all demo accounts share: typed twice, or empty for a random one."""
+    chosen = os.environ.get("DEMO_PASSWORD")
+    if chosen is not None:
+        return chosen
+    while True:
+        chosen = getpass.getpass("Password for the demo accounts (Enter for a random one): ")
+        if not chosen:
+            return ""
+        if len(chosen) < 10:
+            print("Use at least 10 characters.")
+        elif getpass.getpass("Type it again: ") != chosen:
+            print("The two entries differ.")
+        else:
+            return chosen
+
+
 def school_days(end: date, count: int) -> list[date]:
     """The last `count` days up to `end`, without Sundays, oldest first."""
     days: list[date] = []
@@ -216,14 +234,17 @@ def load_profile(path: str | None) -> dict[str, Any]:
 
 
 class Demo:
-    def __init__(self, url: str, admin: Session, code: str, profile: dict[str, Any]) -> None:
+    def __init__(
+        self, url: str, admin: Session, code: str, profile: dict[str, Any], password: str = ""
+    ) -> None:
         self.profile = profile
         # Keeps made-up phone numbers different between the demo schools of one installation.
         self.phone_prefix = f"600{int(hashlib.sha256(code.encode()).hexdigest(), 16) % 10000:04d}"
         self.url = url
         self.admin = admin
         self.code = code
-        self.password = new_password()
+        self.chosen = bool(password)
+        self.password = password or new_password()
         self.today = date.today()
         start_year = self.today.year if self.today.month >= 4 else self.today.year - 1
         self.year_start = date(start_year, 4, 1)
@@ -250,7 +271,6 @@ class Demo:
     def school(self) -> None:
         step("school and owner")
         username = self.login_name("owner")
-        temporary = new_password()
         school = self.admin.post(
             "/schools",
             {
@@ -260,7 +280,8 @@ class Demo:
                 "owner_email": f"{username}@example.com",
                 "owner_username": username,
                 "owner_full_name": "Asha Demo (Owner)",
-                "owner_password": temporary,
+                # A password the app refuses stops here, before anything is created.
+                "owner_password": self.password,
             },
         )
         self.school_id = school["id"]
@@ -275,11 +296,9 @@ class Demo:
         # two-factor setup for this made-up school.
         self.setting("security.force_password_change_new_accounts", False)
         self.setting("security.mfa_required_school_owner", False)
-        self.owner.login(username, temporary)
-        self.owner.post(
-            "/auth/change-password",
-            {"current_password": temporary, "new_password": self.password},
-        )
+        # Set again now that the forced change is off, so the owner is not asked to change it.
+        owner = next(u for u in self.admin.get("/users") if u["username"] == username)
+        self.admin.post(f"/users/{owner['id']}/reset-password", {"new_password": self.password})
         self.owner.login(username, self.password)
         self.owner.accept_policies()
         self.sign_ins.append(("School owner", username))
@@ -734,7 +753,7 @@ def main() -> None:
     email = os.environ.get("DEMO_ADMIN_EMAIL") or input("Platform admin email: ").strip()
     password = os.environ.get("DEMO_ADMIN_PASSWORD") or getpass.getpass("Platform admin password: ")
     admin = Session(args.url)
-    demo = Demo(args.url, admin, args.code, profile)
+    demo: Demo | None = None
     try:
         admin.login(email, password)
         admin.accept_policies()
@@ -743,15 +762,16 @@ def main() -> None:
                 f"A school with code '{args.code}' already exists. Nothing was changed. "
                 "Use --code with another value, or start from an empty database."
             )
+        demo = Demo(args.url, admin, args.code, profile, choose_password())
         demo.run()
     except ApiFailure as error:
         if error.code in ("password_change_required", "mfa_setup_required"):
             sys.exit("Sign in as the platform admin in the browser first and finish the setup.")
         sys.exit(f"Stopped: {error}")
     finally:
-        if demo.school_id:
+        if demo and demo.school_id:
             print(f"\nDemo sign-ins (school code {args.code}), one password for all of them:")
-            print(f"  password: {demo.password}")
+            print(f"  password: {'the one you typed' if demo.chosen else demo.password}")
             for label, username in demo.sign_ins:
                 print(f"  {label:<22} {username}")
 

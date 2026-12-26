@@ -69,14 +69,15 @@ before loading anything.
 
 ## 4. Load it
 
-The script asks for the platform admin's email, password and two-factor code. Never ask for these
+The script asks for the platform admin's email, password and two-factor code, then for the password
+the demo accounts will share (Enter for a random one). Never ask for these
 in the chat: give the user the command to run in their own terminal, from `backend/`:
 
 ```bash
 python scripts/demo_data.py --url <demo address> --profile ../../vidyasetu-demos/<code>/profile.json
 ```
 
-It prints the demo sign-ins and one password, shown only once: tell the user to save them in the
+It prints the demo sign-ins; a random password is shown only once: tell the user to save it in the
 school's demo folder. If it stops partway, run it again with `--code <code>2`.
 
 ## 5. Remind the user
