@@ -1,19 +1,29 @@
+# Read docs/deployment.md before creating anything from this file: it creates paid resources.
+# The region cannot be changed later. Free plans are not used: they keep no backups.
 databases:
   - name: sms-db
-    plan: free
+    plan: 0.1c-256mb
+    region: singapore
+    diskSizeGB: 5
+    # No connections from the internet; the web service uses the private network.
+    ipAllowList: []
 
 services:
   - type: web
     name: sms
     runtime: python
-    plan: free
+    plan: 0.5c-512mb
+    region: singapore
+    # A push to the repository does not deploy; use "Manual Deploy" in the dashboard.
+    autoDeployTrigger: "off"
     buildCommand: >-
       pip install uv
       && (cd backend && uv sync --frozen --no-dev)
       && (cd frontend && npm ci && npm run build)
+    # Database migrations run once per deploy; a failed migration keeps the old version running.
+    preDeployCommand: cd backend && uv run --no-sync alembic upgrade head
     startCommand: >-
       cd backend
-      && uv run --no-sync alembic upgrade head
       && uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
       --proxy-headers --forwarded-allow-ips='*'
     healthCheckPath: /api/health
@@ -24,6 +34,8 @@ services:
         value: "true"
       - key: PYTHON_VERSION
         value: 3.12.7
+      - key: NODE_VERSION
+        value: 24.18.0
       - key: ENVIRONMENT
         value: production
       - key: SECRET_KEY
