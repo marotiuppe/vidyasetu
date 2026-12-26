@@ -32,6 +32,45 @@ Phases are built in order; each phase ends with a commit and push. Within a phas
 | 10 | Dashboards and portals | Separate overview (dashboard) for every role: platform admin (super admin), school owner, management, headmaster, teacher, accountant, clerk, student and parent, each with its own real numbers and cards (see "Requested changes" below); parent and student portal views, reports, parent-teacher messages, parent leave applications with teacher approval, events and calendar, offline attendance marking (sync later) | In progress (role dashboards done; portals, messages, leave, events and offline attendance not started) | 2026-12-26 17:42 | |
 | 11 | Optional integrations | Razorpay payments, SMS and WhatsApp alerts, email, file storage (all off unless `.env` keys are set) | Not started | | |
 | 12 | Release | PostgreSQL row-level security and PostgreSQL re-check of all modules (payment locking), formal tests, performance, Render deployment and automated backups (the restore drill is in phase 5.8), independent security audit before go-live | Not started | | |
+| 13 | Demo and onboarding readiness | Demo school data and a demo login per role, browser click-through of every screen not yet checked, guided setup for a new school, Excel import templates for moving from registers or another system, short help per role, fast loading on low-end phones | Not started | | |
+| 14 | Office extras | Student and staff ID cards, QR verification on certificates and receipts, expenses and day book, accounting export (Tally) | Not started | | |
+| 15 | Statutory admissions and board data | RTE 25% quota with state-configurable rules, documents and lottery; CBSE class 9/11 registration and List of Candidates data sheets (check formats against official circulars first) | Not started | | |
+| 16 | Attendance devices | QR attendance, then optional biometric and RFID adapters | Not started | | |
+| 17 | Store apps | Publish the PWA in Google Play and the Apple App Store (wrapper), with push notifications | Not started | | |
+| 18 | AI assistance (optional, off by default) | Drafts of question papers and report card remarks, attendance and fee-risk hints, always reviewed by a person; no student personal data sent to an outside service without the school's opt-in | Not started | | |
+
+## Build order for the remaining work (set 2026-12-26)
+
+1. **13 Demo and onboarding readiness:** needed to show the product to schools and investors.
+2. **11 Alerts and online payment:** SMS (with each school's own DLT entity, sender and template ids), WhatsApp with message cost shown, email (also enables forgot password), Razorpay and UPI payment links and AutoPay.
+3. **10 Portals and dashboards:** parent-teacher messages, leave applications, events calendar, offline attendance, push notifications; add Hindi alongside English and Marathi.
+4. **12 Release:** must be finished before any real student data is stored.
+5. **14 Office extras.**
+6. **9 Transport** (routes, stops, vehicles, fees, document expiry; GPS through an adapter) and **9.1 Government reporting** (UDISE+, PEN, APAAR). Bring 9.1 earlier if a school's submission date needs it.
+7. **15, 16, 17, 18**, ordered by what paying schools ask for.
+
+## Market research (2026-12-26)
+
+A web scan, mostly of vendor sites and search summaries. Vendor claims are not verified, so re-check before quoting any of it to customers.
+
+**Competitors looked at:** [Schoollog](https://schoollog.in), [Entab CampusCare](https://www.entab.in/school-erp-software.html), [Fedena](https://fedena.com/pricing-and-plans), [MyClassboard](https://www.myclassboard.com), [Edunext](https://edunexttechnologies.com/school-erp.php), [Vidyalaya](https://www.vidyalayaschoolsoftware.com/), [EduGradUP](https://edugradup.com), [Teachmint](https://www.teachmint.com) (now mainly classroom tools).
+
+**What most of them have and we lack:** parent alerts on WhatsApp or SMS, online fee payment, transport with tracking, store apps, biometric or QR attendance, ID cards, accounting export. Several also list hostel, inventory, gate and visitor management, online tests and AI tools.
+
+**Price signal:** most vendors quote privately. EduGradUP publishes ₹9,000 to ₹23,000 a year plus GST for up to 1,500 students, so a long feature list alone will not win.
+
+**Recurring complaints about existing products** (small samples): parent apps that freeze or fail to sign in, weak notifications (especially with two children), hard setup and poor training, fees not carrying into the next year, unclear pricing, slow support, English-only screens.
+
+**How we aim to be the first choice** (an opinion, not a finding):
+1. A parent app that is fast and dependable on cheap phones, in the parent's language.
+2. A school can set itself up and move its data in without a developer.
+3. Strong protection of children's data: branch isolation, consent, audit log, two-factor sign-in.
+4. Published, simple pricing with alert costs shown (owner's decision).
+5. Multi-branch trusts served properly, including moving students between branches.
+
+**Regulatory points to confirm on official sources before building:** DPDP children's-data duties (secondary sources give 13 May 2027), APAAR consent and PEN, UDISE+ format and dates, CBSE registration and Holistic Progress Card circulars, TRAI DLT rules, WhatsApp rates.
+
+**Not planned for now:** hostel, inventory, live video classes or a full LMS (large, and good free tools exist), face recognition of children (privacy risk), automated AI phone calls to parents.
 
 (1) Phase 0 began on the evening of 2026-11-01; the exact start time was not recorded. The first recorded build of the app is 2026-11-01 22:02. Finished = time of the first commit. For phases 1 and 2, *Started* is the time of the first commit or agent launch of that phase.
 
