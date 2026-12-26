@@ -32,7 +32,18 @@ Limits to know (read from <https://render.com/docs/free> and <https://neon.com/p
 5. Copy `SECRET_KEY` and `SETTINGS_ENCRYPTION_KEY` from the service's Environment page into a password manager.
 6. Sign in as the platform admin, change the password and set up two-factor sign-in.
 7. Delete `FIRST_SUPERADMIN_PASSWORD` and `FIRST_SUPERADMIN_EMAIL` from the Environment page.
-8. Create a demo school, branches and made-up people.
+8. Fill the demo with a made-up school, from your own computer (Python 3.12 or later, nothing to install):
+
+   ```bash
+   cd backend
+   python scripts/demo_data.py --url https://your-service.onrender.com
+   ```
+
+   It asks for the platform admin's email, password and two-factor code, takes a few minutes (longer on the free plan) and prints the demo sign-ins and their password. **Save them: the password is shown only once.**
+
+   It creates "Suryodaya Demo School": two branches, six classes, 48 students, staff, two weeks of attendance, fees with payments and dues, a timetable, homework, published exam results, notices, leave, payroll, library loans, enquiries and a certificate. For this school only, it switches off the forced password change and the owner's two-factor sign-in, so that visitors go straight to the screens.
+
+   If it stops partway, or to refresh stale dates before a later demo, run it again with another code, for example `--code demo2`.
 
 Pushing to the repository does not deploy. Use **Manual Deploy** on the service.
 
