@@ -14,18 +14,20 @@
   </div>
 }
 
-@if (error(); as message) {
+@if (!adding() && error(); as message) {
   <p class="form-error" role="alert">{{ message }}</p>
 }
 
 <div class="grid">
-  <section
-    class="card"
-    #yearCard
-    [class.is-target]="createKind() === 'academic_year'"
-    aria-labelledby="years-title"
-  >
-    <h2 class="card-title" id="years-title">{{ i18n.t('admin.setup.yearsTitle') }}</h2>
+  <section class="card" aria-labelledby="years-title">
+    <div class="card-head">
+      <h2 class="card-title" id="years-title">{{ i18n.t('admin.setup.yearsTitle') }}</h2>
+      @if (canManageYears()) {
+        <button type="button" class="btn btn-primary btn-sm" (click)="openForm('academic_year')">
+          {{ i18n.t('admin.setup.addYear') }}
+        </button>
+      }
+    </div>
     <ul class="list">
       @for (year of years(); track year.id) {
         <li>
@@ -47,38 +49,20 @@
         <li class="empty">{{ i18n.t('admin.setup.noYears') }}</li>
       }
     </ul>
-    @if (canManageYears()) {
-      <form [formGroup]="yearForm" (ngSubmit)="addYear()">
-        <label class="field"
-          >{{ i18n.t('admin.setup.name') }}
-          <input class="input" formControlName="name" placeholder="2026-27"
-        /></label>
-        <label class="field"
-          >{{ i18n.t('admin.setup.start') }}
-          <input class="input" type="date" formControlName="start_date"
-        /></label>
-        <label class="field"
-          >{{ i18n.t('admin.setup.end') }}
-          <input class="input" type="date" formControlName="end_date"
-        /></label>
-        <label class="check"
-          ><input type="checkbox" formControlName="is_current" />
-          {{ i18n.t('admin.setup.currentYear') }}</label
-        >
-        <button class="btn btn-primary" type="submit" [disabled]="yearForm.invalid">
-          {{ i18n.t('admin.setup.addYear') }}
-        </button>
-      </form>
-    }
   </section>
 
-  <section
-    class="card"
-    #classCard
-    [class.is-target]="createKind() === 'class'"
-    aria-labelledby="classes-title"
-  >
-    <h2 class="card-title" id="classes-title">{{ i18n.t('admin.setup.classesTitle') }}</h2>
+  <section class="card" aria-labelledby="classes-title">
+    <div class="card-head">
+      <h2 class="card-title" id="classes-title">{{ i18n.t('admin.setup.classesTitle') }}</h2>
+      <span class="head-actions">
+        <button type="button" class="btn btn-primary btn-sm" (click)="openForm('class')">
+          {{ i18n.t('admin.setup.addClass') }}
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="openForm('section')">
+          {{ i18n.t('admin.setup.addSection') }}
+        </button>
+      </span>
+    </div>
     <ul class="list">
       @for (c of classes(); track c.id) {
         <li>
@@ -97,56 +81,91 @@
         <li class="empty">{{ i18n.t('admin.setup.noClasses') }}</li>
       }
     </ul>
-    <form [formGroup]="classForm" (ngSubmit)="addClass()">
-      @if (needsBranch()) {
-        <label class="field">
-          {{ i18n.t('admin.setup.branch') }}
-          <select class="input" formControlName="branch_id">
-            <option [value]="0" disabled>{{ i18n.t('admin.setup.selectBranch') }}</option>
-            @for (b of branches(); track b.id) {
-              <option [value]="b.id">{{ b.name }}</option>
-            }
-          </select>
-        </label>
-      }
-      <label class="field"
-        >{{ i18n.t('admin.setup.name') }}
-        <input class="input" formControlName="name" placeholder="1st"
-      /></label>
-      <label class="field"
-        >{{ i18n.t('admin.setup.level') }}
-        <input class="input" type="number" formControlName="level" min="1" max="12"
-      /></label>
-      <button class="btn btn-primary" type="submit" [disabled]="classForm.invalid">
-        {{ i18n.t('admin.setup.addClass') }}
-      </button>
-    </form>
-  </section>
-
-  <section
-    class="card"
-    #sectionCard
-    [class.is-target]="createKind() === 'section'"
-    aria-labelledby="section-title"
-  >
-    <h2 class="card-title" id="section-title">{{ i18n.t('admin.setup.addSectionTitle') }}</h2>
-    <form [formGroup]="sectionForm" (ngSubmit)="addSection()">
-      <label class="field">
-        {{ i18n.t('admin.setup.class') }}
-        <select class="input" formControlName="class_id">
-          <option [value]="0" disabled>{{ i18n.t('admin.setup.selectClass') }}</option>
-          @for (c of classes(); track c.id) {
-            <option [value]="c.id">{{ c.name }} ({{ branchName(c.branch_id) }})</option>
-          }
-        </select>
-      </label>
-      <label class="field"
-        >{{ i18n.t('admin.setup.name') }}
-        <input class="input" formControlName="name" placeholder="A"
-      /></label>
-      <button class="btn btn-primary" type="submit" [disabled]="sectionForm.invalid">
-        {{ i18n.t('admin.setup.addSection') }}
-      </button>
-    </form>
   </section>
 </div>
+
+@if (adding(); as kind) {
+  <sms-drawer (closed)="closeForm()">
+    <section class="card" aria-labelledby="setup-form-title">
+      @switch (kind) {
+        @case ('academic_year') {
+          <h2 class="card-title" id="setup-form-title">{{ i18n.t('admin.setup.addYear') }}</h2>
+          <form [formGroup]="yearForm" (ngSubmit)="addYear()">
+            <label class="field"
+              >{{ i18n.t('admin.setup.name') }}
+              <input class="input" formControlName="name" placeholder="2026-27"
+            /></label>
+            <label class="field"
+              >{{ i18n.t('admin.setup.start') }}
+              <input class="input" type="date" formControlName="start_date"
+            /></label>
+            <label class="field"
+              >{{ i18n.t('admin.setup.end') }}
+              <input class="input" type="date" formControlName="end_date"
+            /></label>
+            <label class="check"
+              ><input type="checkbox" formControlName="is_current" />
+              {{ i18n.t('admin.setup.currentYear') }}</label
+            >
+            <button class="btn btn-primary" type="submit" [disabled]="yearForm.invalid">
+              {{ i18n.t('admin.setup.addYear') }}
+            </button>
+          </form>
+        }
+        @case ('class') {
+          <h2 class="card-title" id="setup-form-title">{{ i18n.t('admin.setup.addClass') }}</h2>
+          <form [formGroup]="classForm" (ngSubmit)="addClass()">
+            @if (needsBranch()) {
+              <label class="field">
+                {{ i18n.t('admin.setup.branch') }}
+                <select class="input" formControlName="branch_id">
+                  <option [value]="0" disabled>{{ i18n.t('admin.setup.selectBranch') }}</option>
+                  @for (b of branches(); track b.id) {
+                    <option [value]="b.id">{{ b.name }}</option>
+                  }
+                </select>
+              </label>
+            }
+            <label class="field"
+              >{{ i18n.t('admin.setup.name') }}
+              <input class="input" formControlName="name" placeholder="1st"
+            /></label>
+            <label class="field"
+              >{{ i18n.t('admin.setup.level') }}
+              <input class="input" type="number" formControlName="level" min="1" max="12"
+            /></label>
+            <button class="btn btn-primary" type="submit" [disabled]="classForm.invalid">
+              {{ i18n.t('admin.setup.addClass') }}
+            </button>
+          </form>
+        }
+        @case ('section') {
+          <h2 class="card-title" id="setup-form-title">
+            {{ i18n.t('admin.setup.addSectionTitle') }}
+          </h2>
+          <form [formGroup]="sectionForm" (ngSubmit)="addSection()">
+            <label class="field">
+              {{ i18n.t('admin.setup.class') }}
+              <select class="input" formControlName="class_id">
+                <option [value]="0" disabled>{{ i18n.t('admin.setup.selectClass') }}</option>
+                @for (c of classes(); track c.id) {
+                  <option [value]="c.id">{{ c.name }} ({{ branchName(c.branch_id) }})</option>
+                }
+              </select>
+            </label>
+            <label class="field"
+              >{{ i18n.t('admin.setup.name') }}
+              <input class="input" formControlName="name" placeholder="A"
+            /></label>
+            <button class="btn btn-primary" type="submit" [disabled]="sectionForm.invalid">
+              {{ i18n.t('admin.setup.addSection') }}
+            </button>
+          </form>
+        }
+      }
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+    </section>
+  </sms-drawer>
+}

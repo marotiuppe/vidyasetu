@@ -39,6 +39,12 @@ form {
   gap: 12px;
 }
 
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .check {
   display: flex;
   align-items: center;
@@ -48,8 +54,4 @@ form {
 
 .form-error {
   margin-bottom: 16px;
-}
-
-.card.is-target {
-  box-shadow: 0 0 0 3px var(--focus);
 }

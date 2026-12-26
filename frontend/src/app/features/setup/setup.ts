@@ -1,14 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  afterNextRender,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -25,13 +16,14 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CreateKind, idParam, safeReturnUrl } from '../../core/create/create-new';
 import { ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
+import { Drawer } from '../../core/ui/drawer';
 
 /** Record kinds this screen can create (branches are created on the Branches screen). */
 const SETUP_KINDS: CreateKind[] = ['academic_year', 'class', 'section'];
 
 @Component({
   selector: 'sms-setup',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Drawer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './setup.html',
   styleUrl: './setup.css',
@@ -49,6 +41,8 @@ export class Setup {
   protected readonly classes = signal<SchoolClass[]>([]);
   protected readonly sections = signal<Section[]>([]);
   protected readonly error = signal<string | null>(null);
+  /** Which form is open in the side panel. */
+  protected readonly adding = signal<CreateKind | null>(null);
 
   private readonly query = toSignal(this.route.queryParamMap, {
     requireSync: true,
@@ -70,10 +64,6 @@ export class Setup {
     const kind = this.createKind();
     return kind ? this.i18n.t(`admin.setup.kind.${kind}`) : '';
   });
-
-  private readonly yearCard = viewChild<ElementRef<HTMLElement>>('yearCard');
-  private readonly classCard = viewChild<ElementRef<HTMLElement>>('classCard');
-  private readonly sectionCard = viewChild<ElementRef<HTMLElement>>('sectionCard');
 
   protected readonly canManageYears = computed(() => this.auth.hasRole('school_owner'));
   // Users tied to one branch do not need to pick a branch.
@@ -104,7 +94,22 @@ export class Setup {
     if (classId) this.sectionForm.controls.class_id.setValue(classId);
 
     this.reload();
-    afterNextRender(() => this.focusTarget());
+    // Another screen asked for one record: open its form straight away.
+    const kind = this.createKind();
+    if (kind && (kind !== 'academic_year' || this.canManageYears())) this.adding.set(kind);
+  }
+
+  protected openForm(kind: CreateKind): void {
+    this.error.set(null);
+    this.adding.set(kind);
+  }
+
+  /** Closing the panel another screen asked for goes back there, the same as cancelling. */
+  protected closeForm(): void {
+    const asked = this.returning() && this.adding() === this.createKind();
+    this.error.set(null);
+    this.adding.set(null);
+    if (asked) this.cancelCreate();
   }
 
   protected branchName(id: number): string {
@@ -162,6 +167,7 @@ export class Setup {
     request.subscribe({
       next: (created) => {
         onDone?.();
+        this.adding.set(null);
         const back = this.returnTo();
         if (kind && back && this.createKind() === kind) {
           this.returnState.finish(back, kind, created.id);
@@ -171,22 +177,6 @@ export class Setup {
       },
       error: (err: unknown) => this.error.set(this.message(err)),
     });
-  }
-
-  /** Bring the matching form into view and focus its first field. */
-  private focusTarget(): void {
-    const kind = this.createKind();
-    const card =
-      kind === 'academic_year'
-        ? this.yearCard()
-        : kind === 'class'
-          ? this.classCard()
-          : kind === 'section'
-            ? this.sectionCard()
-            : undefined;
-    if (!card) return;
-    card.nativeElement.scrollIntoView({ block: 'center' });
-    card.nativeElement.querySelector<HTMLElement>('input, select')?.focus();
   }
 
   private reload(): void {
