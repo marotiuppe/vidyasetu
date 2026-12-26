@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 
-import { SettingValue, SettingsApi } from './settings.api';
+import { SettingValue } from './settings.api';
 import { StudentsApi } from './students.api';
 
 const API = '/api/v1/fees';
@@ -161,7 +161,6 @@ function reminderParams(f: ReminderFilters): HttpParams {
 @Injectable({ providedIn: 'root' })
 export class FeeToolsApi {
   private readonly http = inject(HttpClient);
-  private readonly settings = inject(SettingsApi);
   private readonly students = inject(StudentsApi);
 
   concessions(f: ConcessionFilters, page: number, pageSize: number): Observable<ConcessionPage> {
@@ -207,20 +206,12 @@ export class FeeToolsApi {
   }
 
   /**
-   * Effective values of the given school settings (the school level, or the branch level for branch
-   * users). A key that cannot be read is left out, so the caller can fall back to its own default.
+   * The school's late-fee rule and reminder text. A key that cannot be read is left out, so the
+   * caller can fall back to its own default.
    */
   settingValues(keys: readonly string[]): Observable<Partial<Record<string, SettingValue>>> {
-    return this.settings.list('school').pipe(
-      catchError(() => this.settings.list('branch')),
-      map((items) => {
-        const out: Partial<Record<string, SettingValue>> = {};
-        for (const key of keys) {
-          const item = items.find((i) => i.key === key);
-          if (item) out[key] = item.value ?? item.default;
-        }
-        return out;
-      }),
+    return this.http.get<Partial<Record<string, SettingValue>>>(`${API}/rules`).pipe(
+      map((all) => Object.fromEntries(Object.entries(all).filter(([key]) => keys.includes(key)))),
       catchError(() => of({} as Partial<Record<string, SettingValue>>)),
     );
   }

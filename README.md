@@ -24,14 +24,16 @@ A responsive, installable (PWA) web application to run the daily work of a schoo
 - Daily attendance for students and staff
 - Notices and circulars
 - Fee structures, invoices, receipts and dues
+- A separate home page (Overview) for each role
+- Exams, marks entry, grading and report cards (PDF)
+- Timetable per branch and homework
+- Staff records, leave, monthly payroll and payslips (PDF). Statutory deductions such as PF, ESI and tax are not calculated; schools enter them as deduction lines
+- Student certificates: bonafide, transfer and leaving (PDF, in English), with a numbered register
 
 **Next**
-- Exams, marks entry and CBSE-style report cards (PDF)
-- Timetable per branch and homework
-- Staff records, leave and payroll
-- Certificates (bonafide, transfer, leaving)
 - Library, transport
-- Parent and student portals, dashboards and reports
+- Parent and student portal additions (messages, leave requests, events, offline attendance), reports
+- UDISE+ data export, online payments and SMS or WhatsApp alerts
 
 ## Tech stack
 
@@ -95,7 +97,7 @@ For production, `ng build` output is served by FastAPI, so one Render web servic
 
 ## Roadmap
 
-The full phase-by-phase plan and current status are in [docs/roadmap.md](docs/roadmap.md). In short: foundation and admin console are done; students are in progress; then attendance, notices, fees, exams, timetable, staff, extras, dashboards, optional integrations, and a final hardening and release phase.
+The full phase-by-phase plan and current status are in [docs/roadmap.md](docs/roadmap.md). In short: everything up to certificates is built (phases 0 to 8 and part of 9); library and transport, government reporting, the rest of the portals, optional integrations and a final hardening and release phase remain.
 
 ## Notes
 

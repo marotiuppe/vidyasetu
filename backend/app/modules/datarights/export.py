@@ -15,12 +15,22 @@ from app.db.base import utcnow
 from app.modules.attendance.models import AttendanceRecord
 from app.modules.audit import service as audit
 from app.modules.audit.models import AuditLog
+from app.modules.certificates.models import Certificate
 from app.modules.consent import service as consent_service
 from app.modules.consent.models import PolicyAcceptance
 from app.modules.datarights.models import DataRequest
 from app.modules.fees.models import Invoice, Payment
 from app.modules.settings import service as settings_service
 from app.modules.settings.models import UserPreference
+from app.modules.staff.models import (
+    LeaveRequest,
+    LeaveType,
+    PayrollRun,
+    PayrollStatus,
+    Payslip,
+    SalaryLine,
+    StaffProfile,
+)
 from app.modules.students import service as students_service
 from app.modules.users.models import Role, User
 
@@ -31,6 +41,89 @@ AUDIT_LIMIT = 500
 STUDENT_EXPORT_ROLES = frozenset(
     {Role.SUPER_ADMIN, Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER, Role.PARENT}
 )
+
+
+async def _staff_section(db: AsyncSession, user: User) -> dict[str, Any] | None:
+    """The signed-in staff member's own employment data (None for people who are not staff).
+    Draft payroll runs are left out, as on the payslips screen."""
+    if user.school_id is None:
+        return None
+    profile = await db.scalar(
+        select(StaffProfile).where(
+            StaffProfile.user_id == user.id, StaffProfile.school_id == user.school_id
+        )
+    )
+    leave = (
+        await db.execute(
+            select(LeaveRequest, LeaveType.name)
+            .join(LeaveType, LeaveType.id == LeaveRequest.leave_type_id)
+            .where(LeaveRequest.user_id == user.id, LeaveRequest.school_id == user.school_id)
+            .order_by(LeaveRequest.id)
+        )
+    ).all()
+    lines = (
+        await db.scalars(
+            select(SalaryLine)
+            .where(SalaryLine.user_id == user.id, SalaryLine.school_id == user.school_id)
+            .order_by(SalaryLine.id)
+        )
+    ).all()
+    slips = (
+        await db.execute(
+            select(Payslip, PayrollRun)
+            .join(PayrollRun, PayrollRun.id == Payslip.run_id)
+            .where(
+                Payslip.user_id == user.id,
+                Payslip.school_id == user.school_id,
+                PayrollRun.status == PayrollStatus.FINALISED,
+            )
+            .order_by(PayrollRun.year, PayrollRun.month)
+        )
+    ).all()
+    if profile is None and not leave and not lines and not slips:
+        return None
+    fields = (
+        "employee_code",
+        "designation",
+        "department",
+        "joining_date",
+        "leaving_date",
+        "qualification",
+        "date_of_birth",
+        "address",
+        "emergency_contact",
+    )
+    return {
+        "profile": {f: getattr(profile, f) for f in fields} if profile else None,
+        "leave_requests": [
+            {
+                "type": name,
+                "from_date": r.from_date,
+                "to_date": r.to_date,
+                "days": r.half_days / 2,
+                "reason": r.reason,
+                "status": r.status.value,
+                "decision_note": r.decision_note,
+            }
+            for r, name in leave
+        ],
+        "salary_lines": [
+            {"name": s.name, "kind": s.kind.value, "amount_paise": s.amount_paise} for s in lines
+        ],
+        "payslips": [
+            {
+                "year": run.year,
+                "month": run.month,
+                "gross_paise": s.gross_paise,
+                "deductions_paise": s.deductions_paise,
+                "loss_of_pay_paise": s.loss_of_pay_paise,
+                "net_paise": s.net_paise,
+                "lines": s.lines,
+                "paid_on": s.paid_on,
+            }
+            for s, run in slips
+        ],
+    }
 
 
 async def me_export(db: AsyncSession, user: User) -> dict[str, Any]:
@@ -96,6 +189,7 @@ async def me_export(db: AsyncSession, user: User) -> dict[str, Any]:
             }
             for e in entries
         ],
+        "staff": await _staff_section(db, user),
     }
     await audit.record(db, user, "user.exported", "user", user.id, commit=True)
     return jsonable_encoder(data)  # type: ignore[no-any-return]
@@ -181,6 +275,11 @@ async def student_export(db: AsyncSession, actor: User, student_id: int) -> dict
     else:
         omitted.append("fees")
 
+    certificates = await db.scalars(
+        select(Certificate)
+        .where(Certificate.student_id == student_id, Certificate.school_id == detail.school_id)
+        .order_by(Certificate.id)
+    )
     consents = await consent_service.get_consents(db, actor, student_id)
     data: dict[str, Any] = {
         "exported_at": utcnow(),
@@ -189,6 +288,17 @@ async def student_export(db: AsyncSession, actor: User, student_id: int) -> dict
         "enrollments": enrollments,
         "attendance": attendance,
         "fees": fees,
+        "certificates": [
+            {
+                "serial_no": c.serial_no,
+                "type": c.type.value,
+                "status": c.status.value,
+                "issued_on": c.issued_on,
+                "purpose": c.purpose,
+                "printed_details": c.data,
+            }
+            for c in certificates
+        ],
         "consents": consents.model_dump(mode="json"),
         "omitted_sections": omitted,
     }

@@ -19,6 +19,7 @@ from app.modules.fees.tools_schemas import (
     ReminderMarked,
     ReminderPage,
 )
+from app.modules.settings import service as settings_service
 from app.modules.settings.deps import require_feature
 
 router = APIRouter(tags=["fees"], dependencies=[Depends(require_feature("fees"))])
@@ -27,6 +28,26 @@ Page = Annotated[int, Query(ge=1)]
 PageSize = Annotated[int, Query(ge=1, le=100)]
 Balance = Annotated[int, Query(ge=0, le=1_000_000_000_00)]
 DaysAhead = Annotated[int | None, Query(ge=0, le=365)]
+
+
+# ---- rules ----
+
+# The school rules these screens show. Fee staff may read them here without being able to open
+# the school's settings.
+_RULE_KEYS = [
+    "fees.late_fee_type",
+    "fees.late_fee_amount",
+    "fees.late_fee_grace_days",
+    "fees.late_fee_max_paise",
+    "fees.reminder_template",
+]
+
+
+@router.get("/fees/rules", response_model=dict[str, str | int], dependencies=[_readers])
+async def fee_rules(db: DbSession, actor: CurrentUser) -> dict[str, str | int]:
+    return await settings_service.resolve_many(
+        db, _RULE_KEYS, settings_service.Ctx(school_id=actor.school_id)
+    )
 
 
 # ---- concessions ----

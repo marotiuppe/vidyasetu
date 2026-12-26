@@ -466,12 +466,13 @@ async def default_scale(
             is_default=True,
             pass_percent=DEFAULT_PASS_PERCENT,
         )
-        db.add(scale)
         try:
-            await db.flush()
+            # A savepoint: a full rollback would expire the objects the caller already loaded.
+            async with db.begin_nested():
+                db.add(scale)
+                await db.flush()
         except IntegrityError:
             # Another request created it first; the partial unique index keeps one default.
-            await db.rollback()
             scale = await db.scalar(
                 select(GradeScale).where(
                     GradeScale.school_id == school_id, GradeScale.is_default.is_(True)
