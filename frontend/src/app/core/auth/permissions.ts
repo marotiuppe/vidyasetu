@@ -108,3 +108,16 @@ export const PAYSLIP_ROLES: Role[] = ['management', 'headmaster', 'teacher', 'ac
 export const CERTIFICATE_VIEW_ROLES: Role[] = ['school_owner', 'management', 'headmaster', 'clerk'];
 /** Transfer and leaving certificates, and cancelling any certificate (UX only; the backend enforces it). */
 export const CERTIFICATE_MANAGER_ROLES: Role[] = ['school_owner', 'management', 'headmaster'];
+
+/** Library: books, copies, issue, return, lost copies and fines (UX only; the backend enforces it). */
+export const LIBRARY_MANAGE_ROLES: Role[] = ['school_owner', 'management', 'headmaster', 'clerk'];
+/** Library catalogue with availability: the managers, teachers, accountants and the family of a student. */
+export const LIBRARY_CATALOGUE_ROLES: Role[] = [
+  ...LIBRARY_MANAGE_ROLES,
+  'teacher',
+  'accountant',
+  'student',
+  'parent',
+];
+/** Own library loans: staff members (the school owner is not staff), students and parents. */
+export const LIBRARY_MY_LOAN_ROLES: Role[] = [...STAFF_MEMBER_ROLES, 'parent', 'student'];

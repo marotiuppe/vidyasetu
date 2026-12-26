@@ -1,0 +1,124 @@
+<section class="stack-tight" aria-labelledby="book-form-title">
+  <h2 class="card-title" id="book-form-title">{{ i18n.t('library.form.newTitle') }}</h2>
+  <p class="hint">{{ i18n.t('library.form.newHint') }}</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="stack-tight">
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-grid">
+      <label class="field span-full">
+        {{ i18n.t('library.form.title') }} <span class="req" aria-hidden="true">*</span>
+        <input
+          class="input"
+          type="text"
+          maxlength="200"
+          autocomplete="off"
+          formControlName="title"
+        />
+        @if (fieldErr(form.controls.title); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </label>
+      <label class="field">
+        {{ i18n.t('library.form.author') }}
+        <input
+          class="input"
+          type="text"
+          maxlength="200"
+          autocomplete="off"
+          formControlName="author"
+        />
+        @if (fieldErr(form.controls.author); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </label>
+      <label class="field">
+        {{ i18n.t('library.form.isbn') }}
+        <input class="input" type="text" maxlength="20" autocomplete="off" formControlName="isbn" />
+        @if (fieldErr(form.controls.isbn); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </label>
+      <label class="field">
+        {{ i18n.t('library.form.category') }}
+        <input
+          class="input"
+          type="text"
+          maxlength="100"
+          autocomplete="off"
+          formControlName="category"
+        />
+        @if (fieldErr(form.controls.category); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </label>
+      <label class="field">
+        {{ i18n.t('library.form.publisher') }}
+        <input
+          class="input"
+          type="text"
+          maxlength="200"
+          autocomplete="off"
+          formControlName="publisher"
+        />
+        @if (fieldErr(form.controls.publisher); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </label>
+      <label class="field">
+        {{ i18n.t('library.form.shelf') }}
+        <input
+          class="input"
+          type="text"
+          maxlength="60"
+          autocomplete="off"
+          formControlName="shelf"
+        />
+        @if (fieldErr(form.controls.shelf); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </label>
+      @if (schoolWide) {
+        <label class="field">
+          {{ i18n.t('library.form.branch') }} <span class="req" aria-hidden="true">*</span>
+          <select class="input" formControlName="branch_id">
+            <option [ngValue]="0">{{ i18n.t('library.form.chooseBranch') }}</option>
+            @for (b of branches(); track b.id) {
+              <option [ngValue]="b.id">{{ b.name }}</option>
+            }
+          </select>
+          @if (fieldErr(form.controls.branch_id); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </label>
+      }
+    </div>
+
+    <label class="field">
+      {{ i18n.t('library.form.accessions') }}
+      <textarea
+        class="input"
+        rows="4"
+        autocomplete="off"
+        [placeholder]="i18n.t('library.form.accessionsPlaceholder')"
+        formControlName="accession_nos"
+        aria-describedby="accession-hint"
+      ></textarea>
+      <span class="hint" id="accession-hint">{{ i18n.t('library.form.accessionsHint') }}</span>
+      @if (fieldErr(form.controls.accession_nos); as msg) {
+        <span class="field-error">{{ msg }}</span>
+      }
+    </label>
+    <p class="hint" aria-live="polite">
+      {{ i18n.t('library.form.copyCount', { count: copyCount() }) }}
+    </p>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? i18n.t('library.saving') : i18n.t('library.form.save') }}
+      </button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,185 @@
+@if (loading()) {
+  <p class="empty" role="status">{{ i18n.t('library.loading') }}</p>
+} @else if (notFound()) {
+  <p class="empty" role="alert">{{ i18n.t('library.book.notFound') }}</p>
+} @else if (book(); as b) {
+  <div class="stack-tight">
+    <header>
+      <h2 class="card-title" id="book-title">{{ b.title }}</h2>
+      @if (b.author) {
+        <p class="hint">{{ b.author }}</p>
+      }
+      @if (b.is_active) {
+        <span class="badge badge-success">{{ i18n.t('library.books.active') }}</span>
+      } @else {
+        <span class="badge badge-muted">{{ i18n.t('library.books.inactive') }}</span>
+      }
+    </header>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+    @if (notice(); as message) {
+      <p class="notice" role="status">{{ message }}</p>
+    }
+
+    <section class="card" aria-labelledby="facts-title">
+      <h3 class="card-title" id="facts-title">{{ i18n.t('library.book.details') }}</h3>
+      <dl class="facts">
+        <div>
+          <dt>{{ i18n.t('library.form.isbn') }}</dt>
+          <dd>{{ b.isbn || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('library.form.category') }}</dt>
+          <dd>{{ b.category || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('library.form.publisher') }}</dt>
+          <dd>{{ b.publisher || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('library.form.shelf') }}</dt>
+          <dd>{{ b.shelf || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('library.form.branch') }}</dt>
+          <dd>{{ b.branch_name }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('library.book.availability') }}</dt>
+          <dd>
+            {{
+              i18n.t('library.books.availableOf', {
+                available: b.available_copies,
+                total: b.total_copies,
+              })
+            }}
+          </dd>
+        </div>
+      </dl>
+
+      @if (canManage) {
+        <div class="inline-actions pad-top">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            [disabled]="busy() || editing()"
+            (click)="startEdit()"
+          >
+            {{ i18n.t('library.book.edit') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            [disabled]="busy()"
+            (click)="toggleActive()"
+          >
+            {{ i18n.t(b.is_active ? 'library.book.deactivate' : 'library.book.reactivate') }}
+          </button>
+        </div>
+      }
+    </section>
+
+    @if (canManage && editing()) {
+      <section class="card" aria-labelledby="edit-title">
+        <h3 class="card-title" id="edit-title">{{ i18n.t('library.book.edit') }}</h3>
+        <form [formGroup]="editForm" (ngSubmit)="saveEdit()" novalidate class="stack-tight">
+          <div class="form-grid">
+            <label class="field span-full">
+              {{ i18n.t('library.form.title') }} <span class="req" aria-hidden="true">*</span>
+              <input
+                class="input"
+                type="text"
+                maxlength="200"
+                autocomplete="off"
+                formControlName="title"
+              />
+              @if (fieldErr(editForm.controls.title); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('library.form.author') }}
+              <input
+                class="input"
+                type="text"
+                maxlength="200"
+                autocomplete="off"
+                formControlName="author"
+              />
+              @if (fieldErr(editForm.controls.author); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('library.form.isbn') }}
+              <input
+                class="input"
+                type="text"
+                maxlength="20"
+                autocomplete="off"
+                formControlName="isbn"
+              />
+              @if (fieldErr(editForm.controls.isbn); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('library.form.category') }}
+              <input
+                class="input"
+                type="text"
+                maxlength="100"
+                autocomplete="off"
+                formControlName="category"
+              />
+              @if (fieldErr(editForm.controls.category); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('library.form.publisher') }}
+              <input
+                class="input"
+                type="text"
+                maxlength="200"
+                autocomplete="off"
+                formControlName="publisher"
+              />
+              @if (fieldErr(editForm.controls.publisher); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('library.form.shelf') }}
+              <input
+                class="input"
+                type="text"
+                maxlength="60"
+                autocomplete="off"
+                formControlName="shelf"
+              />
+              @if (fieldErr(editForm.controls.shelf); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" (click)="cancelEdit()">
+              {{ i18n.t('library.cancel') }}
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+              {{ busy() ? i18n.t('library.saving') : i18n.t('library.book.saveDetails') }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    @if (canManage) {
+      <sms-book-copies [book]="b" (changed)="onCopiesChanged($event)" />
+      <sms-book-issue [book]="b" [rules]="rules()" (issued)="onIssued()" />
+    }
+  </div>
+}

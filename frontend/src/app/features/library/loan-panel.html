@@ -1,0 +1,117 @@
+<section class="stack-tight" aria-labelledby="loan-title">
+  <header>
+    <h2 class="card-title" id="loan-title">{{ loan().title }}</h2>
+    <p class="hint">{{ loan().accession_no }}</p>
+    <span [class]="stateBadge(loan())">{{ i18n.t(stateKey(loan())) }}</span>
+  </header>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="loan-facts-title">
+    <h3 class="card-title" id="loan-facts-title">{{ i18n.t('library.loan.details') }}</h3>
+    <dl class="facts">
+      <div>
+        <dt>{{ i18n.t('library.loans.col.borrower') }}</dt>
+        <dd>{{ loan().borrower_name }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('library.loan.borrowerDetail') }}</dt>
+        <dd>{{ loan().borrower_detail || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('library.loans.col.issued') }}</dt>
+        <dd>{{ dateText(loan().issued_on) }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('library.loans.col.due') }}</dt>
+        <dd>{{ dateText(loan().due_on) }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('library.loan.returnedOn') }}</dt>
+        <dd>{{ dateText(loan().returned_on) }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('library.loan.overdue') }}</dt>
+        <dd>
+          {{
+            loan().overdue_days > 0
+              ? i18n.t('library.loans.overdueBy', { days: loan().overdue_days })
+              : '—'
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('library.loans.col.fine') }}</dt>
+        <dd>
+          {{ loan().fine_paise > 0 ? money(loan().fine_paise) : '—' }}
+          @if (loan().fine_paise > 0) {
+            <span class="sub">
+              {{
+                loan().fine_paid_on
+                  ? i18n.t('library.loan.finePaidOn', { date: dateText(loan().fine_paid_on) })
+                  : i18n.t('library.loans.fineUnpaid')
+              }}
+            </span>
+          }
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  @if (isOpen()) {
+    <section class="card" aria-labelledby="return-title">
+      <h3 class="card-title" id="return-title">{{ i18n.t('library.loan.returnTitle') }}</h3>
+      @if (estimatedFine() > 0) {
+        <p class="hint" role="status">
+          {{ i18n.t('library.loan.estimate', { amount: money(estimatedFine()) }) }}
+        </p>
+      }
+      <form [formGroup]="form" (ngSubmit)="submitReturn()" novalidate class="stack-tight">
+        <label class="check-row">
+          <input type="checkbox" formControlName="lost" />
+          <span>{{ i18n.t('library.loan.lostTick') }}</span>
+        </label>
+        @if (form.controls.lost.value) {
+          <label class="field">
+            {{ i18n.t('library.loan.fine') }}
+            <input
+              class="input"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              [placeholder]="i18n.t('library.loan.finePlaceholder')"
+              formControlName="fine"
+            />
+            <span class="hint">{{ i18n.t('library.loan.fineHint') }}</span>
+          </label>
+        }
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
+            {{
+              busy()
+                ? i18n.t('library.saving')
+                : i18n.t(form.controls.lost.value ? 'library.loan.markLost' : 'library.loan.return')
+            }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (fineDue()) {
+    <section class="card" aria-labelledby="fine-title">
+      <h3 class="card-title" id="fine-title">{{ i18n.t('library.loan.fineTitle') }}</h3>
+      <p class="hint">{{ i18n.t('library.loan.fineNote') }}</p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="markFinePaid()">
+          {{ i18n.t('library.loan.markFinePaid') }}
+        </button>
+      </div>
+    </section>
+  }
+</section>

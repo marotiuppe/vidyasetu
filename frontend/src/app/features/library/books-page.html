@@ -1,0 +1,167 @@
+<section class="card" aria-labelledby="rules-title">
+  <h2 class="card-title" id="rules-title">{{ i18n.t('library.rules.title') }}</h2>
+  @if (rules(); as r) {
+    <dl class="rules">
+      <div>
+        <dt>{{ i18n.t('library.rules.days') }}</dt>
+        <dd>{{ i18n.t('library.rules.daysValue', { days: r.loan_days }) }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('library.rules.max') }}</dt>
+        <dd>{{ i18n.t('library.rules.maxValue', { count: r.max_loans }) }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('library.rules.fine') }}</dt>
+        <dd>{{ fineText(r.fine_per_day_paise) }}</dd>
+      </div>
+    </dl>
+  } @else if (rulesError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+    <div class="inline-actions pad-top">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="loadRules()">
+        {{ i18n.t('library.retry') }}
+      </button>
+    </div>
+  } @else {
+    <p class="empty" role="status">{{ i18n.t('library.loading') }}</p>
+  }
+</section>
+
+<section class="card pad-top" aria-labelledby="catalogue-title">
+  <div class="card-head">
+    <h2 class="card-title" id="catalogue-title">{{ i18n.t('library.books.title') }}</h2>
+    @if (canManage) {
+      <a class="btn btn-primary" routerLink="/library/books/new">
+        <sms-icon name="plus" [size]="16" />
+        {{ i18n.t('library.books.add') }}
+      </a>
+    }
+  </div>
+
+  <div class="toolbar" role="search">
+    <label class="field">
+      {{ i18n.t('library.books.search') }}
+      <input
+        class="input"
+        type="search"
+        autocomplete="off"
+        [placeholder]="i18n.t('library.books.searchPlaceholder')"
+        [value]="filters().q"
+        (input)="onSearch($event)"
+      />
+    </label>
+    <label class="field">
+      {{ i18n.t('library.books.category') }}
+      <input
+        class="input"
+        type="text"
+        autocomplete="off"
+        list="library-categories"
+        [placeholder]="i18n.t('library.books.categoryPlaceholder')"
+        [value]="filters().category"
+        (input)="onCategory($event)"
+      />
+      <datalist id="library-categories">
+        @for (c of categories(); track c) {
+          <option [value]="c"></option>
+        }
+      </datalist>
+    </label>
+    @if (schoolWide) {
+      <label class="field">
+        {{ i18n.t('library.books.branch') }}
+        <select class="input" (change)="onBranch($event)">
+          <option value="" [selected]="filters().branchId === null">
+            {{ i18n.t('library.books.allBranches') }}
+          </option>
+          @for (b of branches(); track b.id) {
+            <option [value]="b.id" [selected]="filters().branchId === b.id">{{ b.name }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('library.loading') }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('library.books.empty') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="lib-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('library.books.col.title') }}</th>
+            <th scope="col">{{ i18n.t('library.books.col.category') }}</th>
+            @if (schoolWide) {
+              <th scope="col">{{ i18n.t('library.books.col.branch') }}</th>
+            }
+            <th scope="col" class="num">{{ i18n.t('library.books.col.available') }}</th>
+            <th scope="col">{{ i18n.t('library.books.col.status') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of items(); track b.id) {
+            <tr>
+              <td>
+                <a class="row-link" [routerLink]="['/library/books', b.id]">{{ b.title }}</a>
+                @if (b.author) {
+                  <span class="sub">{{ b.author }}</span>
+                }
+              </td>
+              <td>{{ b.category || '—' }}</td>
+              @if (schoolWide) {
+                <td>{{ b.branch_name }}</td>
+              }
+              <td class="num">
+                {{
+                  i18n.t('library.books.availableOf', {
+                    available: b.available_copies,
+                    total: b.total_copies,
+                  })
+                }}
+              </td>
+              <td>
+                @if (b.is_active) {
+                  <span class="badge badge-success">{{ i18n.t('library.books.active') }}</span>
+                } @else {
+                  <span class="badge badge-muted">{{ i18n.t('library.books.inactive') }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager" [attr.aria-label]="i18n.t('library.books.title')">
+      <span>{{ i18n.t('library.range', { from: from(), to: to(), total: total() }) }}</span>
+      <span class="row-actions">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="filters().page <= 1"
+          (click)="prev()"
+        >
+          {{ i18n.t('library.prev') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="to() >= total()"
+          (click)="next()"
+        >
+          {{ i18n.t('library.next') }}
+        </button>
+      </span>
+    </nav>
+  }
+</section>
+
+<sms-drawer [open]="detailOpen()" (closed)="closeDetail()">
+  <router-outlet (activate)="detailOpen.set(true)" (deactivate)="detailClosed()" />
+</sms-drawer>

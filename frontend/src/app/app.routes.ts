@@ -17,6 +17,9 @@ import {
   FEE_MANAGER_ROLES,
   FEE_VIEW_ROLES,
   HOMEWORK_ROLES,
+  LIBRARY_CATALOGUE_ROLES,
+  LIBRARY_MANAGE_ROLES,
+  LIBRARY_MY_LOAN_ROLES,
   PAYROLL_ROLES,
   PAYSLIP_ROLES,
   PRIVACY_ADMIN_ROLES,
@@ -379,6 +382,53 @@ export const routes: Routes = [
             data: { title: 'Certificate', titleKey: 'certificates.crumb.detail' },
             loadComponent: () =>
               import('./features/certificates/certificate-detail').then((m) => m.CertificateDetail),
+          },
+        ],
+      },
+      {
+        // Library: the books tab is open to every role that reads the catalogue; loans are for managers;
+        // "My loans" is for staff, students and parents. Each tab is a child route.
+        path: 'library',
+        data: { title: 'Library', titleKey: 'library.nav' },
+        canActivate: [roleGuard(...LIBRARY_CATALOGUE_ROLES), moduleGuard('extras')],
+        loadComponent: () => import('./features/library/library').then((m) => m.LibraryPage),
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'books',
+          },
+          {
+            path: 'books',
+            data: { title: 'Books', titleKey: 'library.tab.books' },
+            canActivate: [roleGuard(...LIBRARY_CATALOGUE_ROLES), moduleGuard('extras')],
+            loadComponent: () => import('./features/library/books-page').then((m) => m.BooksPage),
+            children: [
+              {
+                path: 'new',
+                data: { title: 'Add book', titleKey: 'library.crumb.new' },
+                canActivate: [roleGuard(...LIBRARY_MANAGE_ROLES)],
+                loadComponent: () => import('./features/library/book-form').then((m) => m.BookForm),
+              },
+              {
+                path: ':id',
+                data: { title: 'Book', titleKey: 'library.crumb.detail' },
+                loadComponent: () =>
+                  import('./features/library/book-detail').then((m) => m.BookDetailPage),
+              },
+            ],
+          },
+          {
+            path: 'loans',
+            data: { title: 'Loans', titleKey: 'library.tab.loans' },
+            canActivate: [roleGuard(...LIBRARY_MANAGE_ROLES), moduleGuard('extras')],
+            loadComponent: () => import('./features/library/loans-page').then((m) => m.LoansPage),
+          },
+          {
+            path: 'mine',
+            data: { title: 'My loans', titleKey: 'library.tab.mine' },
+            canActivate: [roleGuard(...LIBRARY_MY_LOAN_ROLES), moduleGuard('extras')],
+            loadComponent: () => import('./features/library/my-loans').then((m) => m.MyLoansPage),
           },
         ],
       },

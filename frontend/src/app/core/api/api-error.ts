@@ -19,6 +19,8 @@ const CODE_KEYS: Record<string, string> = {
   exam_locked: 'exams.error.locked',
   teacher_clash: 'timetable.error.teacherClash',
   period_in_use: 'timetable.error.periodInUse',
+  loan_limit: 'library.error.loanLimit',
+  has_overdue: 'library.error.hasOverdue',
 };
 
 /** Translated text for a client-side error key; English only if the translator is not registered yet. */

@@ -15,6 +15,7 @@ import { MR_EXAMS } from './mr.exams';
 import { MR_TIMETABLE } from './mr.timetable';
 import { MR_STAFF } from './mr.staff';
 import { MR_CERTIFICATES } from './mr.certificates';
+import { MR_LIBRARY } from './mr.library';
 
 /** Marathi UI strings. Missing keys fall back to English. Server setting labels use `settings.<key>`. */
 export const MR: Record<string, string> = {
@@ -35,6 +36,7 @@ export const MR: Record<string, string> = {
   ...MR_TIMETABLE,
   ...MR_STAFF,
   ...MR_CERTIFICATES,
+  ...MR_LIBRARY,
   'nav.settings': 'सेटिंग्ज',
   'settings.choice.en': 'English',
   'settings.choice.mr': 'मराठी',
@@ -102,4 +104,8 @@ export const MR: Record<string, string> = {
   'settings.group.Security': 'सुरक्षा',
   'settings.group.Personal': 'वैयक्तिक',
   'settings.group.Language': 'भाषा',
+  'settings.library.loan_days': 'वितरणाचा कालावधी (दिवस)',
+  'settings.library.max_loans': 'एका वाचकाकडे जास्तीत जास्त पुस्तके',
+  'settings.library.fine_per_day_paise': 'उशीर दंड प्रति दिवस (पैसे)',
+  'settings.group.Library': 'ग्रंथालय',
 };

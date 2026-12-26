@@ -20,6 +20,7 @@ from app.modules.consent import service as consent_service
 from app.modules.consent.models import PolicyAcceptance
 from app.modules.datarights.models import DataRequest
 from app.modules.fees.models import Invoice, Payment
+from app.modules.library import service as library_service
 from app.modules.settings import service as settings_service
 from app.modules.settings.models import UserPreference
 from app.modules.staff.models import (
@@ -177,6 +178,9 @@ async def me_export(db: AsyncSession, user: User) -> dict[str, Any]:
             }
             for r in requests
         ],
+        # Library loans about this person: their own (staff), or their own and their children's
+        # (families). None for platform admins, who have no library.
+        "library_loans": await library_service.export_own_loans(db, user),
         "audit_entries_as_actor": [
             {
                 "at": e.at,
@@ -280,6 +284,13 @@ async def student_export(db: AsyncSession, actor: User, student_id: int) -> dict
         .where(Certificate.student_id == student_id, Certificate.school_id == detail.school_id)
         .order_by(Certificate.id)
     )
+    library_loans: list[dict[str, Any]] | None = None
+    if actor.role == Role.SUPER_ADMIN:
+        omitted.append("library_loans")  # platform admins have no library access
+    else:
+        library_loans = await library_service.export_student_loans(
+            db, student_id, detail.school_id
+        )
     consents = await consent_service.get_consents(db, actor, student_id)
     data: dict[str, Any] = {
         "exported_at": utcnow(),
@@ -299,6 +310,7 @@ async def student_export(db: AsyncSession, actor: User, student_id: int) -> dict
             }
             for c in certificates
         ],
+        "library_loans": library_loans,
         "consents": consents.model_dump(mode="json"),
         "omitted_sections": omitted,
     }

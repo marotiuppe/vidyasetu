@@ -1,0 +1,78 @@
+<section class="card" aria-labelledby="copies-title">
+  <h3 class="card-title" id="copies-title">{{ i18n.t('library.copies.title') }}</h3>
+  <p class="hint">{{ i18n.t('library.copies.hint') }}</p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+
+  @if (book().copies.length === 0) {
+    <p class="empty" role="status">{{ i18n.t('library.copies.empty') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="lib-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('library.copies.col.accession') }}</th>
+            <th scope="col">{{ i18n.t('library.copies.col.status') }}</th>
+            <th scope="col">
+              <span class="sr-only">{{ i18n.t('library.copies.col.actions') }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (copy of book().copies; track copy.id) {
+            <tr>
+              <td>{{ copy.accession_no }}</td>
+              <td>
+                <span [class]="statusBadge(copy.status)">{{ i18n.t(statusKey(copy.status)) }}</span>
+              </td>
+              <td class="actions">
+                @for (next of nextStatuses(copy); track next) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    [disabled]="busy()"
+                    [attr.aria-label]="
+                      i18n.t('library.copies.to.' + next) + ' ' + copy.accession_no
+                    "
+                    (click)="setStatus(copy, next)"
+                  >
+                    {{ i18n.t('library.copies.to.' + next) }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">{{ i18n.t('library.copies.issuedHint') }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="addCopies()" novalidate class="stack-tight pad-top">
+    <label class="field">
+      {{ i18n.t('library.copies.add') }}
+      <textarea
+        class="input"
+        rows="3"
+        autocomplete="off"
+        [placeholder]="i18n.t('library.form.accessionsPlaceholder')"
+        formControlName="accession_nos"
+        aria-describedby="copies-add-hint"
+      ></textarea>
+      <span class="hint" id="copies-add-hint">{{ i18n.t('library.form.accessionsHint') }}</span>
+    </label>
+    <p class="hint" aria-live="polite">
+      {{ i18n.t('library.form.copyCount', { count: typedCount() }) }}
+    </p>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ i18n.t('library.copies.addButton') }}
+      </button>
+    </div>
+  </form>
+</section>

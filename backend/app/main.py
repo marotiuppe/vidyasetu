@@ -42,6 +42,7 @@ from app.modules.exams.router import router as exams_router
 from app.modules.fees.router import router as fees_router
 from app.modules.fees.tools_router import router as fees_tools_router
 from app.modules.homework.router import router as homework_router
+from app.modules.library.router import router as library_router
 from app.modules.notices.router import router as notices_router
 from app.modules.promotion.router import router as promotion_router
 from app.modules.public.router import router as public_router
@@ -183,6 +184,7 @@ api.include_router(timetable_router)
 api.include_router(homework_router)
 api.include_router(staff_router)
 api.include_router(certificates_router)
+api.include_router(library_router)
 api.include_router(admissions_router)
 api.include_router(admissions_public_router)
 api.include_router(promotion_router)

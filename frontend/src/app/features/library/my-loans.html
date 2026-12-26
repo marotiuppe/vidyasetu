@@ -1,0 +1,77 @@
+<section class="card" aria-labelledby="mine-title">
+  <h2 class="card-title" id="mine-title">{{ i18n.t('library.mine.title') }}</h2>
+  <p class="hint">{{ i18n.t('library.mine.hint') }}</p>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+    <div class="inline-actions pad-top">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="retry()">
+        {{ i18n.t('library.retry') }}
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('library.loading') }}</p>
+  } @else if (!error() && items().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('library.mine.empty') }}</p>
+  } @else if (items().length > 0) {
+    <div class="table-wrap">
+      <table class="lib-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('library.loans.col.book') }}</th>
+            <th scope="col">{{ i18n.t('library.loans.col.due') }}</th>
+            <th scope="col">{{ i18n.t('library.loans.col.state') }}</th>
+            <th scope="col">{{ i18n.t('library.loans.col.borrower') }}</th>
+            <th scope="col">{{ i18n.t('library.loans.col.issued') }}</th>
+            <th scope="col" class="num">{{ i18n.t('library.loans.col.fine') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (loan of items(); track loan.id) {
+            <tr>
+              <td>
+                {{ loan.title }}
+                <span class="sub">{{ loan.accession_no }}</span>
+              </td>
+              <td>
+                {{ dateText(loan.due_on) }}
+                @if (loan.overdue_days > 0 && !loan.returned_on) {
+                  <span class="sub">
+                    {{ i18n.t('library.loans.overdueBy', { days: loan.overdue_days }) }}
+                  </span>
+                }
+              </td>
+              <td>
+                <span [class]="stateBadge(loan)">{{ i18n.t(stateKey(loan)) }}</span>
+                @if (loan.returned_on) {
+                  <span class="sub">{{ dateText(loan.returned_on) }}</span>
+                }
+              </td>
+              <td>
+                {{ loan.borrower_name }}
+                <span class="sub">{{ loan.borrower_detail }}</span>
+              </td>
+              <td>{{ dateText(loan.issued_on) }}</td>
+              <td class="num">
+                @if (loan.fine_paise > 0) {
+                  {{ money(loan.fine_paise) }}
+                  <span class="sub">
+                    {{
+                      loan.fine_paid_on
+                        ? i18n.t('library.loans.finePaid', { date: dateText(loan.fine_paid_on) })
+                        : i18n.t('library.loans.fineUnpaid')
+                    }}
+                  </span>
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

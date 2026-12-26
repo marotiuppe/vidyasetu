@@ -11,6 +11,7 @@ from app.modules.attendance.models import Holiday
 from app.modules.branches.models import Branch
 from app.modules.certificates.models import Certificate
 from app.modules.exams.models import GradeScale
+from app.modules.library.models import LibraryBook, LibraryLoan
 from app.modules.notices.models import Notice, TargetType
 from app.modules.promotion.models import PromotionBatch, PromotionItem
 from app.modules.staff.models import LeaveRequest
@@ -34,6 +35,15 @@ LEAVE_DECIDER_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMA
 # certificates, and cancelling any, only for the school owner, management and headmaster).
 CERTIFICATE_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER, Role.CLERK})
 CERTIFICATE_LEAVING_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER})
+# Library: who runs the library (books, copies, loans, fines) of their branch (owner: school).
+LIBRARY_MANAGE_ROLES = frozenset(
+    {Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER, Role.CLERK}
+)
+# Who may read the catalogue. Only managers see copies and borrowers; the rest see titles and
+# availability of their branch (families: of their children's branches).
+LIBRARY_READ_ROLES = LIBRARY_MANAGE_ROLES | frozenset(
+    {Role.TEACHER, Role.ACCOUNTANT, Role.STUDENT, Role.PARENT}
+)
 
 type AnySelect = Select[*tuple[Any, ...]]
 
@@ -244,6 +254,50 @@ def scope_certificates(stmt: AnySelect, user: User) -> AnySelect:
     if user.branch_id is None:
         return stmt.where(false())
     return stmt.where(Certificate.branch_id == user.branch_id)
+
+
+def scope_library_books(stmt: AnySelect, user: User) -> AnySelect:
+    """Catalogue titles (any select that includes `LibraryBook`) for a library reader.
+
+    Staff see their branch (owner: the school); families see the branches of their children.
+    Only managers also see inactive titles. Super admins and other roles see nothing.
+    """
+    if user.role not in LIBRARY_READ_ROLES or user.school_id is None:
+        return stmt.where(false())
+    stmt = stmt.where(LibraryBook.school_id == user.school_id)
+    if user.role in (Role.PARENT, Role.STUDENT):
+        stmt = stmt.where(LibraryBook.branch_id.in_(_family_branches(user)))
+    elif user.role != Role.SCHOOL_OWNER:
+        if user.branch_id is None:
+            return stmt.where(false())
+        stmt = stmt.where(LibraryBook.branch_id == user.branch_id)
+    if user.role not in LIBRARY_MANAGE_ROLES:
+        stmt = stmt.where(LibraryBook.is_active.is_(True))
+    return stmt
+
+
+def scope_library_manage(stmt: AnySelect, model: Any, user: User) -> AnySelect:
+    """Library records (books, copies, loans) of a model with school_id and branch_id, for the
+    library managers only: the owner sees the whole school, the others their branch."""
+    if user.role not in LIBRARY_MANAGE_ROLES or user.school_id is None:
+        return stmt.where(false())
+    stmt = stmt.where(model.school_id == user.school_id)
+    if user.role == Role.SCHOOL_OWNER:
+        return stmt
+    if user.branch_id is None:
+        return stmt.where(false())
+    return stmt.where(model.branch_id == user.branch_id)
+
+
+def scope_library_own_loans(stmt: AnySelect, user: User) -> AnySelect:
+    """Loans a person may see about themselves: staff their own (by user), students their own and
+    parents their children's (by student). Nobody else's, not even a manager's."""
+    if user.school_id is None or user.role == Role.SUPER_ADMIN:
+        return stmt.where(false())
+    stmt = stmt.where(LibraryLoan.school_id == user.school_id)
+    if user.role in (Role.PARENT, Role.STUDENT):
+        return stmt.where(LibraryLoan.student_id.in_(scope_students(select(Student.id), user)))
+    return stmt.where(LibraryLoan.user_id == user.id)
 
 
 def notice_manager_clause(user: User) -> Any:

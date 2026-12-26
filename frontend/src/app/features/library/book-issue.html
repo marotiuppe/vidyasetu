@@ -1,0 +1,105 @@
+<section class="card" aria-labelledby="issue-title">
+  <h3 class="card-title" id="issue-title">{{ i18n.t('library.issue.title') }}</h3>
+
+  @if (!book().is_active) {
+    <p class="hint" role="status">{{ i18n.t('library.issue.inactive') }}</p>
+  } @else if (available().length === 0) {
+    <p class="hint" role="status">{{ i18n.t('library.issue.noneAvailable') }}</p>
+  } @else {
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="stack-tight">
+      <label class="field">
+        {{ i18n.t('library.issue.copy') }}
+        <select class="input" formControlName="copy_id">
+          <option [ngValue]="0">{{ i18n.t('library.issue.chooseCopy') }}</option>
+          @for (copy of available(); track copy.id) {
+            <option [ngValue]="copy.id">{{ copy.accession_no }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="stack-tight">
+        <h4 class="card-title">{{ i18n.t('library.issue.borrower') }}</h4>
+        @if (chosen(); as person) {
+          <div class="inline-actions">
+            <p class="notice-line">
+              <strong>{{ person.name }}</strong>
+              <span class="sub">
+                {{ person.detail }} ·
+                {{ i18n.t('library.issue.openLoans', { count: person.open_loans }) }}
+              </span>
+            </p>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="changeBorrower()">
+              {{ i18n.t('library.issue.change') }}
+            </button>
+          </div>
+        } @else {
+          <label class="field">
+            {{ i18n.t('library.issue.searchLabel') }}
+            <input
+              class="input"
+              type="search"
+              autocomplete="off"
+              [placeholder]="i18n.t('library.issue.searchPlaceholder')"
+              [value]="query()"
+              (input)="onQuery($event)"
+            />
+          </label>
+
+          @if (searchError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+          @if (searching()) {
+            <p class="hint" role="status">{{ i18n.t('library.issue.searching') }}</p>
+          } @else if (query().trim().length < 2) {
+            <p class="hint">{{ i18n.t('library.issue.minChars') }}</p>
+          } @else if (results().length === 0 && !searchError()) {
+            <p class="empty" role="status">{{ i18n.t('library.issue.noResults') }}</p>
+          }
+
+          @if (results().length) {
+            <ul class="pick-list" [attr.aria-label]="i18n.t('library.issue.borrower')">
+              @for (p of results(); track p.student_id ?? p.user_id) {
+                <li>
+                  <button type="button" class="pick-item" (click)="choose(p)">
+                    <span>
+                      {{ p.name }}
+                      <span class="sub">
+                        {{ p.detail }} ·
+                        {{ i18n.t('library.issue.openLoans', { count: p.open_loans }) }}
+                      </span>
+                    </span>
+                    <span class="btn btn-ghost btn-sm">{{ i18n.t('library.issue.choose') }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </div>
+
+      <label class="field">
+        {{ i18n.t('library.issue.dueOn') }}
+        <input
+          class="input"
+          type="date"
+          [min]="today"
+          formControlName="due_on"
+          aria-describedby="due-hint"
+        />
+        <span class="hint" id="due-hint">
+          {{ i18n.t('library.issue.dueHint', { days: rules()?.loan_days ?? 0 }) }}
+        </span>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ busy() ? i18n.t('library.saving') : i18n.t('library.issue.submit') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

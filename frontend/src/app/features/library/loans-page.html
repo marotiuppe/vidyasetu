@@ -1,0 +1,122 @@
+<section class="card" aria-labelledby="loans-title">
+  <h2 class="card-title" id="loans-title">{{ i18n.t('library.loans.title') }}</h2>
+
+  <div class="toolbar" role="search">
+    <label class="field">
+      {{ i18n.t('library.loans.search') }}
+      <input
+        class="input"
+        type="search"
+        autocomplete="off"
+        [placeholder]="i18n.t('library.loans.searchPlaceholder')"
+        [value]="filters().q"
+        (input)="onSearch($event)"
+      />
+    </label>
+    <label class="field">
+      {{ i18n.t('library.loans.show') }}
+      <select class="input" (change)="onStatus($event)">
+        @for (s of statuses; track s) {
+          <option [value]="s" [selected]="filters().status === s">
+            {{ i18n.t(filterKey(s)) }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('library.loading') }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty" role="status">{{ i18n.t('library.loans.empty') }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="lib-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('library.loans.col.book') }}</th>
+            <th scope="col">{{ i18n.t('library.loans.col.borrower') }}</th>
+            <th scope="col">{{ i18n.t('library.loans.col.issued') }}</th>
+            <th scope="col">{{ i18n.t('library.loans.col.due') }}</th>
+            <th scope="col">{{ i18n.t('library.loans.col.state') }}</th>
+            <th scope="col" class="num">{{ i18n.t('library.loans.col.fine') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (loan of items(); track loan.id) {
+            <tr>
+              <td>
+                <button type="button" class="row-link" (click)="selected.set(loan)">
+                  {{ loan.title }}
+                </button>
+                <span class="sub">{{ loan.accession_no }}</span>
+              </td>
+              <td>
+                {{ loan.borrower_name }}
+                <span class="sub">{{ loan.borrower_detail }}</span>
+              </td>
+              <td>{{ dateText(loan.issued_on) }}</td>
+              <td>
+                {{ dateText(loan.due_on) }}
+                @if (loan.overdue_days > 0 && !loan.returned_on) {
+                  <span class="sub">
+                    {{ i18n.t('library.loans.overdueBy', { days: loan.overdue_days }) }}
+                  </span>
+                }
+              </td>
+              <td>
+                <span [class]="stateBadge(loan)">{{ i18n.t(stateKey(loan)) }}</span>
+              </td>
+              <td class="num">
+                @if (loan.fine_paise > 0) {
+                  {{ money(loan.fine_paise) }}
+                  <span class="sub">
+                    {{
+                      loan.fine_paid_on
+                        ? i18n.t('library.loans.finePaid', { date: dateText(loan.fine_paid_on) })
+                        : i18n.t('library.loans.fineUnpaid')
+                    }}
+                  </span>
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager" [attr.aria-label]="i18n.t('library.loans.title')">
+      <span>{{ i18n.t('library.range', { from: from(), to: to(), total: total() }) }}</span>
+      <span class="row-actions">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="filters().page <= 1"
+          (click)="prev()"
+        >
+          {{ i18n.t('library.prev') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="to() >= total()"
+          (click)="next()"
+        >
+          {{ i18n.t('library.next') }}
+        </button>
+      </span>
+    </nav>
+  }
+</section>
+
+@if (selected(); as loan) {
+  <sms-drawer [open]="true" (closed)="selected.set(null)">
+    <sms-loan-panel [loan]="loan" [rules]="rules()" (changed)="onChanged($event)" />
+  </sms-drawer>
+}

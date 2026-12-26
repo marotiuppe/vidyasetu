@@ -267,6 +267,15 @@ _school("students.gov_ids_enabled", "bool", G, "Store PEN and APAAR IDs",
 G = "Admissions"
 _school("admissions.online_form_enabled", "bool", G, "Online admission form",
         "Let families apply through the public admission form for this school.", False)
+G = "Library"
+_school("library.loan_days", "int", G, "Loan period (days)",
+        "How many days a borrower may keep a book before it is due.", 14, min=1, max=90)
+_school("library.max_loans", "int", G, "Books per borrower",
+        "Most books one borrower may have out at the same time.", 2, min=1, max=20)
+_school("library.fine_per_day_paise", "int", G, "Fine per day (paise)",
+        "Fine for each day a book is returned late, in paise. 0 means no fines.", 0,
+        min=0, max=1_000_000)
+
 G = "Data"
 _school("data.retention_days", "int", G, "Retention (days)",
         "Days to keep records after a student leaves. 0 means keep until deleted.", 0,

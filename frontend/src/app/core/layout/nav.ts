@@ -3,6 +3,7 @@ import {
   ADMISSION_ROLES,
   CERTIFICATE_VIEW_ROLES,
   EXAM_VIEW_ROLES,
+  LIBRARY_CATALOGUE_ROLES,
   HOMEWORK_ROLES,
   PRIVACY_ADMIN_ROLES,
   PROMOTION_ROLES,
@@ -154,6 +155,14 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/certificates',
     icon: 'cap',
     roles: CERTIFICATE_VIEW_ROLES,
+    feature: 'extras',
+  },
+  {
+    label: 'Library',
+    labelKey: 'library.nav',
+    path: '/library',
+    icon: 'book',
+    roles: LIBRARY_CATALOGUE_ROLES,
     feature: 'extras',
   },
   {

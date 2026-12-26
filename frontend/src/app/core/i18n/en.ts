@@ -15,6 +15,7 @@ import { EN_EXAMS } from './en.exams';
 import { EN_TIMETABLE } from './en.timetable';
 import { EN_STAFF } from './en.staff';
 import { EN_CERTIFICATES } from './en.certificates';
+import { EN_LIBRARY } from './en.library';
 
 /** English UI strings for the Settings area. English is the fallback for every language. */
 export const EN: Record<string, string> = {
@@ -35,6 +36,7 @@ export const EN: Record<string, string> = {
   ...EN_TIMETABLE,
   ...EN_STAFF,
   ...EN_CERTIFICATES,
+  ...EN_LIBRARY,
   'nav.settings': 'Settings',
   'settings.choice.en': 'English',
   'settings.choice.mr': 'मराठी',
