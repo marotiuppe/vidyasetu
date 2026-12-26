@@ -26,6 +26,7 @@ import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../core/auth/passwo
 import { I18n } from '../../core/i18n/i18n';
 import { ROLE_LABELS } from '../../core/layout/nav';
 import { PrivacyApi } from '../../core/api/privacy.api';
+import { Drawer } from '../../core/ui/drawer';
 
 const BRANCH_BOUND: Role[] = [
   'management',
@@ -40,7 +41,7 @@ const BRANCH_LEVEL_CREATORS: Role[] = ['teacher', 'accountant', 'clerk', 'studen
 
 @Component({
   selector: 'sms-users',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [Drawer, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users.html',
   styleUrl: './users.css',

@@ -1,10 +1,6 @@
 <section class="card" aria-labelledby="new-invoice-title">
   <div class="card-head">
     <h2 class="card-title" id="new-invoice-title">{{ i18n.t('fees.setup.invoice.newTitle') }}</h2>
-    <button type="button" class="btn btn-ghost btn-sm" (click)="closed.emit()">
-      <sms-icon name="close" [size]="14" />
-      {{ i18n.t('fees.setup.common.close') }}
-    </button>
   </div>
 
   <form class="stack" [formGroup]="form" (ngSubmit)="submit()">

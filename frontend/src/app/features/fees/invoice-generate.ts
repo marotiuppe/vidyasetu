@@ -15,7 +15,6 @@ import { FeesApi, GenerateInput, GenerateResult, StructureItem } from '../../cor
 import { Student } from '../../core/api/students.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18n } from '../../core/i18n/i18n';
-import { Icon } from '../../core/ui/icon';
 import { formatPaise } from '../../core/ui/money';
 import { FeeLookups } from './fee-lookups';
 import { StudentPicker } from './student-picker';
@@ -25,7 +24,7 @@ type Target = 'class' | 'section' | 'students' | 'branch';
 /** Bulk-create invoices from the fee structure for a class, a section or chosen students. */
 @Component({
   selector: 'sms-invoice-generate',
-  imports: [ReactiveFormsModule, Icon, StudentPicker],
+  imports: [ReactiveFormsModule, StudentPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './invoice-generate.html',
 })
@@ -37,7 +36,6 @@ export class InvoiceGenerate {
   protected readonly i18n = inject(I18n);
 
   readonly generated = output<void>();
-  readonly closed = output<void>();
 
   protected readonly money = formatPaise;
   /** Branch-level roles always work in their own branch; only the school owner picks one. */

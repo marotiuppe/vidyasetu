@@ -44,7 +44,6 @@ export class InvoicePanel {
   readonly canManage = input(false);
   readonly canPay = input(false);
   readonly changed = output<void>();
-  readonly closed = output<void>();
 
   protected readonly money = formatPaise;
   protected readonly methods = PAYMENT_METHODS;

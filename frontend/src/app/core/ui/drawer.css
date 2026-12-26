@@ -1,0 +1,75 @@
+:host {
+  display: contents;
+}
+
+dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(680px, 100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--bg);
+  border: 0;
+  box-shadow: -12px 0 32px rgb(0 0 0 / 18%);
+}
+
+dialog[open] {
+  animation: slide-in 0.2s ease-out;
+}
+
+dialog::backdrop {
+  background: rgb(10 30 26 / 40%);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+.panel-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  background: var(--bg);
+}
+
+.close {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.panel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 4px 20px 24px;
+}
+
+@media (max-width: 767px) {
+  .panel-body {
+    padding: 4px 12px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none;
+  }
+}

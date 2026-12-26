@@ -78,36 +78,42 @@
               {{ i18n.t('requests.open') }}
             </button>
           } @else {
-            <form class="panel" [formGroup]="form" (ngSubmit)="save(r)" novalidate>
-              <label class="field">
-                {{ i18n.t('requests.status') }}
-                <select class="input" id="request-status" formControlName="status">
-                  @for (s of statuses; track s) {
-                    <option [value]="s">{{ i18n.t('request.status.' + s) }}</option>
-                  }
-                </select>
-              </label>
-              <label class="field">
-                {{ i18n.t('requests.note') }}
-                <textarea
-                  class="input"
-                  rows="3"
-                  maxlength="2000"
-                  formControlName="response_note"
-                ></textarea>
-              </label>
-              @if (editError(); as message) {
-                <p class="form-error" role="alert">{{ message }}</p>
+            <sms-drawer (closed)="close()">
+              <h2 class="card-title">{{ i18n.t('privacy.type.' + r.type) }}</h2>
+              @if (r.message) {
+                <p>{{ r.message }}</p>
               }
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary btn-sm" [disabled]="saving()">
-                  {{ saving() ? i18n.t('requests.saving') : i18n.t('requests.save') }}
-                </button>
-                <button type="button" class="btn btn-ghost btn-sm" (click)="close()">
-                  {{ i18n.t('requests.cancel') }}
-                </button>
-              </div>
-            </form>
+              <form class="panel" [formGroup]="form" (ngSubmit)="save(r)" novalidate>
+                <label class="field">
+                  {{ i18n.t('requests.status') }}
+                  <select class="input" id="request-status" formControlName="status">
+                    @for (s of statuses; track s) {
+                      <option [value]="s">{{ i18n.t('request.status.' + s) }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="field">
+                  {{ i18n.t('requests.note') }}
+                  <textarea
+                    class="input"
+                    rows="3"
+                    maxlength="2000"
+                    formControlName="response_note"
+                  ></textarea>
+                </label>
+                @if (editError(); as message) {
+                  <p class="form-error" role="alert">{{ message }}</p>
+                }
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-sm" [disabled]="saving()">
+                    {{ saving() ? i18n.t('requests.saving') : i18n.t('requests.save') }}
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="close()">
+                    {{ i18n.t('requests.cancel') }}
+                  </button>
+                </div>
+              </form>
+            </sms-drawer>
           }
         </li>
       } @empty {

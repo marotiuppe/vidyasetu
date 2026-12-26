@@ -15,133 +15,137 @@
 
 <div class="stack">
   @if (showForm()) {
-    <section class="card" aria-labelledby="new-school">
-      <h2 class="card-title" id="new-school">{{ i18n.t('admin.schools.createTitle') }}</h2>
-      <form [formGroup]="form" (ngSubmit)="create()" novalidate>
-        <div class="form-grid">
-          <label class="field">
-            {{ i18n.t('admin.schools.name') }}
-            <input class="input" formControlName="name" autocomplete="off" />
-            @if (form.controls.name.touched && form.controls.name.invalid) {
-              <span class="field-error">{{ i18n.t('admin.schools.nameRequired') }}</span>
-            }
-          </label>
-          <label class="field">
-            {{ i18n.t('admin.schools.code') }}
-            <input
-              class="input"
-              formControlName="code"
-              autocomplete="off"
-              [placeholder]="i18n.t('admin.code.placeholder')"
-            />
-            @if (form.controls.code.touched && form.controls.code.invalid) {
-              <span class="field-error">{{ i18n.t('admin.schools.codeError') }}</span>
-            }
-          </label>
-          <label class="field">
-            {{ i18n.t('admin.schools.board') }}
-            <input class="input" formControlName="board" autocomplete="off" />
-            @if (form.controls.board.touched && form.controls.board.invalid) {
-              <span class="field-error">{{ i18n.t('admin.schools.boardRequired') }}</span>
-            }
-          </label>
-        </div>
-        <h3 class="card-title sub">{{ i18n.t('admin.schools.ownerAccount') }}</h3>
-        <div class="form-grid">
-          <label class="field">
-            {{ i18n.t('admin.schools.ownerName') }}
-            <input class="input" formControlName="owner_full_name" autocomplete="off" />
-            @if (form.controls.owner_full_name.touched && form.controls.owner_full_name.invalid) {
-              <span class="field-error">{{ i18n.t('admin.schools.ownerNameRequired') }}</span>
-            }
-          </label>
-          <label class="field">
-            <span
-              >{{ i18n.t('admin.schools.ownerUsername') }}
-              <span class="req" aria-hidden="true">*</span></span
-            >
-            <input
-              class="input"
-              formControlName="owner_username"
-              autocomplete="off"
-              autocapitalize="none"
-              spellcheck="false"
-              required
-              aria-describedby="owner-username-hint"
-            />
-            <span class="hint" id="owner-username-hint">{{
-              i18n.t('admin.schools.usernameHint')
-            }}</span>
-            @if (
-              form.controls.owner_username.touched &&
-              form.controls.owner_username.hasError('required')
-            ) {
-              <span class="field-error">{{ i18n.t('admin.schools.usernameRequired') }}</span>
-            } @else if (
-              form.controls.owner_username.touched && form.controls.owner_username.invalid
-            ) {
-              <span class="field-error">{{ i18n.t('admin.schools.usernameFormat') }}</span>
-            }
-          </label>
-          <label class="field">
-            {{ i18n.t('admin.schools.ownerEmail') }}
-            <input class="input" type="email" formControlName="owner_email" autocomplete="off" />
-            @if (form.controls.owner_email.touched && form.controls.owner_email.invalid) {
-              <span class="field-error">{{ i18n.t('admin.schools.emailInvalid') }}</span>
-            }
-          </label>
-          <label class="field">
-            {{ i18n.t('admin.schools.ownerPassword') }}
-            <input
-              class="input"
-              type="password"
-              formControlName="owner_password"
-              autocomplete="new-password"
-              aria-describedby="owner-password-hint"
-            />
-            <span class="hint" id="owner-password-hint">{{
-              i18n.t('admin.schools.passwordHint')
-            }}</span>
-            @if (
-              form.controls.owner_password.touched &&
-              form.controls.owner_password.hasError('required')
-            ) {
-              <span class="field-error">{{ i18n.t('admin.schools.passwordRequired') }}</span>
-            } @else if (
-              form.controls.owner_password.touched &&
-              form.controls.owner_password.hasError('minlength')
-            ) {
-              <span class="field-error">{{
-                i18n.t('admin.schools.passwordMin', { min: minLength })
+    <sms-drawer (closed)="toggleForm()">
+      <section class="card" aria-labelledby="new-school">
+        <h2 class="card-title" id="new-school">{{ i18n.t('admin.schools.createTitle') }}</h2>
+        <form [formGroup]="form" (ngSubmit)="create()" novalidate>
+          <div class="form-grid">
+            <label class="field">
+              {{ i18n.t('admin.schools.name') }}
+              <input class="input" formControlName="name" autocomplete="off" />
+              @if (form.controls.name.touched && form.controls.name.invalid) {
+                <span class="field-error">{{ i18n.t('admin.schools.nameRequired') }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('admin.schools.code') }}
+              <input
+                class="input"
+                formControlName="code"
+                autocomplete="off"
+                [placeholder]="i18n.t('admin.code.placeholder')"
+              />
+              @if (form.controls.code.touched && form.controls.code.invalid) {
+                <span class="field-error">{{ i18n.t('admin.schools.codeError') }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('admin.schools.board') }}
+              <input class="input" formControlName="board" autocomplete="off" />
+              @if (form.controls.board.touched && form.controls.board.invalid) {
+                <span class="field-error">{{ i18n.t('admin.schools.boardRequired') }}</span>
+              }
+            </label>
+          </div>
+          <h3 class="card-title sub">{{ i18n.t('admin.schools.ownerAccount') }}</h3>
+          <div class="form-grid">
+            <label class="field">
+              {{ i18n.t('admin.schools.ownerName') }}
+              <input class="input" formControlName="owner_full_name" autocomplete="off" />
+              @if (form.controls.owner_full_name.touched && form.controls.owner_full_name.invalid) {
+                <span class="field-error">{{ i18n.t('admin.schools.ownerNameRequired') }}</span>
+              }
+            </label>
+            <label class="field">
+              <span
+                >{{ i18n.t('admin.schools.ownerUsername') }}
+                <span class="req" aria-hidden="true">*</span></span
+              >
+              <input
+                class="input"
+                formControlName="owner_username"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                aria-describedby="owner-username-hint"
+              />
+              <span class="hint" id="owner-username-hint">{{
+                i18n.t('admin.schools.usernameHint')
               }}</span>
-            }
-            @if (form.controls.owner_password.getError('server'); as message) {
-              <span class="field-error" role="alert">{{ message }}</span>
-            }
-          </label>
-        </div>
-        <h3 class="card-title sub">{{ i18n.t('admin.schools.logoOptional') }}</h3>
-        <sms-logo-picker
-          #createPicker
-          [schoolName]="form.controls.name.value"
-          [disabled]="submitting()"
-          (picked)="newLogo.set($event)"
-        />
-        @if (formError(); as message) {
-          <p class="form-error" role="alert">{{ message }}</p>
-        }
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
-            {{
-              submitting() ? i18n.t('admin.schools.creating') : i18n.t('admin.schools.createSchool')
-            }}
-          </button>
-          <button type="button" class="btn btn-ghost" (click)="toggleForm()">
-            {{ i18n.t('admin.schools.cancel') }}
-          </button>
-        </div>
-      </form>
-    </section>
+              @if (
+                form.controls.owner_username.touched &&
+                form.controls.owner_username.hasError('required')
+              ) {
+                <span class="field-error">{{ i18n.t('admin.schools.usernameRequired') }}</span>
+              } @else if (
+                form.controls.owner_username.touched && form.controls.owner_username.invalid
+              ) {
+                <span class="field-error">{{ i18n.t('admin.schools.usernameFormat') }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('admin.schools.ownerEmail') }}
+              <input class="input" type="email" formControlName="owner_email" autocomplete="off" />
+              @if (form.controls.owner_email.touched && form.controls.owner_email.invalid) {
+                <span class="field-error">{{ i18n.t('admin.schools.emailInvalid') }}</span>
+              }
+            </label>
+            <label class="field">
+              {{ i18n.t('admin.schools.ownerPassword') }}
+              <input
+                class="input"
+                type="password"
+                formControlName="owner_password"
+                autocomplete="new-password"
+                aria-describedby="owner-password-hint"
+              />
+              <span class="hint" id="owner-password-hint">{{
+                i18n.t('admin.schools.passwordHint')
+              }}</span>
+              @if (
+                form.controls.owner_password.touched &&
+                form.controls.owner_password.hasError('required')
+              ) {
+                <span class="field-error">{{ i18n.t('admin.schools.passwordRequired') }}</span>
+              } @else if (
+                form.controls.owner_password.touched &&
+                form.controls.owner_password.hasError('minlength')
+              ) {
+                <span class="field-error">{{
+                  i18n.t('admin.schools.passwordMin', { min: minLength })
+                }}</span>
+              }
+              @if (form.controls.owner_password.getError('server'); as message) {
+                <span class="field-error" role="alert">{{ message }}</span>
+              }
+            </label>
+          </div>
+          <h3 class="card-title sub">{{ i18n.t('admin.schools.logoOptional') }}</h3>
+          <sms-logo-picker
+            #createPicker
+            [schoolName]="form.controls.name.value"
+            [disabled]="submitting()"
+            (picked)="newLogo.set($event)"
+          />
+          @if (formError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+              {{
+                submitting()
+                  ? i18n.t('admin.schools.creating')
+                  : i18n.t('admin.schools.createSchool')
+              }}
+            </button>
+            <button type="button" class="btn btn-ghost" (click)="toggleForm()">
+              {{ i18n.t('admin.schools.cancel') }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </sms-drawer>
   }
 
   @if (error(); as message) {
@@ -231,48 +235,51 @@
               </span>
             }
             @if (editId() === school.id) {
-              <form class="panel" [formGroup]="editForm" (ngSubmit)="saveEdit(school)" novalidate>
-                <div class="form-grid">
-                  <label class="field">
-                    {{ i18n.t('admin.schools.name') }}
-                    <input class="input" formControlName="name" autocomplete="off" />
-                    @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
-                      <span class="field-error">{{ i18n.t('admin.schools.nameRequired') }}</span>
-                    }
-                  </label>
-                  <label class="field">
-                    {{ i18n.t('admin.schools.board') }}
-                    <input class="input" formControlName="board" autocomplete="off" />
-                    @if (editForm.controls.board.touched && editForm.controls.board.invalid) {
-                      <span class="field-error">{{ i18n.t('admin.schools.boardRequired') }}</span>
-                    }
-                  </label>
-                </div>
-                <h3 class="card-title sub">{{ i18n.t('admin.schools.logo') }}</h3>
-                <sms-logo-picker
-                  #editPicker
-                  [currentUrl]="school.logo_url"
-                  [schoolName]="school.name"
-                  [disabled]="editBusy()"
-                  (picked)="editLogo.set($event)"
-                  (removed)="removeLogo(school)"
-                />
-                @if (editError(); as message) {
-                  <p class="form-error" role="alert">{{ message }}</p>
-                }
-                <div class="form-actions">
-                  <button type="submit" class="btn btn-primary" [disabled]="editBusy()">
-                    {{
-                      editBusy()
-                        ? i18n.t('admin.schools.saving')
-                        : i18n.t('admin.schools.saveChanges')
-                    }}
-                  </button>
-                  <button type="button" class="btn btn-ghost" (click)="cancelEdit()">
-                    {{ i18n.t('admin.schools.cancel') }}
-                  </button>
-                </div>
-              </form>
+              <sms-drawer (closed)="cancelEdit()">
+                <h2 class="card-title">{{ school.name }}</h2>
+                <form class="panel" [formGroup]="editForm" (ngSubmit)="saveEdit(school)" novalidate>
+                  <div class="form-grid">
+                    <label class="field">
+                      {{ i18n.t('admin.schools.name') }}
+                      <input class="input" formControlName="name" autocomplete="off" />
+                      @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
+                        <span class="field-error">{{ i18n.t('admin.schools.nameRequired') }}</span>
+                      }
+                    </label>
+                    <label class="field">
+                      {{ i18n.t('admin.schools.board') }}
+                      <input class="input" formControlName="board" autocomplete="off" />
+                      @if (editForm.controls.board.touched && editForm.controls.board.invalid) {
+                        <span class="field-error">{{ i18n.t('admin.schools.boardRequired') }}</span>
+                      }
+                    </label>
+                  </div>
+                  <h3 class="card-title sub">{{ i18n.t('admin.schools.logo') }}</h3>
+                  <sms-logo-picker
+                    #editPicker
+                    [currentUrl]="school.logo_url"
+                    [schoolName]="school.name"
+                    [disabled]="editBusy()"
+                    (picked)="editLogo.set($event)"
+                    (removed)="removeLogo(school)"
+                  />
+                  @if (editError(); as message) {
+                    <p class="form-error" role="alert">{{ message }}</p>
+                  }
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" [disabled]="editBusy()">
+                      {{
+                        editBusy()
+                          ? i18n.t('admin.schools.saving')
+                          : i18n.t('admin.schools.saveChanges')
+                      }}
+                    </button>
+                    <button type="button" class="btn btn-ghost" (click)="cancelEdit()">
+                      {{ i18n.t('admin.schools.cancel') }}
+                    </button>
+                  </div>
+                </form>
+              </sms-drawer>
             }
           </li>
         } @empty {

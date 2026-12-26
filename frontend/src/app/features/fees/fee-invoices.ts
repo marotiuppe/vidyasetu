@@ -30,6 +30,7 @@ import { FeeLookups } from './fee-lookups';
 import { InvoiceGenerate } from './invoice-generate';
 import { InvoiceNew } from './invoice-new';
 import { InvoicePanel } from './invoice-panel';
+import { Drawer } from '../../core/ui/drawer';
 
 const PAGE_SIZE = 25;
 
@@ -46,7 +47,7 @@ type Mode = 'none' | 'generate' | 'new';
 
 @Component({
   selector: 'sms-fee-invoices',
-  imports: [Icon, InvoicePanel, InvoiceGenerate, InvoiceNew],
+  imports: [Drawer, Icon, InvoicePanel, InvoiceGenerate, InvoiceNew],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './fee-invoices.html',
   styleUrl: './fee-invoices.css',

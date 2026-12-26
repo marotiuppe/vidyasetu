@@ -114,6 +114,7 @@ export const EN_APP: Record<string, string> = {
   'app.dash.currentYear': 'Current year',
   'app.dash.notSetYet': 'Not set yet',
   'app.dash.latest': 'Latest notices',
+  'app.drawer.close': 'Close',
   'app.dash.viewAll': 'View all',
   'app.dash.new': 'New',
   'app.dash.noNotices': 'No notices yet.',

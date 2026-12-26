@@ -1,18 +1,23 @@
 <div class="stack">
   @if (mode() === 'generate') {
-    <sms-invoice-generate (generated)="generated()" (closed)="mode.set('none')" />
+    <sms-drawer (closed)="mode.set('none')">
+      <sms-invoice-generate (generated)="generated()" />
+    </sms-drawer>
   }
   @if (mode() === 'new') {
-    <sms-invoice-new (created)="created($event)" (closed)="mode.set('none')" />
+    <sms-drawer (closed)="mode.set('none')">
+      <sms-invoice-new (created)="created($event)" />
+    </sms-drawer>
   }
   @if (selectedId()) {
-    <sms-invoice-panel
-      [invoiceId]="selectedId()"
-      [canManage]="canManage()"
-      [canPay]="canPay()"
-      (changed)="reload()"
-      (closed)="selectedId.set(0)"
-    />
+    <sms-drawer (closed)="selectedId.set(0)">
+      <sms-invoice-panel
+        [invoiceId]="selectedId()"
+        [canManage]="canManage()"
+        [canPay]="canPay()"
+        (changed)="reload()"
+      />
+    </sms-drawer>
   }
 
   @if (error(); as message) {

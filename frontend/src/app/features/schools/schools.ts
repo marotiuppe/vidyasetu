@@ -7,10 +7,11 @@ import { usernameFormat } from '../../core/auth/identity';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../core/auth/password';
 import { I18n } from '../../core/i18n/i18n';
 import { LogoPicker } from '../../core/ui/logo-picker';
+import { Drawer } from '../../core/ui/drawer';
 
 @Component({
   selector: 'sms-schools',
-  imports: [ReactiveFormsModule, LogoPicker],
+  imports: [Drawer, ReactiveFormsModule, LogoPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './schools.html',
   styleUrl: './schools.css',

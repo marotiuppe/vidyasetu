@@ -108,6 +108,7 @@ export const MR_APP: Record<string, string> = {
   'app.dash.currentYear': 'चालू वर्ष',
   'app.dash.notSetYet': 'अजून सेट केलेले नाही',
   'app.dash.latest': 'ताज्या सूचना',
+  'app.drawer.close': 'बंद करा',
   'app.dash.viewAll': 'सर्व पहा',
   'app.dash.new': 'नवीन',
   'app.dash.noNotices': 'अजून सूचना नाहीत.',

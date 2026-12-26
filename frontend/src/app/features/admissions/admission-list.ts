@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterOutlet, ActivatedRoute, Router } from '@angular/router';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { AcademicsApi, Branch } from '../../core/api/academics.api';
@@ -17,6 +17,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../core/ui/icon';
 import { sourceKey, statusBadge, statusKey } from './admission-labels';
+import { Drawer } from '../../core/ui/drawer';
 
 const PAGE_SIZE = 25;
 
@@ -28,7 +29,7 @@ interface Filters {
 
 @Component({
   selector: 'sms-admission-list',
-  imports: [RouterLink, Icon],
+  imports: [Drawer, RouterOutlet, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admission-list.html',
   styleUrl: './admission-list.css',
@@ -55,6 +56,10 @@ export class AdmissionList {
   protected readonly total = signal(0);
   protected readonly summary = signal<AdmissionSummary>({});
   protected readonly loading = signal(true);
+  private readonly reloadTick = signal(0);
+  protected readonly detailOpen = signal(false);
+  private readonly nav = inject(Router);
+  private readonly here = inject(ActivatedRoute);
   protected readonly error = signal<string | null>(null);
 
   /** Count shown on the "All" tab: the sum of every status in scope. */
@@ -72,16 +77,18 @@ export class AdmissionList {
       });
     }
 
-    toObservable(computed(() => this.filters().branchId))
+    toObservable(computed(() => ({ branchId: this.filters().branchId, tick: this.reloadTick() })))
       .pipe(
-        switchMap((branchId) =>
+        switchMap(({ branchId }) =>
           this.api.summary(branchId || null).pipe(catchError(() => of({} as AdmissionSummary))),
         ),
         takeUntilDestroyed(),
       )
       .subscribe((counts) => this.summary.set(counts));
 
-    toObservable(computed(() => ({ f: this.filters(), page: this.page() })))
+    toObservable(
+      computed(() => ({ f: this.filters(), page: this.page(), tick: this.reloadTick() })),
+    )
       .pipe(
         debounceTime(250),
         tap(() => {
@@ -103,6 +110,16 @@ export class AdmissionList {
         this.total.set(res?.total ?? 0);
         this.loading.set(false);
       });
+  }
+
+  protected closeDetail(): void {
+    void this.nav.navigate(['./'], { relativeTo: this.here });
+  }
+
+  /** The record may have changed while it was open. */
+  protected detailClosed(): void {
+    this.detailOpen.set(false);
+    this.reloadTick.update((n) => n + 1);
   }
 
   protected setStatus(status: AdmissionStatus | ''): void {

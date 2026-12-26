@@ -13,10 +13,11 @@ import { AuthService } from '../../core/auth/auth.service';
 import { safeReturnUrl } from '../../core/create/create-new';
 import { ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
+import { Drawer } from '../../core/ui/drawer';
 
 @Component({
   selector: 'sms-branches',
-  imports: [ReactiveFormsModule],
+  imports: [Drawer, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './branches.html',
   styleUrl: './branches.css',

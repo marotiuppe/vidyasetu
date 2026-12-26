@@ -28,6 +28,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { fieldValue } from '../exams/exam-labels';
 import { FeeLookups } from '../fees/fee-lookups';
 import { dayKey, sortPeriods } from './timetable-labels';
+import { Drawer } from '../../core/ui/drawer';
 
 interface CellTarget {
   weekday: number;
@@ -38,7 +39,7 @@ interface CellTarget {
 /** Weekly grid of one section: pick a class and section, then fill each period of each day. */
 @Component({
   selector: 'sms-section-grid',
-  imports: [ReactiveFormsModule],
+  imports: [Drawer, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './section-grid.html',
   styleUrl: './timetable-grid.css',

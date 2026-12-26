@@ -23,58 +23,60 @@
     </div>
   }
   @if (showForm()) {
-    <section class="card" aria-labelledby="new-branch">
-      <h2 class="card-title" id="new-branch">{{ i18n.t('admin.branches.createTitle') }}</h2>
-      <form [formGroup]="form" (ngSubmit)="create()" novalidate>
-        <div class="form-grid">
-          @if (isSuperAdmin()) {
+    <sms-drawer (closed)="toggleForm()">
+      <section class="card" aria-labelledby="new-branch">
+        <h2 class="card-title" id="new-branch">{{ i18n.t('admin.branches.createTitle') }}</h2>
+        <form [formGroup]="form" (ngSubmit)="create()" novalidate>
+          <div class="form-grid">
+            @if (isSuperAdmin()) {
+              <label class="field">
+                {{ i18n.t('admin.branches.school') }}
+                <select class="input" formControlName="school_id">
+                  <option [value]="0" disabled>{{ i18n.t('admin.branches.selectSchool') }}</option>
+                  @for (s of schools(); track s.id) {
+                    <option [value]="s.id">{{ s.name }}</option>
+                  }
+                </select>
+              </label>
+            }
             <label class="field">
-              {{ i18n.t('admin.branches.school') }}
-              <select class="input" formControlName="school_id">
-                <option [value]="0" disabled>{{ i18n.t('admin.branches.selectSchool') }}</option>
-                @for (s of schools(); track s.id) {
-                  <option [value]="s.id">{{ s.name }}</option>
-                }
-              </select>
+              {{ i18n.t('admin.branches.name') }}
+              <input class="input" formControlName="name" autocomplete="off" />
+              @if (form.controls.name.touched && form.controls.name.invalid) {
+                <span class="field-error">{{ i18n.t('admin.branches.nameRequired') }}</span>
+              }
             </label>
+            <label class="field">
+              {{ i18n.t('admin.branches.code') }}
+              <input
+                class="input"
+                formControlName="code"
+                autocomplete="off"
+                [placeholder]="i18n.t('admin.code.placeholder')"
+              />
+              @if (form.controls.code.touched && form.controls.code.invalid) {
+                <span class="field-error">{{ i18n.t('admin.branches.codeError') }}</span>
+              }
+            </label>
+          </div>
+          @if (formError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
           }
-          <label class="field">
-            {{ i18n.t('admin.branches.name') }}
-            <input class="input" formControlName="name" autocomplete="off" />
-            @if (form.controls.name.touched && form.controls.name.invalid) {
-              <span class="field-error">{{ i18n.t('admin.branches.nameRequired') }}</span>
-            }
-          </label>
-          <label class="field">
-            {{ i18n.t('admin.branches.code') }}
-            <input
-              class="input"
-              formControlName="code"
-              autocomplete="off"
-              [placeholder]="i18n.t('admin.code.placeholder')"
-            />
-            @if (form.controls.code.touched && form.controls.code.invalid) {
-              <span class="field-error">{{ i18n.t('admin.branches.codeError') }}</span>
-            }
-          </label>
-        </div>
-        @if (formError(); as message) {
-          <p class="form-error" role="alert">{{ message }}</p>
-        }
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
-            {{
-              submitting()
-                ? i18n.t('admin.branches.creating')
-                : i18n.t('admin.branches.createBranch')
-            }}
-          </button>
-          <button type="button" class="btn btn-ghost" (click)="toggleForm()">
-            {{ i18n.t('admin.branches.cancel') }}
-          </button>
-        </div>
-      </form>
-    </section>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+              {{
+                submitting()
+                  ? i18n.t('admin.branches.creating')
+                  : i18n.t('admin.branches.createBranch')
+              }}
+            </button>
+            <button type="button" class="btn btn-ghost" (click)="toggleForm()">
+              {{ i18n.t('admin.branches.cancel') }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </sms-drawer>
   }
 
   @if (error(); as message) {
@@ -89,63 +91,68 @@
       <ul class="rows">
         @for (branch of branches(); track branch.id) {
           <li class="row">
-            @if (editingId() === branch.id) {
-              <form class="rename" (submit)="$event.preventDefault(); saveRename(branch)">
-                <input
-                  class="input"
-                  [formControl]="renameControl"
-                  [attr.aria-label]="i18n.t('admin.branches.newName', { name: branch.name })"
-                  autocomplete="off"
-                />
-                <button
-                  type="submit"
-                  class="btn btn-primary btn-sm"
-                  [disabled]="busyId() === branch.id || renameControl.invalid"
-                >
-                  {{ i18n.t('admin.branches.save') }}
-                </button>
-                <button type="button" class="btn btn-ghost btn-sm" (click)="cancelRename()">
-                  {{ i18n.t('admin.branches.cancel') }}
-                </button>
-              </form>
-            } @else {
-              <span class="row-main">
-                <strong>{{ branch.name }}</strong>
-                <span class="row-sub">
-                  {{ i18n.t('admin.branches.codeOnly', { code: branch.code }) }}
-                  @if (isSuperAdmin()) {
-                    · {{ schoolName(branch.school_id) }}
-                  }
-                </span>
+            <span class="row-main">
+              <strong>{{ branch.name }}</strong>
+              <span class="row-sub">
+                {{ i18n.t('admin.branches.codeOnly', { code: branch.code }) }}
+                @if (isSuperAdmin()) {
+                  · {{ schoolName(branch.school_id) }}
+                }
               </span>
-              <span
-                class="badge"
-                [class.badge-success]="branch.is_active"
-                [class.badge-muted]="!branch.is_active"
+            </span>
+            <span
+              class="badge"
+              [class.badge-success]="branch.is_active"
+              [class.badge-muted]="!branch.is_active"
+            >
+              {{
+                branch.is_active
+                  ? i18n.t('admin.branches.active')
+                  : i18n.t('admin.branches.inactive')
+              }}
+            </span>
+            <span class="row-actions">
+              <button type="button" class="btn btn-ghost btn-sm" (click)="startRename(branch)">
+                {{ i18n.t('admin.branches.rename') }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                [disabled]="busyId() === branch.id"
+                (click)="toggleActive(branch)"
               >
                 {{
                   branch.is_active
-                    ? i18n.t('admin.branches.active')
-                    : i18n.t('admin.branches.inactive')
+                    ? i18n.t('admin.branches.deactivate')
+                    : i18n.t('admin.branches.activate')
                 }}
-              </span>
-              <span class="row-actions">
-                <button type="button" class="btn btn-ghost btn-sm" (click)="startRename(branch)">
-                  {{ i18n.t('admin.branches.rename') }}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-sm"
-                  [disabled]="busyId() === branch.id"
-                  (click)="toggleActive(branch)"
-                >
-                  {{
-                    branch.is_active
-                      ? i18n.t('admin.branches.deactivate')
-                      : i18n.t('admin.branches.activate')
-                  }}
-                </button>
-              </span>
+              </button>
+            </span>
+            @if (editingId() === branch.id) {
+              <sms-drawer (closed)="cancelRename()">
+                <h2 class="card-title">{{ branch.name }}</h2>
+                <form class="rename" (submit)="$event.preventDefault(); saveRename(branch)">
+                  <input
+                    class="input"
+                    [formControl]="renameControl"
+                    [attr.aria-label]="i18n.t('admin.branches.newName', { name: branch.name })"
+                    autocomplete="off"
+                  />
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="busyId() === branch.id || renameControl.invalid"
+                  >
+                    {{ i18n.t('admin.branches.save') }}
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="cancelRename()">
+                    {{ i18n.t('admin.branches.cancel') }}
+                  </button>
+                </form>
+                @if (error(); as message) {
+                  <p class="form-error" role="alert">{{ message }}</p>
+                }
+              </sms-drawer>
             }
           </li>
         } @empty {

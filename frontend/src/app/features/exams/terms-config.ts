@@ -15,11 +15,12 @@ import { ExamBranchService } from '../../core/api/exam-branch.service';
 import { ExamTerm, ExamsApi } from '../../core/api/exams.api';
 import { I18n } from '../../core/i18n/i18n';
 import { fieldError } from './exam-labels';
+import { Drawer } from '../../core/ui/drawer';
 
 /** Exam terms of one academic year (for example Term 1, Term 2) with their weights. */
 @Component({
   selector: 'sms-terms-config',
-  imports: [ReactiveFormsModule],
+  imports: [Drawer, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './terms-config.html',
   styleUrl: './exams-table.css',
@@ -39,6 +40,7 @@ export class TermsConfig {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly editing = signal<ExamTerm | null>(null);
+  protected readonly adding = signal(false);
   protected readonly weightTotal = computed(() =>
     this.terms().reduce((sum, t) => sum + t.weight_percent, 0),
   );
@@ -69,6 +71,7 @@ export class TermsConfig {
 
   protected cancel(): void {
     this.editing.set(null);
+    this.adding.set(false);
     this.form.reset({ name: '', sequence: this.terms().length + 1, weight_percent: 100 });
   }
 
@@ -89,6 +92,7 @@ export class TermsConfig {
       next: () => {
         this.saving.set(false);
         this.editing.set(null);
+        this.adding.set(false);
         this.form.reset({ name: '', sequence: this.terms().length + 1, weight_percent: 100 });
         this.load(this.yearId());
       },
@@ -103,6 +107,7 @@ export class TermsConfig {
   private load(yearId: number): void {
     this.loading.set(true);
     this.editing.set(null);
+    this.adding.set(false);
     this.api.terms(yearId).subscribe({
       next: (rows) => {
         this.terms.set(rows);

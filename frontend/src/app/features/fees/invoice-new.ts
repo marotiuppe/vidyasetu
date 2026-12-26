@@ -32,7 +32,6 @@ export class InvoiceNew {
   protected readonly i18n = inject(I18n);
 
   readonly created = output<number>();
-  readonly closed = output<void>();
 
   protected readonly money = formatPaise;
   protected readonly student = signal<Student | null>(null);

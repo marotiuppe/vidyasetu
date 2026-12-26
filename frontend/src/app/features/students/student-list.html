@@ -228,3 +228,7 @@
     }
   </section>
 </div>
+
+<sms-drawer [open]="detailOpen()" (closed)="closeDetail()">
+  <router-outlet (activate)="detailOpen.set(true)" (deactivate)="detailClosed()" />
+</sms-drawer>

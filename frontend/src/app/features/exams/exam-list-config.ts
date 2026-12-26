@@ -15,11 +15,12 @@ import { ExamBranchService } from '../../core/api/exam-branch.service';
 import { Exam, ExamTerm, ExamUpdate, ExamsApi } from '../../core/api/exams.api';
 import { I18n } from '../../core/i18n/i18n';
 import { fieldError, fieldValue } from './exam-labels';
+import { Drawer } from '../../core/ui/drawer';
 
 /** Exams inside each term, with marks scale, weight, publishing and locking. */
 @Component({
   selector: 'sms-exam-list-config',
-  imports: [ReactiveFormsModule],
+  imports: [Drawer, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './exam-list-config.html',
   styleUrl: './exams-table.css',
@@ -41,6 +42,7 @@ export class ExamListConfig {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly editing = signal<Exam | null>(null);
+  protected readonly adding = signal(false);
   protected readonly termName = computed(() => {
     const names = new Map(this.terms().map((t) => [t.id, t.name]));
     return (id: number) => names.get(id) ?? '—';
@@ -79,6 +81,7 @@ export class ExamListConfig {
 
   protected cancel(): void {
     this.editing.set(null);
+    this.adding.set(false);
     this.form.controls.term_id.enable();
     this.form.reset({
       term_id: this.terms()[0]?.id ?? 0,
@@ -145,6 +148,7 @@ export class ExamListConfig {
   private load(yearId: number): void {
     this.loading.set(true);
     this.editing.set(null);
+    this.adding.set(false);
     this.api.terms(yearId).subscribe({
       next: (terms) => {
         this.terms.set(terms);

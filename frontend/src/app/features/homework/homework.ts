@@ -21,6 +21,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { ExamBranchPicker } from '../exams/exam-branch-picker';
 import { fieldError, fieldValue } from '../exams/exam-labels';
 import { FeeLookups } from '../fees/fee-lookups';
+import { Drawer } from '../../core/ui/drawer';
 
 const PAGE_SIZE = 25;
 
@@ -40,7 +41,7 @@ function todayIso(): string {
  */
 @Component({
   selector: 'sms-homework',
-  imports: [ReactiveFormsModule, ExamBranchPicker],
+  imports: [Drawer, ReactiveFormsModule, ExamBranchPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './homework.html',
 })

@@ -1,10 +1,6 @@
 <section class="card" aria-labelledby="generate-title">
   <div class="card-head">
     <h2 class="card-title" id="generate-title">{{ i18n.t('fees.setup.generate.title') }}</h2>
-    <button type="button" class="btn btn-ghost btn-sm" (click)="closed.emit()">
-      <sms-icon name="close" [size]="14" />
-      {{ i18n.t('fees.setup.common.close') }}
-    </button>
   </div>
   <p class="hint">
     {{ i18n.t('fees.setup.generate.hint') }}

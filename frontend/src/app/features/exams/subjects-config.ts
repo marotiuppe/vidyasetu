@@ -13,11 +13,12 @@ import { ExamBranchService } from '../../core/api/exam-branch.service';
 import { ExamsApi, SUBJECT_KINDS, Subject, SubjectKind } from '../../core/api/exams.api';
 import { I18n } from '../../core/i18n/i18n';
 import { fieldError, kindText } from './exam-labels';
+import { Drawer } from '../../core/ui/drawer';
 
 /** The school's subjects for this branch: scholastic and co-scholastic. */
 @Component({
   selector: 'sms-subjects-config',
-  imports: [ReactiveFormsModule],
+  imports: [Drawer, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './subjects-config.html',
   styleUrl: './exams-table.css',
@@ -38,6 +39,7 @@ export class SubjectsConfig {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly editing = signal<Subject | null>(null);
+  protected readonly adding = signal(false);
 
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(80)]],
@@ -66,6 +68,7 @@ export class SubjectsConfig {
 
   protected cancel(): void {
     this.editing.set(null);
+    this.adding.set(false);
     this.form.reset({ name: '', code: '', kind: 'scholastic', active: true });
   }
 

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Params, Router, RouterLink } from '@angular/router';
+import { Params, Router, RouterLink, RouterOutlet, ActivatedRoute } from '@angular/router';
 import { catchError, debounceTime, filter, of, switchMap, tap } from 'rxjs';
 
 import {
@@ -32,6 +32,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../core/ui/icon';
 import { StudentImport } from './student-import';
 import { initials, statusKey } from './student-labels';
+import { Drawer } from '../../core/ui/drawer';
 
 const PAGE_SIZE = 25;
 
@@ -46,7 +47,7 @@ interface Filters {
 
 @Component({
   selector: 'sms-student-list',
-  imports: [RouterLink, Icon, StudentImport],
+  imports: [Drawer, RouterOutlet, RouterLink, Icon, StudentImport],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './student-list.html',
   styleUrl: './student-list.css',
@@ -113,6 +114,8 @@ export class StudentList {
     });
   });
   private readonly reloadTick = signal(0);
+  protected readonly detailOpen = signal(false);
+  private readonly here = inject(ActivatedRoute);
 
   protected readonly classOptions = computed(() => {
     const b = this.filters().branchId;
@@ -201,6 +204,16 @@ export class StudentList {
         }
         this.loading.set(false);
       });
+  }
+
+  protected closeDetail(): void {
+    void this.router.navigate(['./'], { relativeTo: this.here });
+  }
+
+  /** The record may have changed while it was open. */
+  protected detailClosed(): void {
+    this.detailOpen.set(false);
+    this.reloadTick.update((n) => n + 1);
   }
 
   protected onSearch(e: Event): void {

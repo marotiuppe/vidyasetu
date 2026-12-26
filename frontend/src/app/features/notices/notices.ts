@@ -10,6 +10,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../core/ui/icon';
 import { CATEGORY_KEYS, relativeDateText, roleText, shortDate } from './notice-labels';
 import { NoticeForm } from './notice-form';
+import { Drawer } from '../../core/ui/drawer';
 
 const PAGE_SIZE = 20;
 /** Bodies longer than this (or with many lines) get a "Read more" toggle. */
@@ -17,7 +18,7 @@ const LONG_BODY = 280;
 
 @Component({
   selector: 'sms-notices',
-  imports: [Icon, NoticeForm],
+  imports: [Drawer, Icon, NoticeForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './notices.html',
   styleUrl: './notices.css',

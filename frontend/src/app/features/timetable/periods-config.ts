@@ -14,11 +14,12 @@ import { Period, TimetableApi, shortTime } from '../../core/api/timetable.api';
 import { I18n } from '../../core/i18n/i18n';
 import { fieldError } from '../exams/exam-labels';
 import { sortPeriods } from './timetable-labels';
+import { Drawer } from '../../core/ui/drawer';
 
 /** Daily periods and breaks of one branch, with their start and end times. */
 @Component({
   selector: 'sms-periods-config',
-  imports: [ReactiveFormsModule],
+  imports: [Drawer, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './periods-config.html',
   styleUrl: '../exams/exams-table.css',
@@ -37,6 +38,7 @@ export class PeriodsConfig {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly editing = signal<Period | null>(null);
+  protected readonly adding = signal(false);
 
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(40)]],
@@ -67,6 +69,7 @@ export class PeriodsConfig {
 
   protected cancel(): void {
     this.editing.set(null);
+    this.adding.set(false);
     this.resetForm();
   }
 
@@ -95,6 +98,7 @@ export class PeriodsConfig {
       next: () => {
         this.saving.set(false);
         this.editing.set(null);
+        this.adding.set(false);
         this.load();
       },
       error: (err: unknown) => {
@@ -128,6 +132,7 @@ export class PeriodsConfig {
   private load(): void {
     this.loading.set(true);
     this.editing.set(null);
+    this.adding.set(false);
     this.api.periods().subscribe({
       next: (rows) => {
         this.periods.set(sortPeriods(rows));

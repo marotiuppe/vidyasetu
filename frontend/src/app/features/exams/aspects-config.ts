@@ -13,11 +13,12 @@ import { ExamBranchService } from '../../core/api/exam-branch.service';
 import { EXAM_SECTIONS, ExamSection, ExamsApi, ReportAspect } from '../../core/api/exams.api';
 import { I18n } from '../../core/i18n/i18n';
 import { fieldError, sectionText } from './exam-labels';
+import { Drawer } from '../../core/ui/drawer';
 
 /** The aspects the report card grades per student (co-curricular, behavioural, and so on). */
 @Component({
   selector: 'sms-aspects-config',
-  imports: [ReactiveFormsModule],
+  imports: [Drawer, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './aspects-config.html',
   styleUrl: './exams-table.css',
@@ -38,6 +39,7 @@ export class AspectsConfig {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly editing = signal<ReportAspect | null>(null);
+  protected readonly adding = signal(false);
 
   protected readonly form = this.fb.group({
     section: this.fb.control<ExamSection>('co_curricular'),
@@ -67,6 +69,7 @@ export class AspectsConfig {
 
   protected cancel(): void {
     this.editing.set(null);
+    this.adding.set(false);
     this.form.controls.section.enable();
     this.form.reset({ section: 'co_curricular', name: '', sequence: 1, active: true });
   }

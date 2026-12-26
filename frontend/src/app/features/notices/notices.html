@@ -30,7 +30,9 @@
 
 <div class="stack">
   @if (formOpen()) {
-    <sms-notice-form [notice]="editing()" (saved)="onSaved($event)" (cancelled)="closeForm()" />
+    <sms-drawer (closed)="closeForm()">
+      <sms-notice-form [notice]="editing()" (saved)="onSaved($event)" (cancelled)="closeForm()" />
+    </sms-drawer>
   }
 
   <section class="card" [attr.aria-label]="i18n.t('ops.notice.listAria')">

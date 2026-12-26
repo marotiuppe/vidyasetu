@@ -6,13 +6,14 @@ import { DataRequest, DataRequestStatus, PrivacyApi } from '../../core/api/priva
 import { I18n } from '../../core/i18n/i18n';
 import { formatDate, formatDateTime, todayIst } from '../../core/ui/dates';
 import { focusById } from '../../core/ui/download';
+import { Drawer } from '../../core/ui/drawer';
 
 const STATUSES: DataRequestStatus[] = ['open', 'in_progress', 'completed', 'rejected'];
 
 /** Staff inbox for data access, correction and erasure requests. */
 @Component({
   selector: 'sms-data-requests',
-  imports: [ReactiveFormsModule],
+  imports: [Drawer, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './data-requests.html',
   styleUrl: './data-requests.css',

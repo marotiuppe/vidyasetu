@@ -31,10 +31,6 @@
         @if (inv.is_overdue) {
           <span class="badge badge-danger">{{ i18n.t('fees.daily.label.overdue') }}</span>
         }
-        <button type="button" class="btn btn-ghost btn-sm" (click)="closed.emit()">
-          <sms-icon name="close" [size]="14" />
-          {{ i18n.t('fees.daily.close') }}
-        </button>
       </div>
     </div>
 
