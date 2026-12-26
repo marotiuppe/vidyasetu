@@ -1,55 +1,70 @@
-# Deploying to Render
+# Deploying
 
-Status: **prepared, not deployed.** `render.yaml` has not been applied on Render. A production start was rehearsed on a developer machine (see the end).
+Status: **prepared, not deployed.** `render.yaml` sets up a free demo and has not been applied on Render.
 
-## What it creates
+## Free demo
 
-| Resource | Plan in `render.yaml` | Price (USD per month) |
+| Part | Where | Price |
 |---|---|---|
-| Web service `sms` (API and web app) | `0.5c-512mb` | 7.00 |
-| PostgreSQL `sms-db` | `0.1c-256mb` | 6.00 |
-| Database disk, 5 GB at 0.30 per GB | | 1.50 |
-| Workspace | Hobby | 0.00 |
-| **Total** | | **about 14.50** |
+| API and web app | Render, free web service, Singapore | 0 |
+| PostgreSQL | Neon, free plan, Singapore | 0 |
 
-Prices were read from <https://render.com/pricing> on 2026-12-26; check them again. These are the smallest paid sizes. Watch memory and response times once a school uses it.
+**Use made-up data only.** A free setup is for showing the product, not for a real school's records.
 
-The region is Singapore, the closest Render region to India. **It cannot be changed later.** Render has no Indian region, so data and logs are stored outside India. Confirm that the school accepts this (see the CERT-In note in `roadmap.md`).
+Limits to know (read from <https://render.com/docs/free> and <https://neon.com/pricing> on 2026-12-26; check again):
 
-## Before you start
+- The web service sleeps after 15 minutes without visitors and takes about a minute to wake. Open the site a few minutes before a demo.
+- It has 0.1 CPU, so it is slower than a paid service, sign-in especially.
+- Render allows 750 free hours per workspace each month.
+- Neon gives 1 GB of storage and a monthly compute allowance, and keeps only 6 hours of history.
+- Render says free services are not for production use.
+- Do not use Render's own free database: it expires 30 days after it is created.
 
-- A Render account with a payment method.
-- The legal details for the public pages (operator name and address, grievance officer, contact emails).
-- A password manager for the two keys below.
-- A strong, unique password for the first platform admin.
+### Steps
 
-## Steps
-
-1. In Render: **New → Blueprint**, then pick this repository. Check the plans and region before confirming: confirming starts billing and the first deploy.
-2. Fill in the values it asks for:
+1. In Neon: create a project in **AWS Asia Pacific (Singapore)**. Copy its connection string with connection pooling **off**.
+2. In Render: **New → Blueprint**, then pick this repository. Check that the plan is Free before confirming.
+3. Fill in the values it asks for:
+   - `DATABASE_URL`: the Neon connection string, as copied.
    - `TRUSTED_HOSTS`: a JSON list of host names, for example `["sms.onrender.com"]`. Use the name Render shows for the service.
-   - `FIRST_SUPERADMIN_EMAIL` and `FIRST_SUPERADMIN_PASSWORD`.
-3. Wait for the build, the migration step and the health check.
-4. Copy `SECRET_KEY` and `SETTINGS_ENCRYPTION_KEY` from the service's Environment page into the password manager. They are **not** in any database backup.
-5. Sign in as the platform admin, change the password and set up two-factor sign-in.
-6. Delete `FIRST_SUPERADMIN_PASSWORD` and `FIRST_SUPERADMIN_EMAIL` from the Environment page.
-7. Add the legal variables listed in `.env.example` (`OPERATOR_*`, `GRIEVANCE_*`, `SECURITY_CONTACT_EMAIL`, `PRIVACY_CONTACT_EMAIL`, `HOSTING_REGION`, `POLICY_EFFECTIVE_DATE`).
-8. Create the school and its branches.
+   - `FIRST_SUPERADMIN_EMAIL` and `FIRST_SUPERADMIN_PASSWORD` (a strong, unique password: the site is public).
+4. Wait for the build and the health check. The database tables are created when the app starts.
+5. Copy `SECRET_KEY` and `SETTINGS_ENCRYPTION_KEY` from the service's Environment page into a password manager.
+6. Sign in as the platform admin, change the password and set up two-factor sign-in.
+7. Delete `FIRST_SUPERADMIN_PASSWORD` and `FIRST_SUPERADMIN_EMAIL` from the Environment page.
+8. Create a demo school, branches and made-up people.
 
-### Custom domain
+Pushing to the repository does not deploy. Use **Manual Deploy** on the service.
 
-Add it under the service's Settings, then add it to `TRUSTED_HOSTS`, keeping the `onrender.com` name: `["sms.example.com","sms.onrender.com"]`. Render's health check uses the custom domain once it is verified, so a missing entry marks the service unhealthy.
+## Before a real school uses it
 
-## Updates
+Move to paid plans. Costs were read from <https://render.com/pricing> on 2026-12-26.
 
-Pushing to the repository does not deploy. Use **Manual Deploy** on the service. Migrations run first; if one fails, the old version keeps running.
+| Resource | Plan | Price (USD per month) |
+|---|---|---|
+| Web service | `0.5c-512mb` | 7.00 |
+| Render PostgreSQL | `0.1c-256mb` | 6.00 |
+| Database disk, 5 GB at 0.30 per GB | | 1.50 |
+| **Total** (Hobby workspace) | | **about 14.50** |
 
-## Backups
+1. In `render.yaml`, add the database:
 
-- Point-in-time recovery comes with the paid database: past 3 days on the Hobby workspace, 7 days on Pro (25 USD per month). A restore creates a new database.
-- Exports made from the database's Recovery page are kept for 7 days.
-- For anything longer, take your own dumps and store them encrypted, outside the repository. External connections are blocked (`ipAllowList: []`); add your own IP address for the dump and remove it afterwards.
-- **Before real student data is entered**, restore one Render backup and repeat the drill in `compliance/backup-restore.md`.
+   ```yaml
+   databases:
+     - name: sms-db
+       plan: 0.1c-256mb
+       region: singapore
+       diskSizeGB: 5
+       ipAllowList: []
+   ```
+
+2. On the web service, set `plan: 0.5c-512mb`, take `alembic upgrade head` out of `startCommand` into `preDeployCommand: cd backend && uv run --no-sync alembic upgrade head`, and give `DATABASE_URL` `fromDatabase: { name: sms-db, property: connectionString }`.
+3. Start with an empty database. Do not carry demo data over.
+4. Add the legal variables listed in `.env.example` (`OPERATOR_*`, `GRIEVANCE_*`, `SECURITY_CONTACT_EMAIL`, `PRIVACY_CONTACT_EMAIL`, `HOSTING_REGION`, `POLICY_EFFECTIVE_DATE`).
+5. Confirm that the school accepts data stored outside India: Render has no Indian region (see the CERT-In note in `roadmap.md`).
+6. **Before real student data is entered**, restore one backup and repeat the drill in `compliance/backup-restore.md`. Point-in-time recovery covers 3 days on the Hobby workspace, 7 days on Pro (25 USD per month).
+
+A custom domain is added under the service's Settings and also in `TRUSTED_HOSTS`, keeping the `onrender.com` name.
 
 ## Still open before real use
 

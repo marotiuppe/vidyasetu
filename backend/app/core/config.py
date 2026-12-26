@@ -1,6 +1,7 @@
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -128,11 +129,24 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _async_driver(cls, v: str) -> str:
-        # Render provides postgres:// or postgresql:// URLs; SQLAlchemy async needs asyncpg.
+        # Hosts provide postgres:// or postgresql:// URLs; SQLAlchemy async needs asyncpg.
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
-                return "postgresql+asyncpg://" + v[len(prefix) :]
-        return v
+                v = "postgresql+asyncpg://" + v[len(prefix) :]
+                break
+        if not v.startswith("postgresql+asyncpg://"):
+            return v
+        # Some hosts (Neon, Supabase) add libpq options. asyncpg calls sslmode "ssl" and does
+        # not accept channel_binding.
+        parts = urlsplit(v)
+        if not parts.query:
+            return v
+        query = [
+            ("ssl" if key == "sslmode" else key, value)
+            for key, value in parse_qsl(parts.query, keep_blank_values=True)
+            if key != "channel_binding"
+        ]
+        return urlunsplit(parts._replace(query=urlencode(query)))
 
     @model_validator(mode="after")
     def _production_guards(self) -> "Settings":

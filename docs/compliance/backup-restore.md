@@ -3,7 +3,7 @@
 Status: **local drill passed on 2026-12-26** (see [Drill record](#drill-record)). The hosting provider's own backups have not been tested; repeat the drill with one of them before real student data is entered.
 
 ## Backup
-- Managed Postgres on the hosting provider: enable its automated backups (check the plan; `render.yaml` uses a paid plan, which has point-in-time recovery; see `docs/deployment.md`).
+- Managed Postgres on the hosting provider: enable its automated backups (check the plan; use a paid plan, which has point-in-time recovery; the free demo setup is for made-up data only; see `docs/deployment.md`).
 - Extra copy: `pg_dump --format=custom --no-owner "$DATABASE_URL" > sms-YYYYMMDD.dump`, stored encrypted, outside the repository, kept for the backup window in the retention schedule.
 - Uploaded files (school logos) live in the database (`school_logos`), so they are included.
 - Keep `SECRET_KEY` and `SETTINGS_ENCRYPTION_KEY` in a password manager, apart from the dumps. They are **not** in the database. Without the original `SETTINGS_ENCRYPTION_KEY`, saved integration secrets cannot be read and users with two-factor sign-in cannot complete it; a changed `SECRET_KEY` signs everyone out. A newly created hosting service gets new generated values, so copy the old ones across.

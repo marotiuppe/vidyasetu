@@ -94,7 +94,7 @@ npm start
 
 Create a new school (platform admin only) with `POST /api/v1/schools`; this also creates the school's owner login. The owner then adds branches (`POST /api/v1/branches`) and users (`POST /api/v1/users`).
 
-For production, `ng build` output is served by FastAPI, so one Render web service is enough. `render.yaml` describes it and [docs/deployment.md](docs/deployment.md) gives the steps and costs; it has **not been deployed or checked on Render yet**.
+For production, `ng build` output is served by FastAPI, so one Render web service is enough. `render.yaml` describes a free demo setup (made-up data only) and [docs/deployment.md](docs/deployment.md) gives the steps, and the paid setup for real use; it has **not been deployed or checked on Render yet**.
 
 ## Roadmap
 
