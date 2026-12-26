@@ -118,7 +118,7 @@ Status: draft, 2026-11-03. Phase 5.8 in progress.
 | D9 | Dependencies pinned by lockfile | ASVS V14, A06 | Implemented | `backend/uv.lock`, `frontend/package-lock.json` | |
 | D10 | Dependency vulnerability scan (`pip-audit`, `npm audit`) | ASVS V14, A06 | Unverified | Roadmap says done in phase 5.3. No script, CI or report in repository | Re-run and keep the output outside the repo. |
 | D11 | Continuous integration with lint and type checks | ASVS V14 | Unverified | No CI configuration in repository | Lint and type checks are run by hand (`CLAUDE.md`). |
-| D12 | Database backups and a tested restore | A04, DPDP s.8(5), CERT-In | Planned | `docs/roadmap.md` (phase 5.8 drill, phase 12 automation) | No procedure in repository. |
+| D12 | Database backups and a tested restore | A04, DPDP s.8(5), CERT-In | Partial | `docs/compliance/backup-restore.md` | Local drill passed 2026-12-26. No automated or provider backups yet (phase 12). |
 | D13 | Hosting plan checked for backups and retention | A04 | Unverified | `render.yaml` (`plan: free` for the database) | |
 | D14 | First super admin created from start-up variables, only when no users exist | ASVS V2 | Partial | `backend/app/main.py` (`_seed_super_admin`), `render.yaml` (`sync: false`) | Creation is implemented. Removing the variables afterwards is an operator instruction in `.env.example` and `render.yaml`, not enforced by code. |
 | D15 | Platform-level settings changes audited | ASVS V7 | Implemented | `backend/app/modules/settings/service.py` (`settings.changed`) | |
@@ -195,7 +195,7 @@ Status: draft, 2026-11-03. Phase 5.8 in progress.
 | G8 | **No kill switch, no alerting, no on-call** in the repository. | R5, L9 | Operator to define. |
 | G9 | **No HTTP-to-HTTPS redirect in code**; relies on the host. | C1 | Confirm on Render. |
 | G10 | **Rate-limit and lockout counters are per process.** Limits do not hold across several instances. | A5 | Move counters to shared storage if the service is scaled. |
-| G11 | **Backup procedure drafted (`backup-restore.md`); restore drill not yet run** (phase 5.8 drill, phase 12 automation). | D12 | Build and test before real data. |
+| G11 | **No automated backups.** Local restore drill passed 2026-12-26 (`backup-restore.md`); provider backups not set up or tested (phase 12). | D12 | Set up and test before real data. |
 | G12 | **No formal tests and no independent audit** (phase 12). | X1, X2 | Phase 12. |
 | G13 | **Dependency audit and CI not recorded in the repository.** | D10, D11 | Add a documented, repeatable check. |
 | G14 | **Student starter password is guessable** (name and date of birth pattern). | A8 | Owner decision: random passwords (roadmap). |

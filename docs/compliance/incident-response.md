@@ -110,7 +110,7 @@ Each notice below is made by the person named. Use the wording agreed with the l
 
 ### 4.6 Recover
 
-- Restore from a backup only after the cause is closed. A restore procedure and a restore drill are planned (phase 5.8) and are not yet in the repository. Until the drill is done, recovery time is unknown.
+- Restore from a backup only after the cause is closed. Follow `backup-restore.md`. A local drill with test data passed on 2026-12-26; recovery time with real data and provider backups is still unknown.
 - Reset credentials that may have been exposed. Use forced password change (`must_change_password`) for the affected accounts.
 - Re-enable accounts and schools only after checks. Keep the containment record.
 - Check the audit log for further unexpected activity for at least a set period after recovery (proposal: 30 days).
@@ -139,6 +139,6 @@ Hold a review within 10 working days of closing the incident (proposal). Write i
 - No kill switch in the app.
 - No incident register in the app.
 - Some reads are not audited, so a data exposure through them would not show in the audit log: the attendance CSV export, the fee dues CSV export, the receipt PDF download, the audit CSV export and the student list views (only the full student profile is logged). See threat-model.md.
-- The restore drill is not done, so recovery is unproven.
+- Only a local restore drill with test data has been run; recovery from the hosting provider's backups is unproven.
 - Render cannot keep logs inside India (owner's note). CERT-In log retention in India is not solved (see control-matrix.md).
 - Tabletop exercise not yet held. Hold one before the first real student record is entered, then at least once a year (proposal).

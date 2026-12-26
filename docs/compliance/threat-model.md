@@ -67,7 +67,7 @@ STRIDE key: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclo
 | I | Tenant data read by a user of another school | Partial. Application-level filtering only (`backend/app/core/tenant.py`). Row-level security is planned for phase 12 and is **not** in code. |
 | I | Secrets read from the database | Implemented for integration secrets: Fernet encryption, key from `SETTINGS_ENCRYPTION_KEY`, refused in production if the key is empty (`backend/app/modules/settings/crypto.py`). Password hashes are argon2 (`backend/app/core/security.py`). MFA secrets are encrypted (`backend/app/modules/auth/mfa.py`). |
 | I | Database at rest or in backups is read by the provider's staff | Unverified. Depends on the host's encryption and access controls. |
-| I | Backups restored into the wrong place | Gap. No backup or restore procedure in the repository. The restore drill is planned (phase 5.8). |
+| I | Backups restored into the wrong place | Partial. `backup-restore.md` requires an empty scratch database for drills; nothing enforces it. |
 | D | Database unavailable | Gap. No failover or backup plan in code. The free database plan in `render.yaml` should be checked for backups and availability. |
 | D | Long transactions block other writers | Implemented for SQLite (`BEGIN IMMEDIATE`) and for payments (`SELECT ... FOR UPDATE`, roadmap). |
 | E | A tenant query misses its scope filter | Partial. Scope helpers are used throughout. A missing filter would expose data. Row-level security (phase 12) would be the second layer. |
@@ -169,5 +169,5 @@ STRIDE key: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclo
 4. No automatic sign-out on inactivity, no breached-password check, no CAPTCHA, no sign-in alerts.
 5. Rate-limit counters and lockout counters are per process.
 6. Audit trigger covers UPDATE and DELETE only, on PostgreSQL only. TRUNCATE is not blocked, and the table owner can drop the trigger.
-7. No backup, restore procedure or restore drill yet.
+7. No automated backups. The restore procedure has only been drilled locally with test data.
 8. No monitoring or alerting. No independent penetration test.
