@@ -30,7 +30,7 @@ import { Icon } from './icon';
       #dialog
       [attr.aria-label]="label()"
       (cancel)="onCancel($event)"
-      (pointerdown)="pressedBackdrop = $event.target === dialog"
+      (pointerdown)="onPointerDown($event)"
       (click)="onClick($event)"
       (input)="typed = true"
     >
@@ -82,6 +82,12 @@ export class Drawer implements OnDestroy {
   protected onCancel(event: Event): void {
     event.preventDefault();
     this.closed.emit();
+  }
+
+  // A method on purpose: a template expression that evaluates to false makes Angular call
+  // preventDefault(), which stops every field in the panel from taking focus.
+  protected onPointerDown(event: Event): void {
+    this.pressedBackdrop = event.target === this.dialog().nativeElement;
   }
 
   protected onClick(event: Event): void {
