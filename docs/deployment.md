@@ -26,7 +26,7 @@ Limits to know (read from <https://render.com/docs/free> and <https://neon.com/p
 2. In Render: **New → Blueprint**, then pick this repository. Check that the plan is Free before confirming.
 3. Fill in the values it asks for:
    - `DATABASE_URL`: the Neon connection string, as copied.
-   - `TRUSTED_HOSTS`: a JSON list of host names, for example `["sms.onrender.com"]`. Use the name Render shows for the service.
+   - `TRUSTED_HOSTS`: a JSON list of host names, for example `["sms.onrender.com"]`. Render may add letters to the name (for example `sms-ab12.onrender.com`), which you only see after creating the service. Then correct this value on the **Environment** page and deploy: until you do, every request, including the health check, gets `400 Bad Request` and the first deploy fails.
    - `FIRST_SUPERADMIN_EMAIL` and `FIRST_SUPERADMIN_PASSWORD` (a strong, unique password: the site is public).
 4. Wait for the build and the health check. The database tables are created when the app starts.
 5. Copy `SECRET_KEY` and `SETTINGS_ENCRYPTION_KEY` from the service's Environment page into a password manager.
