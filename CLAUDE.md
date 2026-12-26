@@ -28,12 +28,12 @@ Feature scope is inspired by school ERPs like schoollog.in, but everything here 
 | Layer | Choice |
 |---|---|
 | Backend | Python 3.12+, **FastAPI**, Pydantic v2, SQLAlchemy 2.0 (async) , Alembic migrations |
-| Database | PostgreSQL (Render managed Postgres; local via Docker or SQLite for quick dev only if models stay portable) |
+| Database | PostgreSQL (Neon, free plan, in production, see `docs/deployment.md`; local via Docker or SQLite for quick dev only if models stay portable) |
 | Auth | JWT access + refresh tokens, role-based access control (RBAC) |
 | Frontend | **Angular (latest stable)**, TypeScript strict, standalone components, signals, new control flow (`@if/@for`), Angular Material or Tailwind, **PWA** via `@angular/service-worker` (installable, offline shell) |
 | i18n | English + Marathi (more languages can be added) |
 | PDF | Server-side (e.g. WeasyPrint or ReportLab) for report cards, receipts, certificates |
-| Deploy | **Render**: one Web Service (FastAPI serving the built frontend) + one Postgres; defined in `render.yaml` |
+| Deploy | **Render**: one Web Service (FastAPI serving the built frontend); the database is on Neon; defined in `render.yaml` |
 | Lint/format | ruff + mypy (strict) for Python; angular-eslint + prettier for frontend |
 
 If you want to change a stack choice, discuss it first and update this table and the README.
