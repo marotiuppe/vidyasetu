@@ -32,6 +32,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.branches.router import router as branches_router
 from app.modules.consent.router import router as consent_router
 from app.modules.consent.router import student_router as consent_student_router
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.datarights.router import router as datarights_router
 from app.modules.datarights.router import student_router as datarights_student_router
 from app.modules.exams.entry_router import router as exams_entry_router
@@ -186,6 +187,7 @@ api.include_router(settings_router)
 api.include_router(audit_router)
 api.include_router(consent_router)
 api.include_router(consent_student_router)
+api.include_router(dashboard_router)
 api.include_router(datarights_router)
 api.include_router(datarights_student_router)
 api.include_router(public_router)

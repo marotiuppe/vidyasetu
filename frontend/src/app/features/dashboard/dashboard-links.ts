@@ -1,0 +1,171 @@
+import { Role } from '../../core/auth/auth.models';
+import {
+  ADMISSION_ROLES,
+  BRANCH_CREATOR_ROLES,
+  EXAM_RESULT_ROLES,
+  EXAM_VIEW_ROLES,
+  HOMEWORK_ROLES,
+  PROMOTION_ROLES,
+  SETUP_ROLES,
+  STUDENT_WRITER_ROLES,
+  TIMETABLE_CONFIG_ROLES,
+  TIMETABLE_MY_ROLES,
+} from '../../core/auth/permissions';
+import { IconName } from '../../core/ui/icon';
+
+const STAFF: Role[] = [
+  'school_owner',
+  'management',
+  'headmaster',
+  'teacher',
+  'accountant',
+  'clerk',
+];
+const FAMILY: Role[] = ['parent', 'student'];
+const FEE_USERS: Role[] = [...STAFF, ...FAMILY];
+const USER_ADMINS: Role[] = ['super_admin', 'school_owner', 'management', 'headmaster'];
+
+interface Target {
+  roles: Role[];
+  /** Module switch (Settings levels). The link is hidden while the module is off. */
+  feature?: string;
+}
+
+/**
+ * Who may open each screen. Mirrors the roleGuard and moduleGuard rules in app.routes.ts and the
+ * roles in nav.ts. The backend enforces access; this only hides links the role cannot open.
+ */
+const TARGETS: Record<string, Target> = {
+  '/schools': { roles: ['super_admin'] },
+  '/branches': { roles: BRANCH_CREATOR_ROLES },
+  '/users': { roles: USER_ADMINS },
+  '/setup': { roles: SETUP_ROLES },
+  '/students': { roles: STAFF, feature: 'students' },
+  '/students/new': { roles: STUDENT_WRITER_ROLES, feature: 'students' },
+  '/promotion': { roles: PROMOTION_ROLES, feature: 'students' },
+  '/admissions': { roles: ADMISSION_ROLES, feature: 'admissions' },
+  '/attendance': { roles: [...STAFF, ...FAMILY], feature: 'attendance' },
+  '/notices': { roles: [...STAFF, ...FAMILY], feature: 'notices' },
+  '/fees': { roles: FEE_USERS, feature: 'fees' },
+  '/exams': { roles: EXAM_VIEW_ROLES, feature: 'exams' },
+  '/results': { roles: EXAM_RESULT_ROLES, feature: 'exams' },
+  '/timetable': { roles: TIMETABLE_CONFIG_ROLES, feature: 'timetable' },
+  '/timetable/my': { roles: TIMETABLE_MY_ROLES, feature: 'timetable' },
+  '/homework': { roles: HOMEWORK_ROLES, feature: 'homework' },
+};
+
+/** True when `role` may open `path` right now (role allowed and module switched on). */
+export function canOpen(
+  path: string,
+  role: Role | undefined,
+  isModuleOn: (feature: string) => boolean,
+): boolean {
+  const target = TARGETS[path];
+  if (target === undefined || role === undefined) return false;
+  return (
+    target.roles.includes(role) && (target.feature === undefined || isModuleOn(target.feature))
+  );
+}
+
+export interface PageLink {
+  path: string;
+  /** Translation key for the label. */
+  labelKey: string;
+  icon: IconName;
+}
+
+/** Screen behind each home-page stat card (the card links only when `canOpen` allows it). */
+export const STAT_LINKS: Record<string, string> = {
+  schools: '/schools',
+  branches: '/branches',
+  users: '/users',
+  students: '/students',
+  attendance_today: '/attendance',
+  staff_attendance_today: '/attendance',
+  collected_today_paise: '/fees',
+  dues_paise: '/fees',
+  overdue_invoices: '/fees',
+  open_admissions: '/admissions',
+  my_sections: '/attendance',
+  sections_unmarked: '/attendance',
+  my_periods_today: '/timetable/my',
+  my_homework: '/homework',
+  not_enrolled: '/students',
+};
+
+export const STAT_ICONS: Record<string, IconName> = {
+  schools: 'building',
+  branches: 'building',
+  users: 'user',
+  students: 'users',
+  attendance_today: 'calendar',
+  staff_attendance_today: 'idcard',
+  collected_today_paise: 'wallet',
+  dues_paise: 'receipt',
+  overdue_invoices: 'history',
+  open_admissions: 'idcard',
+  my_sections: 'users',
+  sections_unmarked: 'calendar',
+  my_periods_today: 'calendar',
+  my_homework: 'book',
+  not_enrolled: 'users',
+};
+
+/** Stats where the value is "marked of total" and a total of 0 means nothing is marked yet. */
+export const ATTENDANCE_STATS: ReadonlySet<string> = new Set([
+  'attendance_today',
+  'staff_attendance_today',
+]);
+
+/** Quick links per role. Each one is still checked with `canOpen` before it is shown. */
+export const QUICK_LINKS: Partial<Record<Role, PageLink[]>> = {
+  super_admin: [
+    { path: '/schools', labelKey: 'app.nav.schools', icon: 'building' },
+    { path: '/users', labelKey: 'app.nav.users', icon: 'user' },
+  ],
+  school_owner: [
+    { path: '/branches', labelKey: 'app.nav.branches', icon: 'building' },
+    { path: '/users', labelKey: 'app.nav.users', icon: 'user' },
+    { path: '/setup', labelKey: 'app.nav.setup', icon: 'settings' },
+    { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
+  ],
+  management: [
+    { path: '/setup', labelKey: 'app.nav.setup', icon: 'settings' },
+    { path: '/attendance', labelKey: 'app.nav.attendance', icon: 'calendar' },
+    { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
+    { path: '/users', labelKey: 'app.nav.users', icon: 'user' },
+  ],
+  headmaster: [
+    { path: '/attendance', labelKey: 'app.nav.attendance', icon: 'calendar' },
+    { path: '/timetable', labelKey: 'timetable.nav', icon: 'calendar' },
+    { path: '/exams', labelKey: 'exams.nav', icon: 'book' },
+    { path: '/setup', labelKey: 'app.nav.setup', icon: 'settings' },
+  ],
+  teacher: [
+    { path: '/attendance', labelKey: 'app.nav.attendance', icon: 'calendar' },
+    { path: '/homework', labelKey: 'homework.nav', icon: 'book' },
+    { path: '/timetable/my', labelKey: 'timetable.my.nav', icon: 'calendar' },
+  ],
+  accountant: [{ path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' }],
+  clerk: [
+    { path: '/students/new', labelKey: 'app.crumb.newAdmission', icon: 'plus' },
+    { path: '/admissions', labelKey: 'admissions.nav', icon: 'idcard' },
+    { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
+  ],
+  parent: [
+    { path: '/notices', labelKey: 'app.nav.notices', icon: 'megaphone' },
+    { path: '/results', labelKey: 'exams.results.nav', icon: 'chart' },
+  ],
+  student: [
+    { path: '/notices', labelKey: 'app.nav.notices', icon: 'megaphone' },
+    { path: '/results', labelKey: 'exams.results.nav', icon: 'chart' },
+  ],
+};
+
+/** Links on each child card for a parent or student. */
+export const CHILD_LINKS: PageLink[] = [
+  { path: '/attendance', labelKey: 'app.nav.attendance', icon: 'calendar' },
+  { path: '/homework', labelKey: 'homework.nav', icon: 'book' },
+  { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
+  { path: '/results', labelKey: 'exams.results.nav', icon: 'chart' },
+];
