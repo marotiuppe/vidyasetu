@@ -34,7 +34,10 @@
           <span
             >{{ year.name }}
             <small>{{
-              i18n.t('admin.setup.range', { start: year.start_date, end: year.end_date })
+              i18n.t('admin.setup.range', {
+                start: formatDate(year.start_date, i18n.lang()),
+                end: formatDate(year.end_date, i18n.lang()),
+              })
             }}</small></span
           >
           @if (year.is_current) {

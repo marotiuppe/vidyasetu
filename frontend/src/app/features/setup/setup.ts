@@ -16,6 +16,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CreateKind, idParam, safeReturnUrl } from '../../core/create/create-new';
 import { ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
+import { formatDate } from '../../core/ui/dates';
 import { Drawer } from '../../core/ui/drawer';
 
 /** Record kinds this screen can create (branches are created on the Branches screen). */
@@ -36,6 +37,7 @@ export class Setup {
   private readonly returnState = inject(ReturnStateService);
   protected readonly i18n = inject(I18n);
 
+  protected readonly formatDate = formatDate;
   protected readonly years = signal<AcademicYear[]>([]);
   protected readonly branches = signal<Branch[]>([]);
   protected readonly classes = signal<SchoolClass[]>([]);
