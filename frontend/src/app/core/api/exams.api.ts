@@ -205,11 +205,12 @@ export interface TermRemarkSaveInput {
 export interface ResultExamMark {
   exam_id: number;
   name: string;
-  max_marks: Decimal;
+  max_marks: number;
   marks: Decimal | null;
   absent: boolean;
   percent: Decimal | null;
-  weight_percent: number;
+  /** Weight of this exam in the term, as used in the calculation. */
+  weight_used: Decimal | null;
 }
 
 export interface ResultSubject {
@@ -234,7 +235,7 @@ export interface ResultAspect {
 
 export interface AttendanceSummary {
   present: number;
-  total: number;
+  marked_days: number;
 }
 
 export interface TermResult {
@@ -243,37 +244,38 @@ export interface TermResult {
   sequence: number;
   weight_percent: number;
   subjects: ResultSubject[];
-  percent: Decimal | null;
+  total: Decimal | null;
   grade: string | null;
   grade_point: Decimal | null;
   result: PassResult | null;
   /** Only present when the school shows ranks. */
   rank: number | null;
   aspects: ResultAspect[];
-  remark: string | null;
+  teacher_remark: string | null;
 }
 
 export interface AnnualResult {
-  percent: Decimal | null;
+  total: Decimal | null;
   grade: string | null;
   grade_point: Decimal | null;
   result: PassResult | null;
-  /** Terms did not add up to 100%, so equal weights were used. */
-  equal_weights: boolean;
+  /** 'equal' when the terms did not add up to 100%. */
+  term_weighting: 'weighted' | 'equal';
 }
 
 export interface ResultStudent {
   id: number;
   name: string;
   admission_no: string;
-  class_name: string | null;
-  section_name: string | null;
-  roll_no: number | null;
 }
 
 export interface ResultReport {
   student: ResultStudent;
-  academic_year: { id: number; name: string };
+  academic_year_id: number;
+  academic_year_name: string;
+  class_name: string | null;
+  section_name: string | null;
+  roll_no: number | null;
   report_format: ResultFormat;
   terms: TermResult[];
   annual: AnnualResult | null;
@@ -305,7 +307,7 @@ export interface ClassSummary {
 }
 
 export interface ProgressTerm {
-  id: number;
+  term_id: number;
   name: string;
   sequence: number;
 }

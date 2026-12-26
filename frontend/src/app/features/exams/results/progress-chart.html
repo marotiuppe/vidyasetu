@@ -55,7 +55,7 @@
         <thead>
           <tr>
             <th scope="col">{{ i18n.t('exams.results.subject') }}</th>
-            @for (t of data().terms; track t.id) {
+            @for (t of data().terms; track t.term_id) {
               <th scope="col" class="num">{{ t.name }}</th>
             }
           </tr>

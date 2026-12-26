@@ -52,7 +52,7 @@ export class ProgressChart {
 
   protected readonly termLabels = computed(() =>
     this.data().terms.map((t, i) => ({
-      id: t.id,
+      id: t.term_id,
       name: t.name,
       x: this.xOf(i, this.data().terms.length),
     })),

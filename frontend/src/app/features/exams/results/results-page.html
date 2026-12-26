@@ -72,7 +72,7 @@
   <section class="card" aria-labelledby="report-student-title">
     <h2 class="card-title" id="report-student-title">
       {{ r.student.name }}
-      <span class="row-sub">· {{ r.academic_year.name }}</span>
+      <span class="row-sub">· {{ r.academic_year_name }}</span>
     </h2>
     <dl class="facts">
       <div>
@@ -81,20 +81,19 @@
       </div>
       <div>
         <dt>{{ i18n.t('exams.results.class') }}</dt>
-        <dd>
-          {{ r.student.class_name ?? '—'
-          }}{{ r.student.section_name ? ' ' + r.student.section_name : '' }}
-        </dd>
+        <dd>{{ r.class_name ?? '—' }}{{ r.section_name ? ' ' + r.section_name : '' }}</dd>
       </div>
       <div>
         <dt>{{ i18n.t('exams.results.roll') }}</dt>
-        <dd>{{ r.student.roll_no ?? '—' }}</dd>
+        <dd>{{ r.roll_no ?? '—' }}</dd>
       </div>
       @if (r.attendance; as a) {
         <div>
           <dt>{{ i18n.t('exams.results.attendance') }}</dt>
           <dd>
-            {{ i18n.t('exams.results.attendanceValue', { present: a.present, total: a.total }) }}
+            {{
+              i18n.t('exams.results.attendanceValue', { present: a.present, total: a.marked_days })
+            }}
           </dd>
         </div>
       }
@@ -103,13 +102,11 @@
     @if (annual(); as a) {
       <h3 class="sub-title">{{ i18n.t('exams.results.annual') }}</h3>
       <ul class="stat-strip">
-        <li class="badge">
-          {{ i18n.t('exams.results.termPercent') }}: {{ percentText(a.percent) }}
-        </li>
+        <li class="badge">{{ i18n.t('exams.results.termPercent') }}: {{ percentText(a.total) }}</li>
         <li class="badge">{{ i18n.t('exams.results.grade') }}: {{ a.grade ?? '—' }}</li>
         <li class="badge" [class]="resultBadge(a.result)">{{ resultLabel(a.result) }}</li>
       </ul>
-      @if (a.equal_weights) {
+      @if (a.term_weighting === 'equal') {
         <p class="row-sub">{{ i18n.t('exams.results.equalWeights') }}</p>
       }
     }
@@ -180,9 +177,9 @@
         </div>
       }
 
-      @if (term.remark) {
+      @if (term.teacher_remark) {
         <h3 class="sub-title">{{ i18n.t('exams.results.teacherRemark') }}</h3>
-        <p class="remark">{{ term.remark }}</p>
+        <p class="remark">{{ term.teacher_remark }}</p>
       }
     </section>
   }

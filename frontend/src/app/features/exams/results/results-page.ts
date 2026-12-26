@@ -147,7 +147,7 @@ export class ResultsPage {
     this.api
       .downloadReportCard({
         student_id: this.studentId(),
-        academic_year_id: report.academic_year.id,
+        academic_year_id: report.academic_year_id,
         include_unpublished: this.includeUnpublished(),
         format: this.format() || undefined,
       })

@@ -23,6 +23,12 @@ EXAM_STAFF = frozenset(
 type AnySelect = Select[*tuple[Any, ...]]
 
 
+def _family_branches(user: User) -> Any:
+    """Branches of a parent's children, or of the student themself. A parent account has no branch
+    of its own, so without this it would see every branch of the school."""
+    return scope_students(select(Student.branch_id), user)
+
+
 def scope_branches(stmt: AnySelect, user: User) -> AnySelect:
     """Restrict a branch query to what `user` is allowed to see."""
     if user.role == Role.SUPER_ADMIN:
@@ -30,6 +36,8 @@ def scope_branches(stmt: AnySelect, user: User) -> AnySelect:
     if user.school_id is None:
         return stmt.where(false())
     stmt = stmt.where(Branch.school_id == user.school_id)
+    if user.role in (Role.PARENT, Role.STUDENT):
+        return stmt.where(Branch.id.in_(_family_branches(user)))
     if user.branch_id is not None:
         stmt = stmt.where(Branch.id == user.branch_id)
     return stmt
@@ -42,6 +50,8 @@ def scope_tenant(stmt: AnySelect, model: Any, user: User) -> AnySelect:
     if user.school_id is None:
         return stmt.where(false())
     stmt = stmt.where(model.school_id == user.school_id)
+    if user.role in (Role.PARENT, Role.STUDENT) and hasattr(model, "branch_id"):
+        return stmt.where(model.branch_id.in_(_family_branches(user)))
     if user.branch_id is not None and hasattr(model, "branch_id"):
         stmt = stmt.where(model.branch_id == user.branch_id)
     return stmt

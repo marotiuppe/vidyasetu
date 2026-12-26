@@ -51,7 +51,7 @@
         <th scope="row" [attr.colspan]="columns().length + 1">
           {{ i18n.t('exams.results.termTotal') }}
         </th>
-        <td class="num">{{ percentText(term().percent) }}</td>
+        <td class="num">{{ percentText(term().total) }}</td>
         <td>{{ term().grade ?? '—' }}</td>
         <td>
           <span class="badge" [class]="resultBadge(term().result)">{{
