@@ -15,8 +15,13 @@ services:
       cd backend
       && uv run --no-sync alembic upgrade head
       && uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+      --proxy-headers --forwarded-allow-ips='*'
     healthCheckPath: /api/health
     envVars:
+      # Render terminates TLS in front of the app. The start command takes the https scheme from
+      # the proxy; this makes rate limits use the address the proxy appended, not a shared one.
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
       - key: PYTHON_VERSION
         value: 3.12.7
       - key: ENVIRONMENT
