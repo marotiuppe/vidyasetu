@@ -45,6 +45,8 @@ Limits to know (read from <https://render.com/docs/free> and <https://neon.com/p
 
    If it stops partway, or to refresh stale dates before a later demo, run it again with another code, for example `--code demo2`.
 
+   **A demo for a particular school:** add `--profile path/to/profile.json` to use that school's name, logo, branches, classes, subjects and published staff names, with its own `code`. Each school is a separate tenant in the same installation, so no build, deployment or new database is needed. In Claude Code, `/school-demo` followed by the school's name and website or map link researches the school and writes the profile. Keep profiles outside the repository.
+
 Pushing to the repository does not deploy. Use **Manual Deploy** on the service.
 
 ## Before a real school uses it

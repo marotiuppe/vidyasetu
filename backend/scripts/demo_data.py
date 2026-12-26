@@ -1,8 +1,15 @@
-"""Fill a running app with one made-up school, for product demos.
+"""Fill a running app with a demo school, for product demos.
 
 Run it by hand against a demo installation, never against one holding real records:
 
     python scripts/demo_data.py --url https://your-demo.onrender.com
+    python scripts/demo_data.py --url ... --profile path/to/profile.json
+
+A profile (see .claude/skills/school-demo/SKILL.md) gives the school's public details: name,
+code, board, logo, branches, classes, subjects and, if the school publishes them, the names of
+its principal and staff. Students, parents, marks and money are always made up, and no salary or
+leave is ever recorded against a real name.
+Each school needs its own code; several demo schools can share one installation.
 
 It asks for the platform admin's sign-in, works only through the public API (so every rule of
 the app applies) and prints the demo sign-ins at the end. It needs only the standard library.
@@ -10,18 +17,38 @@ the app applies) and prints the demo sign-ins at the end. It needs only the stan
 
 import argparse
 import getpass
+import hashlib
 import json
 import os
 import random
+import re
 import secrets
 import sys
 import time
 import urllib.error
 import urllib.request
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
-SCHOOL_NAME = "Suryodaya Demo School"
+DEFAULT_PROFILE: dict[str, Any] = {
+    "name": "Suryodaya Demo School",
+    "board": "CBSE",
+    "subjects": ["English", "Marathi", "Mathematics", "Science", "Social Studies"],
+    "branches": [
+        {"code": "primary", "name": "Primary Branch",
+         "classes": [{"name": f"Class {n}", "level": n} for n in (1, 2, 3)]},
+        {"code": "secondary", "name": "Secondary Branch",
+         "classes": [{"name": f"Class {n}", "level": n} for n in (6, 7, 8)]},
+    ],
+}
+LOGO_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+              ".webp": "image/webp"}
+STUDENTS_PER_CLASS = 8
+STAFF_NAMES = [
+    "Sunita", "Rahul", "Priya", "Manoj", "Kiran", "Vandana", "Sanjay", "Neha", "Amit",
+    "Rekha", "Deepak", "Smita", "Nitin", "Anjali",
+]
 FIRST_NAMES = {
     "female": "Aarohi Anvi Diya Ira Kavya Meera Nisha Saanvi Tara Zoya".split(),
     "male": "Aarav Advik Dev Ishaan Kabir Neil Om Reyansh Veer Yash".split(),
@@ -46,11 +73,17 @@ class Session:
         self.base = base.rstrip("/") + "/api/v1"
         self.token: str | None = None
 
-    def call(self, method: str, path: str, body: Any = None) -> Any:
-        headers = {"Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest"}
+    def call(
+        self, method: str, path: str, body: Any = None, content_type: str = "application/json"
+    ) -> Any:
+        """`body` is sent as JSON, except bytes, which go unchanged."""
+        headers = {"Content-Type": content_type, "X-Requested-With": "XMLHttpRequest"}
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
-        data = None if body is None else json.dumps(body).encode()
+        if body is None or isinstance(body, bytes):
+            data = body
+        else:
+            data = json.dumps(body).encode()
         for _ in range(8):
             request = urllib.request.Request(
                 self.base + path, data=data, headers=headers, method=method
@@ -119,8 +152,74 @@ def step(text: str) -> None:
     print(f"- {text}", flush=True)
 
 
+def staff_slots(plan: dict[str, Any]) -> tuple[list[str], dict[str, str]]:
+    """The staff accounts of one branch, and the published names that fill some of them."""
+    published: dict[str, list[str]] = {}
+    for person in plan.get("staff") or []:
+        published.setdefault(person["role"], []).append(person["name"].strip())
+    # One teacher per class (at least three), so the timetable has no clashes.
+    count = max(3, len(plan["classes"]), len(published.get("teacher", [])))
+    teachers = ["teacher"] + [f"teacher{n}" for n in range(2, count + 1)]
+    named = dict(zip(teachers, published.get("teacher", []), strict=False))
+    for role in ("management", "headmaster", "accountant", "clerk"):
+        if role in published:
+            named[role] = published[role][0]
+    return ["management", "headmaster", *teachers, "accountant", "clerk"], named
+
+
+def load_profile(path: str | None) -> dict[str, Any]:
+    """Read and check a profile before anything is written to the app."""
+    if path is None:
+        return DEFAULT_PROFILE
+    file = Path(path)
+    try:
+        profile: dict[str, Any] = json.loads(file.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as error:
+        sys.exit(f"Cannot read the profile: {error}")
+    problems = []
+    if not str(profile.get("name", "")).strip():
+        problems.append("name is missing")
+    branches = profile.get("branches") or []
+    if not branches:
+        problems.append("at least one branch is needed")
+    codes = [str(b.get("code", "")) for b in branches]
+    if len(set(codes)) != len(codes) or not all(re.fullmatch("[a-z0-9_-]+", c) for c in codes):
+        problems.append("branch codes must be unique and use a-z, 0-9, - or _")
+    total = 0
+    for branch in branches:
+        classes = branch.get("classes") or []
+        total += len(classes) * STUDENTS_PER_CLASS
+        if not str(branch.get("name", "")).strip() or not classes:
+            problems.append("every branch needs a name and at least one class")
+        if any(c.get("level") not in range(1, 13) or not c.get("name") for c in classes):
+            problems.append("every class needs a name and a level from 1 to 12")
+        roles = ("management", "headmaster", "teacher", "accountant", "clerk")
+        if any(
+            p.get("role") not in roles or not str(p.get("name", "")).strip()
+            for p in branch.get("staff") or []
+        ):
+            problems.append("every staff entry needs a name and a role: " + ", ".join(roles))
+    if total > 999:
+        problems.append("too many classes: keep the demo under 1000 students")
+    logo = profile.get("logo_file")
+    if logo:
+        image = file.parent / logo
+        if image.suffix.lower() not in LOGO_TYPES or not image.is_file():
+            problems.append("logo_file must be an existing png, jpg or webp next to the profile")
+        elif image.stat().st_size > 1024 * 1024:
+            problems.append("the logo must be 1 MB or smaller")
+        profile["logo_file"] = str(image)
+    if problems:
+        sys.exit("Profile not usable: " + "; ".join(dict.fromkeys(problems)) + ".")
+    profile["subjects"] = profile.get("subjects") or DEFAULT_PROFILE["subjects"]
+    return profile
+
+
 class Demo:
-    def __init__(self, url: str, admin: Session, code: str) -> None:
+    def __init__(self, url: str, admin: Session, code: str, profile: dict[str, Any]) -> None:
+        self.profile = profile
+        # Keeps made-up phone numbers different between the demo schools of one installation.
+        self.phone_prefix = f"600{int(hashlib.sha256(code.encode()).hexdigest(), 16) % 10000:04d}"
         self.url = url
         self.admin = admin
         self.code = code
@@ -155,8 +254,9 @@ class Demo:
         school = self.admin.post(
             "/schools",
             {
-                "name": SCHOOL_NAME,
+                "name": self.profile["name"],
                 "code": self.code,
+                "board": self.profile.get("board") or "CBSE",
                 "owner_email": f"{username}@example.com",
                 "owner_username": username,
                 "owner_full_name": "Asha Demo (Owner)",
@@ -164,6 +264,13 @@ class Demo:
             },
         )
         self.school_id = school["id"]
+        if logo := self.profile.get("logo_file"):
+            self.admin.call(
+                "PUT",
+                f"/schools/{self.school_id}/logo",
+                Path(logo).read_bytes(),
+                LOGO_TYPES[Path(logo).suffix.lower()],
+            )
         # A shared demo must open straight to the screens: no forced password change or
         # two-factor setup for this made-up school.
         self.setting("security.force_password_change_new_accounts", False)
@@ -203,45 +310,55 @@ class Demo:
     def branches_and_staff(self) -> None:
         step("branches, classes and staff")
         self.branches: list[dict[str, Any]] = []
-        plan = [
-            ("primary", "Primary Branch", "pri", [("Class 1", 1), ("Class 2", 2), ("Class 3", 3)]),
-            ("secondary", "Secondary Branch", "sec",
-             [("Class 6", 6), ("Class 7", 7), ("Class 8", 8)]),
-        ]
-        people = iter(
-            f"{first} {last}"
-            for first, last in zip(
-                ["Sunita", "Rahul", "Priya", "Manoj", "Kiran", "Vandana", "Sanjay", "Neha",
-                 "Amit", "Rekha", "Deepak", "Smita", "Nitin", "Anjali"],
-                LAST_NAMES + LAST_NAMES,
-                strict=False,
-            )
-        )
-        for key, name, short, classes in plan:
-            branch_id = self.owner.post("/branches", {"name": name, "code": key})["id"]
+        person = 0
+        shorts: set[str] = set()
+        for number, plan in enumerate(self.profile["branches"]):
+            short = plan["code"][:3]
+            if short in shorts:
+                short = f"{short}{number + 1}"
+            shorts.add(short)
+            branch_id = self.owner.post(
+                "/branches", {"name": plan["name"], "code": plan["code"]}
+            )["id"]
+            for key in ("start_time", "end_time", "contact"):
+                if value := plan.get(key):
+                    self.owner.put(
+                        f"/settings/branch/branch.{key}",
+                        {"value": value, "branch_id": branch_id},
+                    )
             branch: dict[str, Any] = {"id": branch_id, "short": short, "classes": [], "staff": {}}
-            roles = [
-                ("management", "management"), ("headmaster", "headmaster"),
-                ("teacher", "teacher"), ("teacher2", "teacher"), ("teacher3", "teacher"),
-                ("accountant", "accountant"), ("clerk", "clerk"),
-            ]
-            for suffix, role in roles:
+            slots, named = staff_slots(plan)
+            for suffix in slots:
+                full_name = named.get(suffix)
+                if full_name is None:
+                    first_name = STAFF_NAMES[person % len(STAFF_NAMES)]
+                    last_name = LAST_NAMES[(person + person // len(STAFF_NAMES)) % len(LAST_NAMES)]
+                    person += 1
+                    full_name = f"{first_name} {last_name}"
                 branch["staff"][suffix] = self.user(
-                    f"{suffix}.{short}", next(people), role, branch_id
+                    f"{suffix}.{short}",
+                    full_name,
+                    "teacher" if suffix.startswith("teacher") else suffix,
+                    branch_id,
                 )
-            for class_name, level in classes:
+            branch["teachers"] = [slot for slot in slots if slot.startswith("teacher")]
+            branch["named"] = set(named)
+            for item in plan["classes"]:
                 class_id = self.owner.post(
-                    "/classes", {"name": class_name, "level": level, "branch_id": branch_id}
+                    "/classes",
+                    {"name": item["name"], "level": item["level"], "branch_id": branch_id},
                 )["id"]
                 section_id = self.owner.post("/sections", {"class_id": class_id, "name": "A"})["id"]
-                branch["classes"].append({"id": class_id, "section": section_id, "level": level})
+                branch["classes"].append(
+                    {"id": class_id, "section": section_id, "level": item["level"]}
+                )
             self.branches.append(branch)
         first = self.branches[0]["short"]
         for label, suffix in [
-            ("Management (primary)", "management"), ("Headmaster (primary)", "headmaster"),
-            ("Teacher (primary)", "teacher"), ("Accountant (primary)", "accountant"),
-            ("Clerk (primary)", "clerk"),
+            ("Management", "management"), ("Headmaster", "headmaster"), ("Teacher", "teacher"),
+            ("Accountant", "accountant"), ("Clerk", "clerk"),
         ]:
+            label = f"{label} ({self.profile['branches'][0]['name']})"
             self.sign_ins.append((label, self.login_name(f"{suffix}.{first}")))
 
     # ---------------------------------------------------------------- students
@@ -252,7 +369,7 @@ class Demo:
         for branch in self.branches:
             for group in branch["classes"]:
                 group["students"] = []
-                for roll in range(1, 9):
+                for roll in range(1, STUDENTS_PER_CLASS + 1):
                     number += 1
                     gender = "female" if roll % 2 else "male"
                     last = self.rng.choice(LAST_NAMES)
@@ -273,7 +390,7 @@ class Demo:
                                 {
                                     "full_name": f"Demo Parent {number} {last}",
                                     "relation": "mother" if number % 2 else "father",
-                                    "phone": f"600000{number:04d}",
+                                    "phone": f"{self.phone_prefix}{number:03d}",
                                     "is_primary": True,
                                     "create_login": False,
                                 }
@@ -400,26 +517,18 @@ class Demo:
     def teaching(self) -> None:
         step("subjects, timetable, homework and exam results")
         config = self.owner
-        subjects = [
-            config.post(
-                f"/exams/subjects?branch_id={self.branches[0]['id']}",
-                {"name": name, "code": code},
-            )["id"]
-            for name, code in [
-                ("English", "ENG"), ("Marathi", "MAR"), ("Mathematics", "MAT"),
-                ("Science", "SCI"), ("Social Studies", "SST"),
-            ]
-        ]
         for number, branch in enumerate(self.branches):
             query = f"?branch_id={branch['id']}"
-            if number:
-                subjects = [
+            subjects: list[int] = []
+            used: set[str] = set()
+            for index, name in enumerate(self.profile["subjects"]):
+                code = name[:3].upper() + (str(number + 1) if number else "")
+                if code in used:
+                    code = f"{code}-{index}"
+                used.add(code)
+                subjects.append(
                     config.post(f"/exams/subjects{query}", {"name": name, "code": code})["id"]
-                    for name, code in [
-                        ("English", "ENG2"), ("Marathi", "MAR2"), ("Mathematics", "MAT2"),
-                        ("Science", "SCI2"), ("Social Studies", "SST2"),
-                    ]
-                ]
+                )
             periods = []
             for sequence, (name, begin, end, is_break) in enumerate(
                 [
@@ -436,8 +545,8 @@ class Demo:
                 )
                 if not is_break:
                     periods.append(period["id"])
-            teachers = [branch["staff"][key] for key in ("teacher", "teacher2", "teacher3")]
-            teacher = self.session(self.login_name(f"teacher.{branch['short']}"))
+            teachers = [branch["staff"][key] for key in branch["teachers"]]
+            sessions: dict[str, Session] = {}
             for index, group in enumerate(branch["classes"]):
                 config.put(
                     "/exams/class-subjects",
@@ -457,8 +566,14 @@ class Demo:
                                 "teacher_id": teachers[(index + slot + weekday) % len(teachers)],
                             },
                         )
+                # The teacher who takes this class in Monday's first period sets the homework.
+                key = branch["teachers"][(index + 1) % len(teachers)]
+                if key not in sessions:
+                    sessions[key] = self.session(self.login_name(f"{key}.{branch['short']}"))
+                teacher = sessions[key]
                 for offset, (subject, title) in enumerate(
-                    [(subjects[2], "Practice sums"), (subjects[0], "Read chapter and summarise")]
+                    [(subjects[(index + 1) % len(subjects)], "Practice questions"),
+                     (subjects[0], "Read chapter and summarise")]
                 ):
                     teacher.post(
                         "/homework",
@@ -521,9 +636,11 @@ class Demo:
                 self.owner.put(
                     f"/staff/{uid}/profile",
                     {"employee_code": f"{self.code.upper()}-{uid}",
-                     "designation": suffix.rstrip("23").capitalize(),
+                     "designation": suffix.rstrip("0123456789").capitalize(),
                      "joining_date": str(date(self.year_start.year - 2, 6, 1))},
                 )
+                if suffix in branch["named"]:
+                    continue  # never invent pay for a real person
                 self.owner.put(
                     f"/staff/{uid}/salary",
                     {
@@ -534,15 +651,17 @@ class Demo:
                         ]
                     },
                 )
-            teacher = self.session(self.login_name(f"teacher.{branch['short']}"))
-            leave_day = self.today + timedelta(days=5)
-            if leave_day.weekday() == 6:
-                leave_day += timedelta(days=1)
-            teacher.post(
-                "/staff/leave",
-                {"leave_type_id": leave_type, "from_date": str(leave_day),
-                 "to_date": str(leave_day), "reason": "Family function"},
-            )
+            # Leave only for a made-up teacher.
+            key = next((k for k in branch["teachers"] if k not in branch["named"]), None)
+            if key:
+                leave_day = self.today + timedelta(days=5)
+                if leave_day.weekday() == 6:
+                    leave_day += timedelta(days=1)
+                self.session(self.login_name(f"{key}.{branch['short']}")).post(
+                    "/staff/leave",
+                    {"leave_type_id": leave_type, "from_date": str(leave_day),
+                     "to_date": str(leave_day), "reason": "Family function"},
+                )
             run = self.owner.post(
                 "/staff/payroll/runs",
                 {"year": last_month.year, "month": last_month.month, "branch_id": branch["id"]},
@@ -553,7 +672,8 @@ class Demo:
                 self.owner.post(
                     "/admissions/applications",
                     {"branch_id": branch["id"], "first_name": first, "last_name": last,
-                     "guardian_name": f"Demo Parent {last}", "guardian_phone": "6000009999",
+                     "guardian_name": f"Demo Parent {last}",
+                     "guardian_phone": f"{self.phone_prefix}999",
                      "class_id": branch["classes"][0]["id"],
                      "academic_year_id": self.year_id, "source": "enquiry"},
                 )
@@ -601,15 +721,20 @@ class Demo:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Create a made-up school for demos.")
+    parser = argparse.ArgumentParser(description="Create a demo school with made-up people.")
     parser.add_argument("--url", default="http://127.0.0.1:8080", help="address of the app")
-    parser.add_argument("--code", default="demo", help="school code and sign-in prefix")
+    parser.add_argument("--code", help="school code and sign-in prefix (overrides the profile)")
+    parser.add_argument("--profile", help="JSON file with a school's public details")
     args = parser.parse_args()
+    profile = load_profile(args.profile)
+    args.code = args.code or profile.get("code") or "demo"
+    if not re.fullmatch("[a-z0-9_-]{1,30}", args.code):
+        sys.exit("The school code must be 1 to 30 characters: a-z, 0-9, - or _.")
 
     email = os.environ.get("DEMO_ADMIN_EMAIL") or input("Platform admin email: ").strip()
     password = os.environ.get("DEMO_ADMIN_PASSWORD") or getpass.getpass("Platform admin password: ")
     admin = Session(args.url)
-    demo = Demo(args.url, admin, args.code)
+    demo = Demo(args.url, admin, args.code, profile)
     try:
         admin.login(email, password)
         admin.accept_policies()
