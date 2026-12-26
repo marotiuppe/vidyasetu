@@ -98,3 +98,7 @@
 .table-wrap {
   overflow-x: auto;
 }
+
+.card + .card {
+  margin-top: 16px;
+}

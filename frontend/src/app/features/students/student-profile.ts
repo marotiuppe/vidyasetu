@@ -44,6 +44,7 @@ import { SettingsService } from '../../core/api/settings.service';
 import { CREATE_NEW, CreateKind, canCreateRecord } from '../../core/create/create-new';
 import { PendingReturn, ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
+import { formatDate } from '../../core/ui/dates';
 import { StudentAttendance } from '../attendance/student-attendance';
 import { StudentConsent } from './student-consent';
 import { StudentIdentifiers } from './student-identifiers';
@@ -73,6 +74,7 @@ export class StudentProfile {
   private readonly router = inject(Router);
   private readonly returnState = inject(ReturnStateService);
   protected readonly i18n = inject(I18n);
+  protected readonly formatDate = formatDate;
 
   protected readonly genders = GENDERS;
   protected readonly relations = RELATIONS;

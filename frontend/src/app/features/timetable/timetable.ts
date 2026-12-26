@@ -21,6 +21,8 @@ const TABS: { id: Tab; labelKey: string }[] = [
   imports: [ExamBranchPicker, PeriodsConfig, SectionGrid],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './timetable.html',
+  // A lone field must not stretch across the page.
+  styles: '.toolbar { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }',
 })
 export class TimetablePage {
   private readonly lookups = inject(FeeLookups);

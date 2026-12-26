@@ -57,7 +57,9 @@
               }
             </span>
           </div>
-          <p class="row-sub">{{ i18n.t('fees.daily.due', { date: inv.due_date }) }}</p>
+          <p class="row-sub">
+            {{ i18n.t('fees.daily.due', { date: formatDate(inv.due_date, i18n.lang()) }) }}
+          </p>
           <ul class="stat-strip lines">
             <li class="badge">
               {{ i18n.t('fees.daily.amount.total', { amount: money(inv.total_paise) }) }}
@@ -105,7 +107,8 @@
                       · {{ methodText(p.method) }}
                     </span>
                     <span class="row-sub">
-                      {{ p.paid_on }} · {{ i18n.t('fees.daily.receiptNo', { no: p.receipt_no }) }}
+                      {{ formatDate(p.paid_on, i18n.lang()) }} ·
+                      {{ i18n.t('fees.daily.receiptNo', { no: p.receipt_no }) }}
                     </span>
                   </span>
                   <span

@@ -138,11 +138,11 @@
           </div>
           <div>
             <dt>{{ i18n.t('students.list.field.dob') }}</dt>
-            <dd>{{ s.date_of_birth }}</dd>
+            <dd>{{ formatDate(s.date_of_birth, i18n.lang()) }}</dd>
           </div>
           <div>
             <dt>{{ i18n.t('students.list.field.admissionDate') }}</dt>
-            <dd>{{ s.admission_date }}</dd>
+            <dd>{{ formatDate(s.admission_date, i18n.lang()) }}</dd>
           </div>
           <div>
             <dt>{{ i18n.t('students.list.field.previousSchool') }}</dt>

@@ -21,7 +21,10 @@
           {{ i18n.t('fees.daily.admissionNo', { no: inv.admission_no }) }} ·
           {{ classText(inv.class_name, inv.section_name) }}
         </p>
-        <p class="sub">{{ inv.title }} · {{ i18n.t('fees.daily.due', { date: inv.due_date }) }}</p>
+        <p class="sub">
+          {{ inv.title }} ·
+          {{ i18n.t('fees.daily.due', { date: formatDate(inv.due_date, i18n.lang()) }) }}
+        </p>
       </div>
       <div class="header-actions">
         <span class="badge" [class]="statusClass(inv.status)">{{ statusText(inv.status) }}</span>
@@ -183,7 +186,7 @@
               >{{ p.receipt_no }} · {{ money(p.amount_paise) }}</span
             >
             <span class="row-sub">
-              {{ p.paid_on }} · {{ methodText(p.method) }}
+              {{ formatDate(p.paid_on, i18n.lang()) }} · {{ methodText(p.method) }}
               @if (p.reference) {
                 · {{ i18n.t('fees.daily.refNo', { ref: p.reference }) }}
               }

@@ -16,6 +16,7 @@ import {
 } from '../../core/create/create-new';
 import { ReturnStateService, restoreIds } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
+import { formatDate } from '../../core/ui/dates';
 import { Icon } from '../../core/ui/icon';
 import { formatPaise, parseRupeesToPaise } from '../../core/ui/money';
 import { classSection, value } from './fee-labels';
@@ -43,6 +44,7 @@ export class FeeDues {
   private readonly router = inject(Router);
   private readonly returnState = inject(ReturnStateService);
   protected readonly i18n = inject(I18n);
+  protected readonly formatDate = formatDate;
   protected readonly createNew = CREATE_NEW;
   protected readonly canCreate = createPermissions(this.auth);
 

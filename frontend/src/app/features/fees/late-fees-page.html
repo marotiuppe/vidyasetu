@@ -91,7 +91,7 @@
               </span>
               <span class="money">
                 <span class="row-sub">{{
-                  i18n.t('fees.tools.late.due', { date: c.due_date })
+                  i18n.t('fees.tools.late.due', { date: formatDate(c.due_date, i18n.lang()) })
                 }}</span>
                 <span class="row-sub">
                   {{ i18n.t('fees.tools.late.balance', { amount: money(c.balance_paise) }) }}

@@ -12,6 +12,7 @@ import {
 } from '../../core/api/fees.api';
 import { Student, StudentsApi } from '../../core/api/students.api';
 import { I18n } from '../../core/i18n/i18n';
+import { formatDate } from '../../core/ui/dates';
 import { Icon } from '../../core/ui/icon';
 import { formatPaise } from '../../core/ui/money';
 import { invoiceStatusClass, value } from './fee-labels';
@@ -28,6 +29,7 @@ export class MyFees {
   private readonly api = inject(FeesApi);
   private readonly students = inject(StudentsApi);
   protected readonly i18n = inject(I18n);
+  protected readonly formatDate = formatDate;
 
   protected readonly money = formatPaise;
   protected readonly statusClass = invoiceStatusClass;

@@ -78,7 +78,7 @@
     <ul class="rows">
       @for (day of d.by_day; track day.date) {
         <li class="row">
-          <span class="label">{{ day.date }}</span>
+          <span class="label">{{ formatDate(day.date, i18n.lang()) }}</span>
           <span class="bar" aria-hidden="true"
             ><span [style.width.%]="pct(day.total_paise, maxDay())"></span
           ></span>

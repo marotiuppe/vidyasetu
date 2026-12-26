@@ -9,6 +9,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CREATE_NEW, createPermissions, isCreateNewChange } from '../../core/create/create-new';
 import { ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
+import { formatDate } from '../../core/ui/dates';
 import { formatPaise, percentOf } from '../../core/ui/money';
 import { monthStartIso, todayIso, value } from './fee-labels';
 import { FeeLookups } from './fee-lookups';
@@ -26,6 +27,7 @@ export class FeeCollection {
   private readonly router = inject(Router);
   private readonly returnState = inject(ReturnStateService);
   protected readonly i18n = inject(I18n);
+  protected readonly formatDate = formatDate;
   protected readonly createNew = CREATE_NEW;
   protected readonly canCreate = createPermissions(this.auth);
 

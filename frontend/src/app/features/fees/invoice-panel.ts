@@ -21,6 +21,7 @@ import {
   PaymentMethod,
 } from '../../core/api/fees.api';
 import { I18n } from '../../core/i18n/i18n';
+import { formatDate } from '../../core/ui/dates';
 import { Icon } from '../../core/ui/icon';
 import { formatPaise, paiseToInput, parseRupeesToPaise } from '../../core/ui/money';
 import { classSection, invoiceStatusClass, todayIso } from './fee-labels';
@@ -37,6 +38,7 @@ export class InvoicePanel {
   private readonly api = inject(FeesApi);
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly i18n = inject(I18n);
+  protected readonly formatDate = formatDate;
 
   readonly invoiceId = input.required<number>();
   readonly canManage = input(false);

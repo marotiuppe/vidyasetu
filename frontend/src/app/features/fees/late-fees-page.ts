@@ -8,6 +8,7 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { LATE_FEE_KEYS, LateFeeCandidate, FeeToolsApi } from '../../core/api/fee-tools.api';
 import { SettingValue } from '../../core/api/settings.api';
 import { I18n } from '../../core/i18n/i18n';
+import { formatDate } from '../../core/ui/dates';
 import { formatPaise, paiseToInput } from '../../core/ui/money';
 import { classSection, value } from './fee-labels';
 import { FeeLookups } from './fee-lookups';
@@ -36,6 +37,7 @@ export class LateFeesPage {
   private readonly api = inject(FeeToolsApi);
   protected readonly lookups = inject(FeeLookups);
   protected readonly i18n = inject(I18n);
+  protected readonly formatDate = formatDate;
 
   protected readonly money = formatPaise;
 

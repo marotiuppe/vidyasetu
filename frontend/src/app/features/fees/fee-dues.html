@@ -152,7 +152,11 @@
             <span class="amount">{{ money(r.overdue_paise) }}</span>
             @if (r.oldest_due_date) {
               <span class="row-sub">
-                {{ i18n.t('fees.daily.oldestDue', { date: r.oldest_due_date }) }}
+                {{
+                  i18n.t('fees.daily.oldestDue', {
+                    date: formatDate(r.oldest_due_date, i18n.lang()),
+                  })
+                }}
               </span>
             }
           </span>

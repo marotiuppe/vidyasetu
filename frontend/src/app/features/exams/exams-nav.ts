@@ -23,9 +23,13 @@ interface ExamLink {
           class="tab"
           [routerLink]="link.path"
           routerLinkActive
-          #rla="routerLinkActive"
-          [routerLinkActiveOptions]="{ exact: true, queryParams: 'ignored' }"
-          [attr.aria-current]="rla.isActive ? 'page' : null"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{
+            paths: 'exact',
+            queryParams: 'ignored',
+            matrixParams: 'ignored',
+            fragment: 'ignored',
+          }"
         >
           {{ i18n.t(link.labelKey) }}
         </a>

@@ -94,6 +94,12 @@ export class Dashboard {
     this.api.branches().subscribe((b) => this.branches.set(b.length));
     this.api.classes().subscribe((c) => this.classes.set(c.length));
     this.api.sections().subscribe((s) => this.sections.set(s.length));
+    if (this.showNotices) {
+      this.noticesApi.list({ page_size: 3 }).subscribe({
+        next: (page) => this.latest.set(page.items),
+        error: () => this.latest.set([]),
+      });
+    }
   }
 
   private fmt(value: number | null): string {

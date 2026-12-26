@@ -22,6 +22,7 @@ import {
   InvoiceStatus,
 } from '../../core/api/fees.api';
 import { I18n } from '../../core/i18n/i18n';
+import { formatDate } from '../../core/ui/dates';
 import { Icon } from '../../core/ui/icon';
 import { formatPaise } from '../../core/ui/money';
 import { classSection, invoiceStatusClass, value } from './fee-labels';
@@ -57,6 +58,7 @@ export class FeeInvoices {
   private readonly router = inject(Router);
   private readonly returnState = inject(ReturnStateService);
   protected readonly i18n = inject(I18n);
+  protected readonly formatDate = formatDate;
   protected readonly createNew = CREATE_NEW;
   protected readonly canCreate = createPermissions(this.auth);
 
