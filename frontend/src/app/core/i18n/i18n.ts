@@ -7,6 +7,7 @@ import { EN } from './en';
 export type Lang = 'en' | 'mr';
 
 const LANG_KEY = 'sms-lang';
+const PICKED_KEY = 'sms-lang-picked';
 
 /** English ships with the app; Marathi is fetched the first time it is chosen. */
 const DICTIONARIES: Record<Lang, Record<string, string> | null> = { en: EN, mr: null };
@@ -19,6 +20,8 @@ export class I18n {
   readonly lang = this.current.asReadonly();
 
   private wanted: Lang = 'en';
+  /** Set once the user picks a language on this device; a default must not replace that pick. */
+  private picked = false;
   /** Settles when the language remembered on this device is ready to show. */
   readonly ready: Promise<void>;
 
@@ -27,10 +30,27 @@ export class I18n {
     let stored: string | null = null;
     try {
       stored = localStorage.getItem(LANG_KEY);
+      this.picked = localStorage.getItem(PICKED_KEY) === '1';
     } catch {
       // Storage blocked: stay in English.
     }
     this.ready = this.use(stored);
+  }
+
+  /** The user's own pick from a language switch, remembered above any school or app default. */
+  choose(code: Lang): void {
+    this.picked = true;
+    try {
+      localStorage.setItem(PICKED_KEY, '1');
+    } catch {
+      // Storage blocked: the pick lasts until reload.
+    }
+    void this.use(code);
+  }
+
+  /** Apply the account's language: a saved personal one always, a default only without a pick. */
+  useAccountLanguage(code: unknown, personal: boolean): void {
+    if (personal || !this.picked) void this.use(code);
   }
 
   /** Switch language; unknown codes are ignored. */

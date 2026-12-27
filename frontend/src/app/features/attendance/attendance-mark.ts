@@ -16,7 +16,6 @@ import { StudentsApi } from '../../core/api/students.api';
 import { AuthService } from '../../core/auth/auth.service';
 import {
   CREATE_NEW,
-  CREATE_NEW_LABEL,
   CreateKind,
   createPermissions,
   isCreateNewChange,
@@ -48,7 +47,6 @@ export class AttendanceMark {
   private readonly router = inject(Router);
   private readonly returnState = inject(ReturnStateService);
   protected readonly createNew = CREATE_NEW;
-  protected readonly createNewLabel = CREATE_NEW_LABEL;
   protected readonly canCreate = createPermissions(this.auth);
   protected readonly i18n = inject(I18n);
 

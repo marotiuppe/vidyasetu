@@ -11,7 +11,7 @@
               <option [value]="b.id" [selected]="b.id === branchId()">{{ b.name }}</option>
             }
             @if (canCreate.branch) {
-              <option [value]="createNew">{{ createNewLabel }}</option>
+              <option [value]="createNew">{{ i18n.t('create.new') }}</option>
             }
           </select>
         </label>
@@ -24,7 +24,7 @@
             <option [value]="c.id" [selected]="c.id === classId()">{{ c.name }}</option>
           }
           @if (canCreate.class) {
-            <option [value]="createNew">{{ createNewLabel }}</option>
+            <option [value]="createNew">{{ i18n.t('create.new') }}</option>
           }
         </select>
       </label>
@@ -36,7 +36,7 @@
             <option [value]="s.id" [selected]="s.id === sectionId()">{{ s.name }}</option>
           }
           @if (canCreate.section && classId()) {
-            <option [value]="createNew">{{ createNewLabel }}</option>
+            <option [value]="createNew">{{ i18n.t('create.new') }}</option>
           }
         </select>
       </label>

@@ -7,12 +7,7 @@ import { AcademicsApi, Branch } from '../../core/api/academics.api';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { AttendanceApi, DailySummary } from '../../core/api/attendance.api';
 import { AuthService } from '../../core/auth/auth.service';
-import {
-  CREATE_NEW,
-  CREATE_NEW_LABEL,
-  createPermissions,
-  isCreateNewChange,
-} from '../../core/create/create-new';
+import { CREATE_NEW, createPermissions, isCreateNewChange } from '../../core/create/create-new';
 import { ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
 import { isoDate, percent } from './attendance-labels';
@@ -32,7 +27,6 @@ export class AttendanceSummary {
   private readonly returnState = inject(ReturnStateService);
   protected readonly i18n = inject(I18n);
   protected readonly createNew = CREATE_NEW;
-  protected readonly createNewLabel = CREATE_NEW_LABEL;
   protected readonly canCreate = createPermissions(this.auth);
 
   /** Show the "Mark" link on each section. */

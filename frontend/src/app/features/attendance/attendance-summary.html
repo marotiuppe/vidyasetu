@@ -14,7 +14,7 @@
             <option [value]="b.id" [selected]="b.id === branchId()">{{ b.name }}</option>
           }
           @if (canCreate.branch) {
-            <option [value]="createNew">{{ createNewLabel }}</option>
+            <option [value]="createNew">{{ i18n.t('create.new') }}</option>
           }
         </select>
       </label>

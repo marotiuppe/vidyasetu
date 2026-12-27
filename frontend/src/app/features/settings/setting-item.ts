@@ -118,7 +118,9 @@ export class SettingItemView {
     if (this.isSecret()) return this.i18n.t(item.is_set ? 'settings.set' : 'settings.notSet');
     if (item.type === 'bool')
       return this.i18n.t(item.value === true ? 'settings.on' : 'settings.off');
-    return item.value === null || item.value === '' ? '—' : shown(item, item.value);
+    if (item.value === null || item.value === '') return '—';
+    const text = shown(item, item.value);
+    return item.choices?.length ? this.i18n.server('settings.choice', text, text) : text;
   });
 
   protected setText(event: Event): void {

@@ -6,7 +6,6 @@ export type CreateKind = 'academic_year' | 'class' | 'section' | 'branch';
 
 /** Value of the "Create new..." option. Real ids are positive, so -1 never clashes with one. */
 export const CREATE_NEW = -1;
-export const CREATE_NEW_LABEL = '+ Create new...';
 
 /** The screen that creates each kind of record. */
 export const CREATE_ROUTES: Record<CreateKind, string> = {

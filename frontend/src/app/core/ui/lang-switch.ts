@@ -11,7 +11,7 @@ import { I18n } from '../i18n/i18n';
       type="button"
       class="btn btn-ghost btn-sm"
       [attr.lang]="i18n.lang() === 'en' ? 'mr' : 'en'"
-      (click)="i18n.use(i18n.lang() === 'en' ? 'mr' : 'en')"
+      (click)="i18n.choose(i18n.lang() === 'en' ? 'mr' : 'en')"
     >
       {{ i18n.lang() === 'en' ? 'मराठी' : 'English' }}
     </button>

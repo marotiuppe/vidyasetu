@@ -1,5 +1,7 @@
 /* Shared by the exam screens: plain data tables that scroll inside their card on small screens. */
 .table-wrap {
+  /* Keeps the visually hidden column label inside the scroll box. */
+  position: relative;
   overflow-x: auto;
 }
 

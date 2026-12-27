@@ -38,7 +38,9 @@ export class SettingsService {
     this.api.list('user').subscribe({
       next: (items) => {
         const lang = items.find((i) => i.key === 'user.language');
-        if (lang) this.i18n.use(lang.value);
+        if (lang && (lang.value === 'en' || lang.value === 'mr')) {
+          this.i18n.useAccountLanguage(lang.value, lang.source === 'own');
+        }
       },
       error: () => undefined,
     });
