@@ -11,6 +11,7 @@ from app.core.errors import ApiError
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.modules.consent.models import PolicyAcceptance
+from app.modules.promotion.moves import apply_due_moves
 from app.modules.schools.models import School
 from app.modules.settings import service as settings_service
 from app.modules.students.access import student_has_left
@@ -85,6 +86,7 @@ async def get_current_user(
     claims = decode_access_token(creds.credentials)
     if claims is None:
         raise _UNAUTHORIZED
+    await apply_due_moves(db)
     user = await db.get(User, claims.user_id)
     if user is None or not user.is_active:
         raise _UNAUTHORIZED

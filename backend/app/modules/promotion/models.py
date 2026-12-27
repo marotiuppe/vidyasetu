@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Integer,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -72,5 +73,7 @@ class PromotionItem(Base):
     to_branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"))
     from_status: Mapped[StudentStatus] = mapped_column(_enum(StudentStatus))
     to_status: Mapped[StudentStatus] = mapped_column(_enum(StudentStatus))
+    # True while a move to `to_branch_id` waits for the target year to start.
+    move_pending: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     carry_invoice_id: Mapped[int | None] = mapped_column(ForeignKey("invoices.id"))
     carried_paise: Mapped[int] = mapped_column(BigInteger, default=0)

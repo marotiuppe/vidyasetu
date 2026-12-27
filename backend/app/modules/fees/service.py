@@ -713,7 +713,12 @@ async def generate_invoices(db: AsyncSession, actor: User, data: GenerateRequest
         if in_scope != ids:
             raise _not_found("Student")
 
-    enrol = and_(Enrollment.student_id == Student.id, Enrollment.academic_year_id == year.id)
+    # A student still waiting to move branch is billed for that year once they have moved.
+    enrol = and_(
+        Enrollment.student_id == Student.id,
+        Enrollment.academic_year_id == year.id,
+        Enrollment.branch_id == Student.branch_id,
+    )
     stmt = scope_students(
         select(Student.id, Student.branch_id, Enrollment.class_id).join(Enrollment, enrol), actor
     )

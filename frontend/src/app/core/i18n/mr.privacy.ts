@@ -329,6 +329,7 @@ export const MR_PRIVACY: Record<string, string> = {
   'audit.act.promotion.applied': 'विद्यार्थी पदोन्नत',
   'audit.act.promotion.undone': 'पदोन्नती पूर्ववत',
   'audit.act.promotion.item_undone': 'एक पदोन्नती पूर्ववत',
+  'audit.act.promotion.moved': 'विद्यार्थ्याची शाखा बदलली',
   'audit.act.promotion.carried_over': 'थकबाकी पुढे नेली',
   'audit.act.settings.changed': 'सेटिंग बदलली',
   'audit.act.student.created': 'विद्यार्थी जोडला',

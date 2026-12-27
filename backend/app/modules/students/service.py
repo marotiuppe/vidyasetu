@@ -454,11 +454,13 @@ async def _next_roll(db: AsyncSession, section_id: int, year_id: int) -> int:
     return nxt
 
 
-async def _apply_enrollment(db: AsyncSession, student: Student, data: EnrollmentIn) -> None:
-    """Upsert the student's enrolment for one academic year (caller commits)."""
-    year, school_class, section = await _validate_enrollment(
-        db, student.school_id, student.branch_id, data
-    )
+async def _apply_enrollment(
+    db: AsyncSession, student: Student, data: EnrollmentIn, branch_id: int | None = None
+) -> None:
+    """Upsert the student's enrolment for one academic year (caller commits). `branch_id` is the
+    class's branch when it is not yet the student's (a promotion move still to come)."""
+    branch_id = branch_id or student.branch_id
+    year, school_class, section = await _validate_enrollment(db, student.school_id, branch_id, data)
     existing = await db.scalar(
         select(Enrollment).where(
             Enrollment.student_id == student.id, Enrollment.academic_year_id == year.id
@@ -486,22 +488,23 @@ async def _apply_enrollment(db: AsyncSession, student: Student, data: Enrollment
     if existing is None:
         existing = Enrollment(
             school_id=student.school_id,
-            branch_id=student.branch_id,
             student_id=student.id,
             academic_year_id=year.id,
         )
         db.add(existing)
+    existing.branch_id = branch_id
     existing.class_id = school_class.id
     existing.section_id = section_id
     existing.roll_no = roll
     await db.flush()
 
 
-async def enroll_for_year(db: AsyncSession, student: Student, data: EnrollmentIn) -> int:
-    """Set the student's enrolment for one academic year and return its id. Used by year-end
-    promotion, which sets `student.branch_id` first when the class is in another branch. The
-    caller commits."""
-    await _apply_enrollment(db, student, data)
+async def enroll_for_year(
+    db: AsyncSession, student: Student, data: EnrollmentIn, branch_id: int
+) -> int:
+    """Set the student's enrolment for one academic year, in a class of `branch_id`, and return
+    its id. Used by year-end promotion. The caller commits."""
+    await _apply_enrollment(db, student, data, branch_id)
     enrollment_id = await db.scalar(
         select(Enrollment.id).where(
             Enrollment.student_id == student.id,

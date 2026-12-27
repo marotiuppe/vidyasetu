@@ -39,6 +39,12 @@
                           to: item.to_class || i18n.t('promotion.none'),
                         })
                       }}
+                      @if (item.moves_on) {
+                        ·
+                        {{
+                          i18n.t('promotion.history.movesOn', { date: formatDay(item.moves_on) })
+                        }}
+                      }
                       @if (item.carried_paise > 0) {
                         ·
                         {{

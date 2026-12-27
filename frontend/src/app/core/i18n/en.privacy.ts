@@ -340,6 +340,7 @@ export const EN_PRIVACY: Record<string, string> = {
   'audit.act.promotion.applied': 'Students promoted',
   'audit.act.promotion.undone': 'Promotion undone',
   'audit.act.promotion.item_undone': 'One promotion undone',
+  'audit.act.promotion.moved': 'Student moved branch',
   'audit.act.promotion.carried_over': 'Dues carried over',
   'audit.act.settings.changed': 'Setting changed',
   'audit.act.student.created': 'Student added',

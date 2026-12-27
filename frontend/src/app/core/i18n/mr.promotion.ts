@@ -55,7 +55,7 @@ export const MR_PROMOTION: Record<string, string> = {
 
   'promotion.confirm.title': 'वार्षिक पदोन्नती लागू करायची?',
   'promotion.confirm.text':
-    'खाली दिलेल्या विद्यार्थ्यांची {toYear} साठी नोंदणी तयार होईल. मर्यादित काळासाठी ही कृती रद्द करता येते.',
+    'खाली दिलेल्या विद्यार्थ्यांची {toYear} साठी नोंदणी तयार होईल. मर्यादित काळासाठी ही कृती रद्द करता येते. दुसऱ्या शाखेत जाणारा विद्यार्थी {toYear} सुरू होईपर्यंत सध्याच्या शाखेतच राहील.',
   'promotion.confirm.carryYes':
     'या यादीतील विद्यार्थ्यांची थकबाकी {toYear} मध्ये, देय तारीख {date}, पुढे नेली जाईल.',
   'promotion.confirm.carryNo': 'कोणतीही थकबाकी पुढे नेली जाणार नाही.',
@@ -85,6 +85,7 @@ export const MR_PROMOTION: Record<string, string> = {
   'promotion.history.undoUntil': '{time} पर्यंत रद्द करा',
   'promotion.history.final': 'अंतिम',
   'promotion.history.item': '{name} · {action} · {from} → {to}',
+  'promotion.history.movesOn': '{date} रोजी शाखा बदलेल',
   'promotion.history.carriedItem': 'पुढे नेले {amount}',
 
   'promotion.prev': 'मागील',

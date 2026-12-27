@@ -19,7 +19,7 @@ import {
   PromotionBatchDetail,
 } from '../../core/api/promotion.api';
 import { I18n } from '../../core/i18n/i18n';
-import { formatDateTime } from '../../core/ui/dates';
+import { formatDate, formatDateTime } from '../../core/ui/dates';
 import { formatPaise } from '../../core/ui/money';
 import { actionKey, canUndo, isUndone } from './promotion-model';
 
@@ -85,6 +85,10 @@ export class PromotionHistory {
 
   protected formatWhen(value: string): string {
     return formatDateTime(value, this.i18n.lang());
+  }
+
+  protected formatDay(value: string): string {
+    return formatDate(value, this.i18n.lang());
   }
 
   /** Status badge text: undone, can still be undone (until when), or final. */

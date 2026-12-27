@@ -108,6 +108,8 @@ export interface PromotionBatchItem {
   from_class: string | null;
   to_class: string | null;
   carried_paise: number;
+  /** Set while the student is still waiting to move to the other branch. */
+  moves_on: string | null;
 }
 
 export interface PromotionBatchDetail extends PromotionBatch {

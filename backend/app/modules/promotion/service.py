@@ -21,6 +21,7 @@ from app.core.tenant import scope_promotion_batches, scope_students, scope_tenan
 from app.db.base import as_utc, utcnow
 from app.modules.academics.models import AcademicYear, SchoolClass, Section
 from app.modules.attendance.models import AttendanceRecord
+from app.modules.attendance.service import today
 from app.modules.audit import service as audit
 from app.modules.branches.models import Branch
 from app.modules.fees import service as fees_service
@@ -387,9 +388,12 @@ async def apply(db: AsyncSession, actor: User, data: ApplyRequest) -> BatchOut:
             action = plan.item.action
             from_branch, from_status = student.branch_id, student.status
             to_enrollment_id: int | None = None
+            to_branch = plan.target.branch_id if plan.target is not None else from_branch
+            # A move to another branch happens when the new year starts, not before.
+            move_pending = to_branch != from_branch and to.start_date > today()
             if plan.target is not None:
-                if plan.target.branch_id != student.branch_id:
-                    student.branch_id = plan.target.branch_id
+                if not move_pending:
+                    student.branch_id = to_branch
                 to_enrollment_id = await students_service.enroll_for_year(
                     db,
                     student,
@@ -398,6 +402,7 @@ async def apply(db: AsyncSession, actor: User, data: ApplyRequest) -> BatchOut:
                         class_id=plan.target.id,
                         section_id=plan.item.to_section_id,
                     ),
+                    to_branch,
                 )
             student.status = _STATUS_FOR[action]
             row = PromotionItem(
@@ -408,7 +413,8 @@ async def apply(db: AsyncSession, actor: User, data: ApplyRequest) -> BatchOut:
                 from_enrollment_id=plan.from_enrollment.id,
                 to_enrollment_id=to_enrollment_id,
                 from_branch_id=from_branch,
-                to_branch_id=student.branch_id,
+                to_branch_id=to_branch,
+                move_pending=move_pending,
                 from_status=from_status,
                 to_status=student.status,
                 carried_paise=0,
@@ -422,7 +428,7 @@ async def apply(db: AsyncSession, actor: User, data: ApplyRequest) -> BatchOut:
                 "promotion.item",
                 "student",
                 student.id,
-                detail={"action": action.value, "moved_branch": from_branch != student.branch_id},
+                detail={"action": action.value, "moved_branch": from_branch != to_branch},
                 school_id=school_id,
                 branch_id=student.branch_id,
             )
@@ -583,6 +589,9 @@ async def get_batch(db: AsyncSession, actor: User, batch_id: int) -> BatchDetail
         # Branch staff see the students who came from or went to their branch only.
         items = [r for r in items if actor.branch_id in (r[0].from_branch_id, r[0].to_branch_id)]
     out = _batch_out(batch, [])
+    starts = await db.scalar(
+        select(AcademicYear.start_date).where(AcademicYear.id == batch.to_year_id)
+    )
     return BatchDetail(
         **out.model_dump(),
         items=[
@@ -595,6 +604,7 @@ async def get_batch(db: AsyncSession, actor: User, batch_id: int) -> BatchDetail
                 carried_paise=item.carried_paise,
                 from_status=item.from_status,
                 to_status=item.to_status,
+                moves_on=starts if item.move_pending else None,
             )
             for item, first, last, from_name, to_name in items
         ],
@@ -630,7 +640,8 @@ async def undo(db: AsyncSession, actor: User, batch_id: int) -> BatchOut:
         raise _conflict("A student of this promotion is no longer visible", "undo_blocked")
     for i in items:
         s = students[i.student_id]
-        if s.branch_id != i.to_branch_id or s.status != i.to_status:
+        branch_now = i.from_branch_id if i.move_pending else i.to_branch_id
+        if s.branch_id != branch_now or s.status != i.to_status:
             raise _conflict(
                 "A student of this promotion was changed since; undo is blocked", "undo_blocked"
             )
@@ -661,6 +672,7 @@ async def undo(db: AsyncSession, actor: User, batch_id: int) -> BatchOut:
             s = students[i.student_id]
             s.branch_id = i.from_branch_id
             s.status = i.from_status
+            i.move_pending = False
         enrollment_ids = [i.to_enrollment_id for i in items if i.to_enrollment_id is not None]
         await db.execute(
             update(PromotionItem)

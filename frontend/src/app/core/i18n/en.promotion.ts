@@ -55,7 +55,7 @@ export const EN_PROMOTION: Record<string, string> = {
 
   'promotion.confirm.title': 'Apply year-end promotion?',
   'promotion.confirm.text':
-    'This creates enrolments in {toYear} for the students listed below. It can be undone for a limited time.',
+    'This creates enrolments in {toYear} for the students listed below. It can be undone for a limited time. A student moving to another branch stays in the current one until {toYear} starts.',
   'promotion.confirm.carryYes':
     'Unpaid dues of students in this list will be carried into {toYear}, due {date}.',
   'promotion.confirm.carryNo': 'No dues will be carried over.',
@@ -85,6 +85,7 @@ export const EN_PROMOTION: Record<string, string> = {
   'promotion.history.undoUntil': 'Undo until {time}',
   'promotion.history.final': 'Final',
   'promotion.history.item': '{name} · {action} · {from} → {to}',
+  'promotion.history.movesOn': 'Moves branch on {date}',
   'promotion.history.carriedItem': 'Carried {amount}',
 
   'promotion.prev': 'Previous',

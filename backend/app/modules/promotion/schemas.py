@@ -108,6 +108,8 @@ class BatchItemOut(BaseModel):
     carried_paise: int
     from_status: StudentStatus
     to_status: StudentStatus
+    # Set while the student is still waiting to move to the other branch.
+    moves_on: date | None = None
 
 
 class BatchDetail(BatchOut):
