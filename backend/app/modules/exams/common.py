@@ -2,7 +2,7 @@
 and error builders. Every lookup goes through the tenant scope helpers."""
 
 from fastapi import status
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ApiError
@@ -10,6 +10,7 @@ from app.core.tenant import scope_branches, scope_exams
 from app.modules.academics.models import AcademicYear, SchoolClass, Section
 from app.modules.branches.models import Branch
 from app.modules.exams.models import Exam, ExamTerm, Subject
+from app.modules.promotion.models import PromotionItem
 from app.modules.students.models import Enrollment, Student, StudentStatus
 from app.modules.users.models import Role, User
 
@@ -148,6 +149,10 @@ async def section_roster(
             Enrollment.section_id == section.id,
             Enrollment.academic_year_id == year_id,
             Enrollment.branch_id == section.branch_id,
+            # A student still waiting to move in belongs to the other branch until then.
+            ~exists().where(
+                PromotionItem.to_enrollment_id == Enrollment.id, PromotionItem.move_pending
+            ),
             Student.status == StudentStatus.ACTIVE,
         )
         .order_by(Enrollment.roll_no.is_(None), Enrollment.roll_no, Student.id)

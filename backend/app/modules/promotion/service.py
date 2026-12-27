@@ -289,6 +289,9 @@ def _target_class(
     if item.action == PromotionAction.DETAINED:
         if item.to_class_id is not None and item.to_class_id != from_class.id:
             raise _unprocessable("Detained students stay in their class", "class_mismatch")
+        # Detaining never moves a student: a class of another branch is an old placement.
+        if from_class.branch_id != student.branch_id:
+            raise _unprocessable("The student is no longer in that branch", "class_mismatch")
         return from_class
     return None
 
@@ -321,6 +324,13 @@ async def apply(db: AsyncSession, actor: User, data: ApplyRequest) -> BatchOut:
             )
         )
     )
+    waiting = set(
+        await db.scalars(
+            select(PromotionItem.student_id).where(
+                PromotionItem.move_pending, PromotionItem.student_id.in_(ids)
+            )
+        )
+    )
     class_ids = {i.to_class_id for i in data.items if i.to_class_id is not None}
     targets: dict[int, SchoolClass] = {}
     if class_ids:
@@ -343,6 +353,11 @@ async def apply(db: AsyncSession, actor: User, data: ApplyRequest) -> BatchOut:
         if found is None or student.status != StudentStatus.ACTIVE:
             skipped.append(
                 SkippedOut(student_id=student.id, reason="not an active student in the from year")
+            )
+            continue
+        if item.action in CONTINUING and student.id in waiting:
+            skipped.append(
+                SkippedOut(student_id=student.id, reason="waiting to move to another branch")
             )
             continue
         if item.action in CONTINUING and student.id in enrolled_next:
