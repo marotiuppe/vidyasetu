@@ -10,6 +10,7 @@
       <a href="#features" (click)="goTo($event, 'features')">{{ i18n.t('public.nav.features') }}</a>
       <a href="#how" (click)="goTo($event, 'how')">{{ i18n.t('public.nav.how') }}</a>
     </nav>
+    <sms-lang-switch />
     <a class="btn btn-primary" routerLink="/login">{{ i18n.t('public.action.signIn') }}</a>
   </div>
 </header>

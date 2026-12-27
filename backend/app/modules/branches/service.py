@@ -25,10 +25,22 @@ async def get_branch(db: AsyncSession, actor: User, branch_id: int) -> Branch:
     return branch
 
 
+async def _check_name(
+    db: AsyncSession, school_id: int, name: str, except_id: int | None = None
+) -> None:
+    rows = await db.execute(
+        select(Branch.id, Branch.name).where(Branch.school_id == school_id)
+    )
+    wanted = name.casefold()
+    if any(i != except_id and n.casefold() == wanted for i, n in rows):
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Branch name already used")
+
+
 async def create_branch(db: AsyncSession, actor: User, data: BranchCreate) -> Branch:
     school_id = data.school_id if actor.role == Role.SUPER_ADMIN else actor.school_id
     if school_id is None or await db.get(School, school_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="School not found")
+    await _check_name(db, school_id, data.name)
     branch = Branch(school_id=school_id, name=data.name, code=data.code)
     db.add(branch)
     try:
@@ -49,6 +61,8 @@ async def update_branch(
 ) -> Branch:
     branch = await get_branch(db, actor, branch_id)
     changes = data.model_dump(exclude_unset=True)
+    if changes.get("name") and changes["name"] != branch.name:
+        await _check_name(db, branch.school_id, changes["name"], branch.id)
     for field, value in changes.items():
         setattr(branch, field, value)
     await audit.record(

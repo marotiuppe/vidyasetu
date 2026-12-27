@@ -61,7 +61,7 @@ export class PayrollPage {
 
   constructor() {
     if (this.canPickBranch) {
-      this.academics.branches().subscribe({
+      this.academics.activeBranches().subscribe({
         next: (b) => this.branches.set(b.filter((x) => x.is_active)),
         error: () => undefined,
       });

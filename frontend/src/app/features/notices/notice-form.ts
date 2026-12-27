@@ -146,7 +146,7 @@ export class NoticeForm implements OnInit {
     // Targets are only needed when composing; the lists are already scoped to the user by the backend.
     if (this.isOwner) {
       this.academics
-        .branches()
+        .activeBranches()
         .subscribe({ next: (b) => this.branches.set(b), error: () => undefined });
     }
     this.academics
@@ -193,7 +193,11 @@ export class NoticeForm implements OnInit {
     const v = this.form.getRawValue();
     const title = v.title.trim();
     const body = v.body.trim();
-    if (!title || !body) return;
+    if (!title || !body) {
+      if (!title) this.form.controls.title.setErrors({ required: true });
+      if (!body) this.form.controls.body.setErrors({ required: true });
+      return;
+    }
     this.busy.set(true);
     this.error.set(null);
 

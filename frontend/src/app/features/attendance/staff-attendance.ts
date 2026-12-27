@@ -113,7 +113,7 @@ export class StaffAttendance {
     }
     if (this.canPickBranch) {
       this.academics
-        .branches()
+        .activeBranches()
         .subscribe({ next: (b) => this.branches.set(b), error: () => undefined });
     }
     toObservable(computed(() => ({ date: this.date(), branch: this.branchId() })))

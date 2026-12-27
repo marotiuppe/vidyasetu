@@ -24,7 +24,9 @@
               {{ i18n.t('admin.schools.name') }}
               <input class="input" formControlName="name" autocomplete="off" />
               @if (form.controls.name.touched && form.controls.name.invalid) {
-                <span class="field-error">{{ i18n.t('admin.schools.nameRequired') }}</span>
+                <span class="field-error">{{
+                  form.controls.name.getError('server') ?? i18n.t('admin.schools.nameRequired')
+                }}</span>
               }
             </label>
             <label class="field">
@@ -43,7 +45,9 @@
               {{ i18n.t('admin.schools.board') }}
               <input class="input" formControlName="board" autocomplete="off" />
               @if (form.controls.board.touched && form.controls.board.invalid) {
-                <span class="field-error">{{ i18n.t('admin.schools.boardRequired') }}</span>
+                <span class="field-error">{{
+                  form.controls.board.getError('server') ?? i18n.t('admin.schools.boardRequired')
+                }}</span>
               }
             </label>
           </div>
@@ -53,7 +57,10 @@
               {{ i18n.t('admin.schools.ownerName') }}
               <input class="input" formControlName="owner_full_name" autocomplete="off" />
               @if (form.controls.owner_full_name.touched && form.controls.owner_full_name.invalid) {
-                <span class="field-error">{{ i18n.t('admin.schools.ownerNameRequired') }}</span>
+                <span class="field-error">{{
+                  form.controls.owner_full_name.getError('server') ??
+                    i18n.t('admin.schools.ownerNameRequired')
+                }}</span>
               }
             </label>
             <label class="field">
@@ -318,14 +325,20 @@
                       {{ i18n.t('admin.schools.name') }}
                       <input class="input" formControlName="name" autocomplete="off" />
                       @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
-                        <span class="field-error">{{ i18n.t('admin.schools.nameRequired') }}</span>
+                        <span class="field-error">{{
+                          editForm.controls.name.getError('server') ??
+                            i18n.t('admin.schools.nameRequired')
+                        }}</span>
                       }
                     </label>
                     <label class="field">
                       {{ i18n.t('admin.schools.board') }}
                       <input class="input" formControlName="board" autocomplete="off" />
                       @if (editForm.controls.board.touched && editForm.controls.board.invalid) {
-                        <span class="field-error">{{ i18n.t('admin.schools.boardRequired') }}</span>
+                        <span class="field-error">{{
+                          editForm.controls.board.getError('server') ??
+                            i18n.t('admin.schools.boardRequired')
+                        }}</span>
                       }
                     </label>
                   </div>

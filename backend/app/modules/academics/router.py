@@ -101,3 +101,30 @@ async def update_section(
     section_id: int, data: SectionUpdate, db: DbSession, actor: CurrentUser
 ) -> SectionOut:
     return SectionOut.model_validate(await service.update_section(db, actor, section_id, data))
+
+
+@router.delete(
+    "/academic-years/{year_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(_year_admins)],
+)
+async def delete_year(year_id: int, db: DbSession, actor: CurrentUser) -> None:
+    await service.delete_year(db, actor, year_id)
+
+
+@router.delete(
+    "/classes/{class_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(_class_admins)],
+)
+async def delete_class(class_id: int, db: DbSession, actor: CurrentUser) -> None:
+    await service.delete_class(db, actor, class_id)
+
+
+@router.delete(
+    "/sections/{section_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(_class_admins)],
+)
+async def delete_section(section_id: int, db: DbSession, actor: CurrentUser) -> None:
+    await service.delete_section(db, actor, section_id)

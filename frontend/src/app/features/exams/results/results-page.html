@@ -150,7 +150,12 @@
 
       @if (term.aspects.length) {
         <h3 class="sub-title">{{ i18n.t('exams.results.aspects') }}</h3>
-        <div class="table-wrap">
+        <div
+          class="table-wrap"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="i18n.t('exams.results.tableRegion')"
+        >
           <table class="exam-table">
             <caption class="sr-only">
               {{

@@ -198,6 +198,7 @@ export class Settings {
   }
 
   protected replace(updated: SettingItem): void {
+    if (updated.key === 'user.language') this.i18n.use(updated.value);
     this.items.update((list) => list.map((i) => (i.key === updated.key ? updated : i)));
     // Several settings can depend on each other (inherited values), so refresh the list quietly.
     const tab = this.tab();

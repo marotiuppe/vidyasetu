@@ -29,6 +29,7 @@ from app.modules.fees.service import (
     _Money,
     _school_id,
     _to_date,
+    rupees,
     today,
 )
 from app.modules.fees.tools_schemas import ReminderMarked, ReminderPage, ReminderRow
@@ -44,8 +45,8 @@ REMINDER_COLUMNS = [
     "class_name",
     "guardian_name",
     "guardian_phone",
-    "balance_paise",
-    "overdue_paise",
+    "balance_rupees",
+    "overdue_rupees",
     "oldest_due_date",
     "last_reminded_at",
     "reminder_count",
@@ -205,8 +206,8 @@ async def reminders_csv(db: AsyncSession, actor: User, f: ReminderFilters) -> st
             "class_name": item.class_name,
             "guardian_name": item.guardian_name,
             "guardian_phone": item.guardian_phone,
-            "balance_paise": item.balance_paise,
-            "overdue_paise": item.overdue_paise,
+            "balance_rupees": rupees(item.balance_paise),
+            "overdue_rupees": rupees(item.overdue_paise),
             "oldest_due_date": item.oldest_due_date,
             "last_reminded_at": utc_iso(item.last_reminded_at),
             "reminder_count": item.reminder_count,
@@ -218,7 +219,7 @@ async def reminders_csv(db: AsyncSession, actor: User, f: ReminderFilters) -> st
         db, actor, "fee.reminders_exported", "fee_reminder", None,
         detail={"rows": len(items)}, commit=True,
     )
-    return buf.getvalue()
+    return "\ufeff" + buf.getvalue()
 
 
 async def mark_reminded(db: AsyncSession, actor: User, student_ids: list[int]) -> ReminderMarked:

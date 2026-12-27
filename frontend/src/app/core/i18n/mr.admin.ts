@@ -235,4 +235,11 @@ export const MR_ADMIN: Record<string, string> = {
   'admin.role.clerk': 'लिपिक',
   'admin.role.parent': 'पालक',
   'admin.role.student': 'विद्यार्थी',
+  'admin.branches.confirmDeactivate':
+    '{name} निष्क्रिय करायची? तिचे कर्मचारी आणि कुटुंबांना प्रवेश मिळणार नाही.',
+  'admin.setup.edit': 'संपादित करा',
+  'admin.setup.editNamed': '{name} संपादित करा',
+  'admin.setup.save': 'जतन करा',
+  'admin.setup.delete': 'हटवा',
+  'admin.setup.confirmDelete': 'ही नोंद हटवायची? हे परत आणता येणार नाही.',
 };

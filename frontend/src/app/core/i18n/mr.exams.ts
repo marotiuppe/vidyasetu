@@ -240,4 +240,5 @@ export const MR_EXAMS: Record<string, string> = {
   'exams.crumb.marks': 'गुण नोंद',
   'exams.crumb.aspects': 'पैलू श्रेणी',
   'exams.crumb.summary': 'वर्ग सारांश',
+  'exams.results.tableRegion': 'निकाल तक्ता',
 };

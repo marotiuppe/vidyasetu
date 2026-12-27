@@ -55,3 +55,7 @@ form {
 .form-error {
   margin-bottom: 16px;
 }
+
+.chips .btn {
+  min-width: 44px;
+}

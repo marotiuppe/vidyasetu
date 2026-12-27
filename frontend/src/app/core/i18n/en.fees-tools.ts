@@ -114,7 +114,7 @@ export const EN_FEES_TOOLS: Record<string, string> = {
   'fees.tools.reminders.count': 'Marked {count} times',
   'fees.tools.reminders.selectOne': 'Select {name}',
   'fees.tools.reminders.selectAll': 'Select all on this page',
-  'fees.tools.reminders.textFor': 'Reminder text for {name}',
+  'fees.tools.reminders.textFor': 'Copy text for {name}',
   'fees.tools.reminders.copySelected': 'Copy selected texts ({count})',
   'fees.tools.reminders.copied': 'Copied {count} reminder texts.',
   'fees.tools.reminders.markSelected': 'Mark selected as reminded ({count})',

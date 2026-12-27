@@ -8,7 +8,7 @@ import {
 import { ActivatedRoute } from '@angular/router';
 
 import { AdminApi, Branch, School } from '../../core/api/admin.api';
-import { apiErrorMessage } from '../../core/api/api-error';
+import { apiErrorMessage, placeServerErrors } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { safeReturnUrl } from '../../core/create/create-new';
 import { ReturnStateService } from '../../core/create/return-state.service';
@@ -114,7 +114,7 @@ export class Branches {
       },
       error: (err: unknown) => {
         this.submitting.set(false);
-        this.formError.set(apiErrorMessage(err));
+        this.formError.set(placeServerErrors(this.form, err));
       },
     });
   }
@@ -135,6 +135,8 @@ export class Branches {
   }
 
   protected toggleActive(branch: Branch): void {
+    const question = this.i18n.t('admin.branches.confirmDeactivate', { name: branch.name });
+    if (branch.is_active && !window.confirm(question)) return;
     this.update(branch.id, { is_active: !branch.is_active });
   }
 

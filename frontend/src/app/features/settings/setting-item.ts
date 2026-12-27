@@ -21,10 +21,25 @@ import { I18n } from '../../core/i18n/i18n';
 
 type Draft = string | boolean;
 
+/** Stored in hundredths (paise, percentage points); shown and typed as rupees or percent. */
+const HUNDREDTHS = new Set([
+  'fees.late_fee_amount',
+  'fees.late_fee_max_paise',
+  'library.fine_per_day_paise',
+]);
+
+function scaleOf(item: SettingItem): number {
+  return HUNDREDTHS.has(item.key) ? 100 : 1;
+}
+
+function shown(item: SettingItem, value: SettingValue): string {
+  return typeof value === 'number' ? String(value / scaleOf(item)) : String(value);
+}
+
 function initialDraft(item: SettingItem): Draft {
   if (item.secret || item.type === 'secret') return '';
   if (item.type === 'bool') return item.value === true;
-  return item.value === null || item.value === undefined ? '' : String(item.value);
+  return item.value === null || item.value === undefined ? '' : shown(item, item.value);
 }
 
 /** One setting, drawn from its metadata. Saves and resets itself, then reports the updated item. */
@@ -52,6 +67,9 @@ export class SettingItemView {
   protected readonly label = computed(() =>
     this.i18n.server('settings', this.item().key, this.item().label),
   );
+  protected readonly help = computed(() =>
+    this.i18n.server('settings.help', this.item().key, this.item().help),
+  );
   protected readonly inputId = computed(() => 'setting-' + this.item().key.replace(/\W/g, '-'));
   protected readonly dirty = computed(() => {
     const d = this.draft();
@@ -73,9 +91,11 @@ export class SettingItemView {
     }
   });
   protected readonly range = computed(() => {
-    const { min, max, type } = this.item();
+    const item = this.item();
+    const { min, max, type } = item;
+    const scale = scaleOf(item);
     return type === 'int' && min !== null && max !== null
-      ? this.i18n.t('settings.range', { min, max })
+      ? this.i18n.t('settings.range', { min: min / scale, max: max / scale })
       : null;
   });
   protected readonly sourceLabel = computed(() =>
@@ -98,7 +118,7 @@ export class SettingItemView {
     if (this.isSecret()) return this.i18n.t(item.is_set ? 'settings.set' : 'settings.notSet');
     if (item.type === 'bool')
       return this.i18n.t(item.value === true ? 'settings.on' : 'settings.off');
-    return item.value === null || item.value === '' ? '—' : String(item.value);
+    return item.value === null || item.value === '' ? '—' : shown(item, item.value);
   });
 
   protected setText(event: Event): void {
@@ -128,7 +148,8 @@ export class SettingItemView {
   private payload(): SettingValue {
     const d = this.draft();
     if (typeof d === 'boolean') return d;
-    if (this.item().type === 'int') return d.trim() === '' ? null : Number(d);
+    if (this.item().type === 'int')
+      return d.trim() === '' ? null : Math.round(Number(d) * scaleOf(this.item()));
     return d;
   }
 

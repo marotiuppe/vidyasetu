@@ -43,7 +43,7 @@ export const EN_OPS: Record<string, string> = {
   'ops.common.markAllPresent': 'Mark all present',
   'ops.common.saveAttendance': 'Save attendance',
   'ops.common.notMarked': 'Not marked',
-  'ops.common.classSection': 'Class {cls}, section {sec}',
+  'ops.common.classSection': '{cls}, section {sec}',
   'ops.common.notWorkingDay': 'Not a working day.',
   'ops.common.notWorkingReason': 'Not a working day: {reason}.',
   'ops.common.unsaved': 'Unsaved changes',
@@ -214,4 +214,5 @@ export const EN_OPS: Record<string, string> = {
   'ops.form.post': 'Post notice',
   'ops.form.updated': 'Notice updated.',
   'ops.form.posted': 'Notice posted.',
+  'notices.target.Whole school': 'Whole school',
 };

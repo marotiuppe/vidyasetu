@@ -37,6 +37,7 @@ export class MyTimetable {
   protected readonly i18n = inject(I18n);
 
   protected readonly selfService = this.auth.hasRole('parent', 'student');
+  protected readonly isStudent = this.auth.hasRole('student');
   protected readonly days = GRID_DAYS;
   protected readonly today = todayWeekday();
   protected readonly dayKey = dayKey;

@@ -9,7 +9,7 @@
     >
   </div>
   @if (item().help) {
-    <p class="hint item-help" [id]="inputId() + '-help'">{{ item().help }}</p>
+    <p class="hint item-help" [id]="inputId() + '-help'">{{ help() }}</p>
   }
 
   @if (!item().can_edit) {

@@ -6,7 +6,7 @@ Use `UtcDateTime` for any datetime field in a response schema.
 """
 
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, PlainSerializer, ValidationError
 
@@ -38,11 +38,39 @@ class ImportRowError(BaseModel):
     message: str
 
 
+_PLAIN = {
+    "missing": "This field is required.",
+    "string_pattern_mismatch": "Check the format of this value.",
+    "int_parsing": "Enter a whole number.",
+    "int_type": "Enter a whole number.",
+    "decimal_parsing": "Enter a number.",
+    "date_type": "Enter a valid date.",
+    "date_parsing": "Enter a valid date.",
+    "date_from_datetime_parsing": "Enter a valid date.",
+}
+
+
+def plain_message(err: Any) -> tuple[str, int | None]:
+    """A validation error in words a user understands, with the limit it mentions."""
+    kind, ctx = str(err["type"]), err.get("ctx") or {}
+    if kind == "string_too_short":
+        limit = int(ctx["min_length"])
+        if limit <= 1:
+            return "This field is required.", None
+        return f"Use at least {limit} characters.", limit
+    if kind == "string_too_long":
+        limit = int(ctx["max_length"])
+        return f"Use at most {limit} characters.", limit
+    if kind in _PLAIN:
+        return _PLAIN[kind], None
+    return str(err["msg"]).removeprefix("Value error, "), None
+
+
 def validation_message(exc: ValidationError) -> str:
     """Field errors as one line. Only locations and messages, never the submitted values."""
     parts = []
     for err in exc.errors():
         loc = ".".join(str(p) for p in err["loc"])
-        msg = err["msg"].removeprefix("Value error, ")
+        msg = plain_message(err)[0]
         parts.append(f"{loc}: {msg}" if loc else msg)
     return "; ".join(parts)

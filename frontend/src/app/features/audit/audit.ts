@@ -118,7 +118,10 @@ export class Audit {
   protected detail(entry: AuditEntry): string {
     const d = entry.detail;
     if (d === null || d === undefined || d === '') return '';
-    return typeof d === 'string' ? d : JSON.stringify(d);
+    if (typeof d !== 'object') return String(d);
+    return Object.entries(d)
+      .map(([key, value]) => `${key.replaceAll('_', ' ')}: ${String(value)}`)
+      .join(', ');
   }
 
   private load(): void {

@@ -61,22 +61,36 @@ export class Drawer implements OnDestroy {
   /** A stray click outside must not throw away what was typed. */
   protected typed = false;
   protected pressedBackdrop = false;
+  private opener: HTMLElement | null = null;
 
   constructor() {
     afterRenderEffect(() => {
       const el = this.dialog().nativeElement;
       if (this.open() && !el.open) {
         this.typed = false;
+        this.opener = document.activeElement as HTMLElement | null;
         el.showModal();
         el.scrollTop = 0;
       } else if (!this.open() && el.open) {
         el.close();
+        this.restoreFocus();
       }
     });
   }
 
   ngOnDestroy(): void {
     this.dialog().nativeElement.close();
+    this.restoreFocus();
+  }
+
+  /** After the panel has left the page, so the browser does not drop focus on the body. */
+  private restoreFocus(): void {
+    const opener = this.opener;
+    this.opener = null;
+    setTimeout(() => {
+      const active = document.activeElement;
+      if (opener?.isConnected && (!active || active === document.body)) opener.focus();
+    });
   }
 
   protected onCancel(event: Event): void {

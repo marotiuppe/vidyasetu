@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,6 +11,7 @@ import {
   SchoolClass,
   Section,
 } from '../../core/api/academics.api';
+import { apiErrorMessage } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { CreateKind, idParam, safeReturnUrl } from '../../core/create/create-new';
 import { ReturnStateService } from '../../core/create/return-state.service';
@@ -45,6 +45,9 @@ export class Setup {
   protected readonly error = signal<string | null>(null);
   /** Which form is open in the side panel. */
   protected readonly adding = signal<CreateKind | null>(null);
+
+  /** The record being edited, or null while the panel adds a new one. */
+  protected readonly editingId = signal<number | null>(null);
 
   private readonly query = toSignal(this.route.queryParamMap, {
     requireSync: true,
@@ -103,6 +106,7 @@ export class Setup {
 
   protected openForm(kind: CreateKind): void {
     this.error.set(null);
+    this.resetForms();
     this.adding.set(kind);
   }
 
@@ -111,7 +115,54 @@ export class Setup {
     const asked = this.returning() && this.adding() === this.createKind();
     this.error.set(null);
     this.adding.set(null);
+    this.resetForms();
     if (asked) this.cancelCreate();
+  }
+
+  protected editYear(y: AcademicYear): void {
+    this.openForm('academic_year');
+    this.editingId.set(y.id);
+    this.yearForm.setValue({
+      name: y.name,
+      start_date: y.start_date,
+      end_date: y.end_date,
+      is_current: y.is_current,
+    });
+  }
+
+  protected editClass(c: SchoolClass): void {
+    this.openForm('class');
+    this.editingId.set(c.id);
+    this.classForm.setValue({ name: c.name, level: c.level, branch_id: c.branch_id });
+  }
+
+  protected editSection(s: Section): void {
+    this.openForm('section');
+    this.editingId.set(s.id);
+    this.sectionForm.setValue({ class_id: s.class_id, name: s.name });
+  }
+
+  protected remove(kind: CreateKind): void {
+    const id = this.editingId();
+    if (id === null || !window.confirm(this.i18n.t('admin.setup.confirmDelete'))) return;
+    const path =
+      kind === 'academic_year' ? 'academic-years' : kind === 'class' ? 'classes' : 'sections';
+    this.error.set(null);
+    this.api.remove(path, id).subscribe({
+      next: () => {
+        this.closeForm();
+        this.reload();
+      },
+      error: (err: unknown) => this.error.set(apiErrorMessage(err)),
+    });
+  }
+
+  private resetForms(): void {
+    if (this.editingId() === null) return;
+    this.editingId.set(null);
+    this.yearForm.reset();
+    this.classForm.reset();
+    this.sectionForm.reset();
   }
 
   protected branchName(id: number): string {
@@ -128,6 +179,12 @@ export class Setup {
 
   protected addYear(): void {
     if (this.yearForm.invalid) return;
+    const id = this.editingId();
+    if (id !== null) {
+      const { name, start_date, end_date } = this.yearForm.getRawValue();
+      this.run(this.api.updateYear(id, { name, start_date, end_date }));
+      return;
+    }
     this.run(this.api.createYear(this.yearForm.getRawValue()), 'academic_year', () =>
       this.yearForm.reset(),
     );
@@ -140,6 +197,11 @@ export class Setup {
   protected addClass(): void {
     if (this.classForm.invalid) return;
     const { name, level, branch_id } = this.classForm.getRawValue();
+    const id = this.editingId();
+    if (id !== null) {
+      this.run(this.api.updateClass(id, { name, level }));
+      return;
+    }
     this.run(
       this.api.createClass({ name, level, branch_id: this.needsBranch() ? branch_id : null }),
       'class',
@@ -148,6 +210,11 @@ export class Setup {
 
   protected addSection(): void {
     if (this.sectionForm.invalid) return;
+    const id = this.editingId();
+    if (id !== null) {
+      this.run(this.api.updateSection(id, { name: this.sectionForm.getRawValue().name }));
+      return;
+    }
     this.run(this.api.createSection(this.sectionForm.getRawValue()), 'section', () =>
       this.sectionForm.controls.name.reset(),
     );
@@ -170,6 +237,7 @@ export class Setup {
       next: (created) => {
         onDone?.();
         this.adding.set(null);
+        this.resetForms();
         const back = this.returnTo();
         if (kind && back && this.createKind() === kind) {
           this.returnState.finish(back, kind, created.id);
@@ -177,7 +245,7 @@ export class Setup {
         }
         this.reload();
       },
-      error: (err: unknown) => this.error.set(this.message(err)),
+      error: (err: unknown) => this.error.set(apiErrorMessage(err)),
     });
   }
 
@@ -186,14 +254,5 @@ export class Setup {
     this.api.years().subscribe((y) => this.years.set(y));
     this.api.classes().subscribe((c) => this.classes.set(c));
     this.api.sections().subscribe((s) => this.sections.set(s));
-  }
-
-  private message(err: unknown): string {
-    if (err instanceof HttpErrorResponse) {
-      const detail: unknown = err.error?.detail;
-      if (typeof detail === 'string') return detail;
-      if (err.status === 403) return this.i18n.t('admin.setup.forbidden');
-    }
-    return this.i18n.t('admin.setup.generic');
   }
 }

@@ -94,7 +94,7 @@ export class UsersImport {
   constructor() {
     if (this.canPickBranch()) {
       this.admin.branches().subscribe({
-        next: (b) => this.branchChoices.set(b),
+        next: (b) => this.branchChoices.set(b.filter((x) => x.is_active)),
         error: () => this.branchChoices.set([]),
       });
     }

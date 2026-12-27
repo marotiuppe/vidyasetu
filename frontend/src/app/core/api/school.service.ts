@@ -30,13 +30,17 @@ export class SchoolService {
     }
     this.http
       .get<{ name: string; code: string; logo_url: string | null }>('/api/v1/schools/me')
-      .subscribe((s) => {
-        this.name.set(s.name);
-        this.logoUrl.set(s.logo_url);
-        this.code.set(s.code);
+      .subscribe({
+        error: () => undefined,
+        next: (s) => {
+          this.name.set(s.name);
+          this.logoUrl.set(s.logo_url);
+          this.code.set(s.code);
+        },
       });
-    this.http
-      .get<AcademicYearInfo[]>('/api/v1/academic-years')
-      .subscribe((years) => this.year.set(years.find((y) => y.is_current)?.name ?? null));
+    this.http.get<AcademicYearInfo[]>('/api/v1/academic-years').subscribe({
+      next: (years) => this.year.set(years.find((y) => y.is_current)?.name ?? null),
+      error: () => undefined,
+    });
   }
 }

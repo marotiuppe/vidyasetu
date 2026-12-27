@@ -6,7 +6,7 @@
     </button>
   </div>
 
-  @if (error(); as message) {
+  @if (!(adding() || editing()) && error(); as message) {
     <p class="form-error" role="alert">{{ message }}</p>
   }
 

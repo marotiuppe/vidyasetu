@@ -2,7 +2,15 @@
   <div>
     <h1 class="page-title">{{ i18n.t('timetable.my.title') }}</h1>
     <p class="page-subtitle">
-      {{ i18n.t(selfService ? 'timetable.my.subtitleChild' : 'timetable.my.subtitleTeacher') }}
+      {{
+        i18n.t(
+          selfService
+            ? isStudent
+              ? 'timetable.my.subtitleSelf'
+              : 'timetable.my.subtitleChild'
+            : 'timetable.my.subtitleTeacher'
+        )
+      }}
     </p>
   </div>
 </div>

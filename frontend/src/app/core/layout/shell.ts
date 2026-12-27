@@ -7,6 +7,8 @@ import {
   inject,
   signal,
   untracked,
+  ElementRef,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -46,6 +48,7 @@ export class Shell {
   protected readonly i18n = inject(I18n);
 
   protected readonly menuOpen = signal(false);
+  private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   protected readonly userMenuOpen = signal(false);
   protected readonly year = this.school.year;
   protected readonly unread = this.notices.unread;
@@ -123,8 +126,18 @@ export class Shell {
       .subscribe(() => this.closeOverlays());
   }
 
+  protected skipToContent(event: Event): void {
+    // A plain "#main-content" link would resolve against the base URL and leave the screen.
+    event.preventDefault();
+    document.getElementById('main-content')?.focus();
+  }
+
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);
+    if (this.menuOpen()) {
+      // Once the drawer is visible, move into it.
+      setTimeout(() => document.querySelector<HTMLElement>('#sidebar a.nav-item')?.focus(), 250);
+    }
   }
 
   protected toggleUserMenu(event: Event): void {
@@ -133,6 +146,7 @@ export class Shell {
   }
 
   protected closeOverlays(): void {
+    if (this.menuOpen()) this.menuButton()?.nativeElement.focus();
     this.menuOpen.set(false);
     this.userMenuOpen.set(false);
   }

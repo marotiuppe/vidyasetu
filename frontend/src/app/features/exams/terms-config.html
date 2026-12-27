@@ -7,7 +7,7 @@
   </div>
   <p class="row-sub">{{ i18n.t('exams.terms.weightNote', { total: weightTotal() }) }}</p>
 
-  @if (error(); as message) {
+  @if (!(adding() || editing()) && error(); as message) {
     <p class="form-error" role="alert">{{ message }}</p>
   }
 

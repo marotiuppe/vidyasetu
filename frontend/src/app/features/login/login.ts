@@ -16,6 +16,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { I18n } from '../../core/i18n/i18n';
 import { focusById } from '../../core/ui/download';
 import { LegalLinks } from '../../core/legal/legal-links';
+import { LangSwitch } from '../../core/ui/lang-switch';
 import { Icon } from '../../core/ui/icon';
 import { SiteNotice } from '../../core/layout/site-notice';
 
@@ -23,7 +24,7 @@ const DEFAULT_RETRY_SECONDS = 60;
 
 @Component({
   selector: 'sms-login',
-  imports: [ReactiveFormsModule, Icon, LegalLinks, SiteNotice],
+  imports: [ReactiveFormsModule, Icon, LegalLinks, SiteNotice, LangSwitch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
   styleUrl: './login.css',

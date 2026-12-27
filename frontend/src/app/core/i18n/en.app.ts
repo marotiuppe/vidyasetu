@@ -167,4 +167,11 @@ export const EN_APP: Record<string, string> = {
   'error.attendance_locked':
     'Attendance for this date is locked; ask the school owner to change it',
   'error.student_logins_disabled': 'Student logins are switched off for this school',
+  'error.field.required': 'This field is required.',
+  'error.field.format': 'Check the format of this value.',
+  'error.field.tooShort': 'Use at least {limit} characters.',
+  'error.field.tooLong': 'Use at most {limit} characters.',
+  'error.holiday_outside_year': 'This date is outside every academic year.',
+  'error.holiday_attendance_marked': 'Attendance is already marked on this date.',
+  'app.shell.skip': 'Skip to content',
 };

@@ -1345,6 +1345,12 @@ async def dues(
     )
 
 
+def rupees(paise: int) -> str:
+    """Paise as rupees with two decimals, without going through floats."""
+    sign = "-" if paise < 0 else ""
+    return f"{sign}{abs(paise) // 100}.{abs(paise) % 100:02d}"
+
+
 def _csv_cell(value: Any) -> Any:
     """Neutralise spreadsheet formulas in text cells."""
     if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
@@ -1360,10 +1366,10 @@ DUES_COLUMNS = [
     "section_name",
     "guardian_name",
     "guardian_phone",
-    "billed_paise",
-    "paid_paise",
-    "balance_paise",
-    "overdue_paise",
+    "billed_rupees",
+    "paid_rupees",
+    "balance_rupees",
+    "overdue_rupees",
     "oldest_due_date",
 ]
 
@@ -1385,8 +1391,10 @@ async def dues_csv(
     writer.writerow(DUES_COLUMNS)
     for item in out.items:
         row = item.model_dump()
+        for key in ("billed", "paid", "balance", "overdue"):
+            row[f"{key}_rupees"] = rupees(row[f"{key}_paise"])
         writer.writerow([_csv_cell("" if row[c] is None else row[c]) for c in DUES_COLUMNS])
-    return buf.getvalue()
+    return "\ufeff" + buf.getvalue()
 
 
 # ---- collection report ----

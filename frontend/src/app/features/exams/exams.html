@@ -31,7 +31,11 @@
         [id]="'tab-' + t.id"
         [attr.aria-selected]="current() === t.id"
         [attr.tabindex]="current() === t.id ? 0 : -1"
-        [attr.aria-controls]="'panel-' + t.id"
+        [attr.aria-controls]="
+          current() === t.id && !(scope.choiceNeeded() && t.id !== 'grading') && yearId()
+            ? 'panel-' + t.id
+            : null
+        "
         (click)="select(t.id)"
       >
         {{ i18n.t(t.labelKey) }}

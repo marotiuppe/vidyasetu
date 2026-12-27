@@ -111,7 +111,7 @@ export const MR_FEES_TOOLS: Record<string, string> = {
   'fees.tools.reminders.count': '{count} वेळा नोंद',
   'fees.tools.reminders.selectOne': '{name} निवडा',
   'fees.tools.reminders.selectAll': 'या पानावरील सर्व निवडा',
-  'fees.tools.reminders.textFor': '{name} साठी स्मरणपत्र मजकूर',
+  'fees.tools.reminders.textFor': 'मजकूर कॉपी करा: {name}',
   'fees.tools.reminders.copySelected': 'निवडलेले मजकूर कॉपी करा ({count})',
   'fees.tools.reminders.copied': '{count} स्मरणपत्र मजकूर कॉपी केले.',
   'fees.tools.reminders.markSelected': 'निवडलेल्यांची स्मरण नोंद करा ({count})',

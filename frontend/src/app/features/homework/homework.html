@@ -2,7 +2,15 @@
   <div>
     <h1 class="page-title">{{ i18n.t('homework.title') }}</h1>
     <p class="page-subtitle">
-      {{ i18n.t(selfService ? 'homework.subtitleChild' : 'homework.subtitle') }}
+      {{
+        i18n.t(
+          selfService
+            ? isStudent
+              ? 'homework.subtitleSelf'
+              : 'homework.subtitleChild'
+            : 'homework.subtitle'
+        )
+      }}
     </p>
   </div>
   @if (canWrite && !formOpen() && !scope.choiceNeeded()) {

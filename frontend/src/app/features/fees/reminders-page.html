@@ -182,14 +182,15 @@
         @for (r of data()?.items ?? []; track r.student_id) {
           <li class="row">
             <span class="check-cell">
-              <input
-                type="checkbox"
-                [checked]="isSelected(r.student_id)"
-                [attr.aria-label]="
-                  i18n.t('fees.tools.reminders.selectOne', { name: r.student_name })
-                "
-                (change)="toggleOne(r.student_id, checkedOf($event))"
-              />
+              <label class="tap"
+                ><input
+                  type="checkbox"
+                  [checked]="isSelected(r.student_id)"
+                  [attr.aria-label]="
+                    i18n.t('fees.tools.reminders.selectOne', { name: r.student_name })
+                  "
+                  (change)="toggleOne(r.student_id, checkedOf($event))"
+              /></label>
             </span>
             <span class="row-main">
               <span>{{ r.student_name }}</span>

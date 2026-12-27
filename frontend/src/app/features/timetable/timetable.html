@@ -26,7 +26,7 @@
       [id]="'tt-tab-' + t.id"
       [attr.aria-selected]="current() === t.id"
       [attr.tabindex]="current() === t.id ? 0 : -1"
-      [attr.aria-controls]="'tt-panel-' + t.id"
+      [attr.aria-controls]="current() === t.id && !scope.choiceNeeded() ? 'tt-panel-' + t.id : null"
       (click)="select(t.id)"
     >
       {{ i18n.t(t.labelKey) }}

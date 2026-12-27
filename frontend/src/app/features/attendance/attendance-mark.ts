@@ -165,7 +165,7 @@ export class AttendanceMark {
     forkJoin({
       classes: this.academics.classes(),
       sections: this.academics.sections(),
-      branches: this.canPickBranch ? this.academics.branches() : of([] as Branch[]),
+      branches: this.canPickBranch ? this.academics.activeBranches() : of([] as Branch[]),
     })
       .pipe(takeUntilDestroyed())
       .subscribe({

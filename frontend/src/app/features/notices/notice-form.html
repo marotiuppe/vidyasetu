@@ -47,7 +47,9 @@
       @if (notice(); as n) {
         <div class="field">
           {{ i18n.t('ops.form.sentTo') }}
-          <span class="badge badge-muted fixed">{{ n.target_label }}</span>
+          <span class="badge badge-muted fixed">{{
+            i18n.server('notices.target', n.target_label, n.target_label)
+          }}</span>
           <span class="hint">{{ i18n.t('ops.form.audienceLocked') }}</span>
         </div>
       } @else {

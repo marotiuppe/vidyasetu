@@ -170,7 +170,7 @@ export class StudentForm {
     this.returning = back !== null;
 
     if (this.needsBranch) {
-      this.academics.branches().subscribe({
+      this.academics.activeBranches().subscribe({
         next: (b) => this.branches.set(b),
         error: (err: unknown) => this.error.set(apiErrorMessage(err)),
       });

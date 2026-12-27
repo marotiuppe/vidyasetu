@@ -89,4 +89,6 @@ export const MR_TIMETABLE: Record<string, string> = {
   'homework.form.assigned': 'दिल्याची तारीख',
   'homework.form.due': 'मुदतीची तारीख',
   'homework.form.dueBeforeAssigned': 'मुदतीची तारीख दिल्याच्या तारखेआधी असू शकत नाही.',
+  'homework.subtitleSelf': 'तुम्हाला दिलेला गृहपाठ, मुदतीनुसार.',
+  'timetable.my.subtitleSelf': 'तुमचे साप्ताहिक वेळापत्रक.',
 };

@@ -121,14 +121,15 @@
                     }
                   </td>
                   <td>
-                    <input
-                      class="mark-check"
-                      type="checkbox"
-                      [checked]="row.absent"
-                      [disabled]="!editable()"
-                      [attr.aria-label]="i18n.t('exams.marks.absentFor', { name: row.name })"
-                      (change)="setAbsent(i, $event)"
-                    />
+                    <label class="tap"
+                      ><input
+                        class="mark-check"
+                        type="checkbox"
+                        [checked]="row.absent"
+                        [disabled]="!editable()"
+                        [attr.aria-label]="i18n.t('exams.marks.absentFor', { name: row.name })"
+                        (change)="setAbsent(i, $event)"
+                    /></label>
                   </td>
                 </tr>
               }

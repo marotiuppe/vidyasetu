@@ -901,3 +901,41 @@ svg {
     display: none !important;
   }
 }
+
+/* A grid child may shrink below its content, so a wide row cannot push the page sideways */
+.page,
+.stack > * {
+  min-width: 0;
+}
+
+/* Comfortable targets for links, icon buttons and checkboxes on touch and small screens */
+@media (pointer: coarse), (max-width: 1023px) {
+  .icon-btn,
+  .user-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  a.name,
+  button.open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .month-nav .btn {
+    min-width: 44px;
+  }
+
+  input[type='checkbox'] {
+    width: 24px;
+    height: 24px;
+  }
+
+  .tap {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

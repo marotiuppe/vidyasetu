@@ -89,4 +89,6 @@ export const EN_TIMETABLE: Record<string, string> = {
   'homework.form.assigned': 'Given on',
   'homework.form.due': 'Due on',
   'homework.form.dueBeforeAssigned': 'The due date cannot be before the date given.',
+  'homework.subtitleSelf': 'Homework given to you, by due date.',
+  'timetable.my.subtitleSelf': 'Your weekly timetable.',
 };

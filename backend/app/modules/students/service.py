@@ -349,6 +349,14 @@ def _csv_cell(value: Any) -> str:
     return text
 
 
+def _csv_phone(value: str) -> str:
+    """One format in exports: the 10-digit number for Indian mobiles."""
+    digits = re.sub(r"\D", "", value)
+    if len(digits) == 12 and digits.startswith("91"):
+        return digits[2:]
+    return digits if len(digits) == 10 else value
+
+
 async def export_csv(db: AsyncSession, actor: User, f: StudentFilters) -> str:
     stmt, cls, sec, enr = _filtered(actor, f)
     rows = (await db.execute(stmt.add_columns(cls.name, sec.name, enr.roll_no))).all()
@@ -372,7 +380,7 @@ async def export_csv(db: AsyncSession, actor: User, f: StudentFilters) -> str:
                 sec_name,
                 roll_no,
                 g.full_name if g else None,
-                g.phone if g else None,
+                _csv_phone(g.phone) if g else None,
                 g.relation.value if g else None,
                 s.address,
             )
@@ -381,7 +389,7 @@ async def export_csv(db: AsyncSession, actor: User, f: StudentFilters) -> str:
         db, actor, "student.exported", "student", None,
         detail={"scope": "list", "rows": len(rows)}, commit=True,
     )
-    return buf.getvalue()
+    return "\ufeff" + buf.getvalue()
 
 
 _PEOPLE_WHO_VIEW_OWN = (Role.PARENT, Role.STUDENT)

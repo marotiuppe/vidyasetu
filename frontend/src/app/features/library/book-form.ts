@@ -71,7 +71,7 @@ export class BookForm {
 
   constructor() {
     if (this.schoolWide) {
-      this.academics.branches().subscribe({
+      this.academics.activeBranches().subscribe({
         next: (list) => this.branches.set(list),
         error: (err: unknown) => this.error.set(apiErrorMessage(err)),
       });

@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, 
 
 from app.modules.users.identity import normalize_username
 
-_Name = Annotated[str, StringConstraints(min_length=1, max_length=200)]
+_Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 _Board = Annotated[str, StringConstraints(max_length=50)]
 
 
@@ -22,7 +22,7 @@ class SchoolOut(BaseModel):
 
 
 class SchoolCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: _Name
     code: str = Field(min_length=1, max_length=50, pattern=r"^[a-z0-9_-]+$")
     board: str = Field(default="CBSE", max_length=50)
     owner_email: EmailStr

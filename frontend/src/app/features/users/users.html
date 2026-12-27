@@ -70,7 +70,7 @@
               <input class="input" formControlName="full_name" autocomplete="off" required />
               @if (form.controls.full_name.touched && form.controls.full_name.invalid) {
                 <span class="field-error" role="alert">{{
-                  i18n.t('admin.users.nameRequired')
+                  form.controls.full_name.getError('server') ?? i18n.t('admin.users.nameRequired')
                 }}</span>
               }
             </label>
@@ -335,7 +335,8 @@
                         editForm.controls.full_name.touched && editForm.controls.full_name.invalid
                       ) {
                         <span class="field-error" role="alert">{{
-                          i18n.t('admin.users.nameRequired')
+                          editForm.controls.full_name.getError('server') ??
+                            i18n.t('admin.users.nameRequired')
                         }}</span>
                       }
                     </label>

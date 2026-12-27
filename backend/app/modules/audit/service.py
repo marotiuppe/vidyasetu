@@ -229,4 +229,4 @@ async def export_csv(db: AsyncSession, actor: User, f: AuditFilters) -> str:
                 "" if r.detail is None else str(r.detail),
             )
         )
-    return buf.getvalue()
+    return "\ufeff" + buf.getvalue()

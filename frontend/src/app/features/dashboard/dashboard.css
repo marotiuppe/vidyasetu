@@ -32,7 +32,7 @@
 
 .hero .eyebrow {
   margin-bottom: 6px;
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 1.6px;
   color: var(--olive);
@@ -118,7 +118,7 @@
   top: 10px;
   right: -8px;
   padding: 6px 10px;
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   color: var(--olive);
   background: var(--surface);
   border: 1px solid var(--border-strong);

@@ -233,4 +233,11 @@ export const EN_ADMIN: Record<string, string> = {
   'admin.role.clerk': 'Clerk',
   'admin.role.parent': 'Parent',
   'admin.role.student': 'Student',
+  'admin.branches.confirmDeactivate':
+    'Deactivate {name}? Its staff and families lose access to it.',
+  'admin.setup.edit': 'Edit',
+  'admin.setup.editNamed': 'Edit {name}',
+  'admin.setup.save': 'Save',
+  'admin.setup.delete': 'Delete',
+  'admin.setup.confirmDelete': 'Delete this record? This cannot be undone.',
 };

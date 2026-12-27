@@ -166,7 +166,7 @@ export class StudentList {
         .subscribe({ next: (s) => this.sections.set(s), error: () => undefined });
       if (this.canPickBranch) {
         this.academics
-          .branches()
+          .activeBranches()
           .subscribe({ next: (b) => this.branches.set(b), error: () => undefined });
       }
     }

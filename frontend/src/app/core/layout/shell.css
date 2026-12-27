@@ -73,7 +73,7 @@
 
 .nav-label {
   padding: 13px 16px 15px;
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 1.7px;
   text-transform: uppercase;
@@ -123,7 +123,7 @@
 
 .soon {
   padding: 1px 6px;
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: color-mix(in srgb, var(--primary-ink) 9%, transparent);
@@ -158,7 +158,7 @@
   right: -4px;
   min-width: 16px;
   padding: 0 4px;
-  font-size: 0.6rem;
+  font-size: 0.65rem;
 }
 
 .sidebar-foot {
@@ -322,7 +322,7 @@
 
 .user-role {
   margin-top: 2px;
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   color: var(--faint);
 }
 
@@ -436,4 +436,24 @@
   .user {
     margin-left: auto;
   }
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  background: var(--forest);
+  border-radius: 8px;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
 }

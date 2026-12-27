@@ -43,7 +43,9 @@
               {{ i18n.t('admin.branches.name') }}
               <input class="input" formControlName="name" autocomplete="off" />
               @if (form.controls.name.touched && form.controls.name.invalid) {
-                <span class="field-error">{{ i18n.t('admin.branches.nameRequired') }}</span>
+                <span class="field-error">{{
+                  form.controls.name.getError('server') ?? i18n.t('admin.branches.nameRequired')
+                }}</span>
               }
             </label>
             <label class="field">

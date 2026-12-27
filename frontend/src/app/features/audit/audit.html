@@ -91,11 +91,11 @@
             <td [attr.data-label]="i18n.t('audit.col.who')">
               {{ e.actor_name ?? i18n.t('audit.system') }}
               @if (e.actor_role) {
-                <span class="sub">{{ e.actor_role }}</span>
+                <span class="sub">{{ i18n.server('admin.role', e.actor_role, e.actor_role) }}</span>
               }
             </td>
             <td [attr.data-label]="i18n.t('audit.col.action')">
-              <code>{{ e.action }}</code>
+              <span>{{ i18n.server('audit.act', e.action, e.action) }}</span>
               @if (detail(e); as d) {
                 <span class="sub">{{ d }}</span>
               }

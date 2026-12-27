@@ -56,6 +56,7 @@ export class HomeworkPage {
   protected readonly i18n = inject(I18n);
 
   protected readonly selfService = this.auth.hasRole('parent', 'student');
+  protected readonly isStudent = this.auth.hasRole('student');
   protected readonly canWrite = this.auth.hasRole(...HOMEWORK_WRITE_ROLES);
   protected readonly today = todayIso();
   protected readonly fieldError = (c: Parameters<typeof fieldError>[0]) =>

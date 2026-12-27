@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 
 import { AcademicYear } from '../../core/api/academics.api';
 import { ExamBranchService } from '../../core/api/exam-branch.service';
+import { Router } from '@angular/router';
+
 import { AuthService } from '../../core/auth/auth.service';
 import { EXAM_CONFIG_ROLES } from '../../core/auth/permissions';
 import { I18n } from '../../core/i18n/i18n';
@@ -58,6 +60,9 @@ export class ExamsPage {
   protected readonly yearId = computed(() => this.yearChoice() ?? this.lookups.currentYearId());
 
   constructor() {
+    if (!this.canConfigure) {
+      void inject(Router).navigate(['/exams/marks'], { replaceUrl: true });
+    }
     this.lookups.load();
   }
 

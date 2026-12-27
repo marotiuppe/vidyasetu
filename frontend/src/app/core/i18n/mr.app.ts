@@ -160,4 +160,11 @@ export const MR_APP: Record<string, string> = {
   'error.portal_hidden': 'हा विभाग तुमच्या खात्यासाठी उपलब्ध नाही',
   'error.attendance_locked': 'या तारखेची उपस्थिती बंद केली आहे; बदल करण्यासाठी शाळा मालकाला सांगा',
   'error.student_logins_disabled': 'या शाळेसाठी विद्यार्थी लॉगिन बंद केले आहेत',
+  'error.field.required': 'ही माहिती आवश्यक आहे.',
+  'error.field.format': 'या माहितीचे स्वरूप तपासा.',
+  'error.field.tooShort': 'किमान {limit} अक्षरे वापरा.',
+  'error.field.tooLong': 'जास्तीत जास्त {limit} अक्षरे वापरा.',
+  'error.holiday_outside_year': 'ही तारीख कोणत्याही शैक्षणिक वर्षात येत नाही.',
+  'error.holiday_attendance_marked': 'या तारखेची हजेरी आधीच नोंदवली आहे.',
+  'app.shell.skip': 'मुख्य मजकुराकडे जा',
 };

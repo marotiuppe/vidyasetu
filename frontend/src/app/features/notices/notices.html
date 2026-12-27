@@ -109,7 +109,9 @@
                 <span class="badge" [class]="'badge cat-' + n.category">{{
                   categoryName(n.category)
                 }}</span>
-                <span class="badge badge-muted">{{ n.target_label }}</span>
+                <span class="badge badge-muted">{{
+                  i18n.server('notices.target', n.target_label, n.target_label)
+                }}</span>
                 @if (n.is_expired) {
                   <span class="badge badge-muted">{{ i18n.t('ops.notice.expired') }}</span>
                 }

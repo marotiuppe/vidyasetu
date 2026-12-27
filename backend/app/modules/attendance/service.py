@@ -512,7 +512,8 @@ async def export_csv(
                 rec.remark,
             )
         )
-    return buf.getvalue(), f"attendance_{section.id}_{start.isoformat()}_{end.isoformat()}.csv"
+    name = f"attendance_{section.id}_{start.isoformat()}_{end.isoformat()}.csv"
+    return "\ufeff" + buf.getvalue(), name
 
 
 # ---- staff attendance ----
@@ -721,6 +722,30 @@ async def create_holiday(db: AsyncSession, actor: User, data: HolidayCreate) -> 
     if await db.scalar(dup) is not None:
         raise HTTPException(
             status.HTTP_409_CONFLICT, detail="A holiday already exists for this date"
+        )
+    years = (
+        await db.execute(
+            select(AcademicYear.start_date, AcademicYear.end_date).where(
+                AcademicYear.school_id == actor.school_id
+            )
+        )
+    ).all()
+    if years and not any(start <= data.date <= end for start, end in years):
+        raise ApiError(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "This date is outside every academic year",
+            "holiday_outside_year",
+        )
+    marked = select(AttendanceRecord.id).where(
+        AttendanceRecord.school_id == actor.school_id, AttendanceRecord.date == data.date
+    )
+    if data.branch_id is not None:
+        marked = marked.where(AttendanceRecord.branch_id == data.branch_id)
+    if await db.scalar(marked.limit(1)) is not None:
+        raise ApiError(
+            status.HTTP_409_CONFLICT,
+            "Attendance is already marked on this date",
+            "holiday_attendance_marked",
         )
     holiday = Holiday(
         school_id=actor.school_id,

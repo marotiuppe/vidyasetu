@@ -1,4 +1,5 @@
 from collections.abc import Awaitable
+from datetime import date
 from typing import Any
 
 from fastapi import HTTPException, status
@@ -7,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.tenant import scope_branches, scope_tenant
+from app.db.base import Base
 from app.modules.academics.models import AcademicYear, SchoolClass, Section
 from app.modules.academics.schemas import (
     AcademicYearCreate,
@@ -65,10 +67,28 @@ async def _clear_current(db: AsyncSession, school_id: int, except_id: int | None
     await db.execute(stmt.values(is_current=False))
 
 
+async def _check_overlap(
+    db: AsyncSession, school_id: int, start: date, end: date, except_id: int | None = None
+) -> None:
+    stmt = select(AcademicYear.name).where(
+        AcademicYear.school_id == school_id,
+        AcademicYear.start_date <= end,
+        AcademicYear.end_date >= start,
+    )
+    if except_id is not None:
+        stmt = stmt.where(AcademicYear.id != except_id)
+    other = await db.scalar(stmt.limit(1))
+    if other is not None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail=f"These dates overlap the academic year {other}"
+        )
+
+
 async def create_year(db: AsyncSession, actor: User, data: AcademicYearCreate) -> AcademicYear:
     school_id = data.school_id if actor.role == Role.SUPER_ADMIN else actor.school_id
     if school_id is None or await db.get(School, school_id) is None:
         raise _not_found("School")
+    await _check_overlap(db, school_id, data.start_date, data.end_date)
     year = AcademicYear(
         school_id=school_id,
         name=data.name,
@@ -106,8 +126,11 @@ async def update_year(
         setattr(year, field, value)
     if year.end_date <= year.start_date:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, detail="end_date must be after start_date"
+            status.HTTP_422_UNPROCESSABLE_ENTITY, detail="The end date must be after the start date"
         )
+    if "start_date" in changes or "end_date" in changes:
+        with db.no_autoflush:
+            await _check_overlap(db, year.school_id, year.start_date, year.end_date, year.id)
     if year.is_current:
         await _clear_current(db, year.school_id, year.id)
     await _commit(
@@ -224,3 +247,49 @@ async def update_section(
         ),
     )
     return section
+
+
+# ---- delete (only what nothing else uses) ----
+
+
+async def _is_used(db: AsyncSession, table: str, item_id: int) -> bool:
+    """True when any row anywhere points at `table`.id. Checked here because SQLite does not
+    enforce foreign keys and some of them would cascade."""
+    for other in Base.metadata.sorted_tables:
+        for fk in other.foreign_keys:
+            if fk.column.table.name == table and fk.column.name == "id":
+                if await db.scalar(select(fk.parent).where(fk.parent == item_id).limit(1)):
+                    return True
+    return False
+
+
+async def _delete(db: AsyncSession, actor: User, item: Any, kind: str, label: str) -> None:
+    if await _is_used(db, item.__tablename__, item.id):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail=f"This {label} is in use, so it cannot be deleted",
+        )
+    await db.delete(item)
+    await _commit(
+        db,
+        f"This {label} is in use, so it cannot be deleted",
+        audit.record(
+            db, actor, f"{kind}.deleted", kind, item.id,
+            school_id=item.school_id, branch_id=getattr(item, "branch_id", None),
+        ),
+    )
+
+
+async def delete_year(db: AsyncSession, actor: User, year_id: int) -> None:
+    year = await _get_scoped(db, actor, AcademicYear, year_id, "Academic year")
+    await _delete(db, actor, year, "academic_year", "academic year")
+
+
+async def delete_class(db: AsyncSession, actor: User, class_id: int) -> None:
+    school_class = await _get_scoped(db, actor, SchoolClass, class_id, "Class")
+    await _delete(db, actor, school_class, "class", "class")
+
+
+async def delete_section(db: AsyncSession, actor: User, section_id: int) -> None:
+    section = await _get_scoped(db, actor, Section, section_id, "Section")
+    await _delete(db, actor, section, "section", "section")

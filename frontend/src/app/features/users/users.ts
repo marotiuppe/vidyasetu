@@ -107,8 +107,8 @@ export class Users {
   protected readonly branchOptions = computed(() => {
     const school = this.selectedSchool();
     return this.isSuperAdmin()
-      ? this.branches().filter((b) => b.school_id === school)
-      : this.branches();
+      ? this.branches().filter((b) => b.school_id === school && b.is_active)
+      : this.branches().filter((b) => b.is_active);
   });
 
   protected readonly filters = this.fb.group({ q: [''], role: ['' as Role | ''] });
@@ -215,6 +215,11 @@ export class Users {
   protected toggleForm(): void {
     this.showForm.update((v) => !v);
     this.formError.set(null);
+    if (!this.showForm()) {
+      this.form.patchValue({ full_name: '', username: '', email: '', phone: '', password: '' });
+      this.form.markAsUntouched();
+      this.form.markAsPristine();
+    }
   }
 
   protected create(): void {

@@ -221,12 +221,12 @@ _school("fees.late_fee_type", "choice", G, "Late fee type",
         "How late fees are worked out. None switches late fees off.", "none",
         choices=("none", "flat", "percent"))
 _school("fees.late_fee_amount", "int", G, "Late fee amount",
-        "Flat late fee in paise, or the percentage in basis points (2500 = 25%) when the type "
-        "is percent.", 0, min=0, max=1_000_000_000)
+        "Flat late fee in rupees, or the percentage (25 = 25%) when the type is percent.",
+        0, min=0, max=1_000_000_000)
 _school("fees.late_fee_grace_days", "int", G, "Late fee grace (days)",
         "Days after the due date before a late fee is charged.", 0, min=0, max=90)
-_school("fees.late_fee_max_paise", "int", G, "Late fee cap (paise)",
-        "Most a single late fee can be, in paise. 0 means no cap.", 0, min=0,
+_school("fees.late_fee_max_paise", "int", G, "Late fee cap (rupees)",
+        "Most a single late fee can be, in rupees. 0 means no cap.", 0, min=0,
         max=1_000_000_000)
 _school("fees.reminder_template", "text", G, "Reminder text",
         "Text used for fee reminders. Placeholders: {guardian}, {student}, {amount}, {date}.",
@@ -272,8 +272,8 @@ _school("library.loan_days", "int", G, "Loan period (days)",
         "How many days a borrower may keep a book before it is due.", 14, min=1, max=90)
 _school("library.max_loans", "int", G, "Books per borrower",
         "Most books one borrower may have out at the same time.", 2, min=1, max=20)
-_school("library.fine_per_day_paise", "int", G, "Fine per day (paise)",
-        "Fine for each day a book is returned late, in paise. 0 means no fines.", 0,
+_school("library.fine_per_day_paise", "int", G, "Fine per day (rupees)",
+        "Fine for each day a book is returned late, in rupees. 0 means no fines.", 0,
         min=0, max=1_000_000)
 
 G = "Data"

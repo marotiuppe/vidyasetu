@@ -72,7 +72,7 @@ export class BooksPage {
   constructor() {
     this.loadRules();
     if (this.schoolWide) {
-      this.academics.branches().subscribe({
+      this.academics.activeBranches().subscribe({
         next: (list) => this.branches.set(list),
         error: () => this.branches.set([]),
       });

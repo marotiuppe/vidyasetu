@@ -1,4 +1,7 @@
 <div class="app" [class.menu-open]="menuOpen()">
+  <a class="skip-link" href="#main-content" (click)="skipToContent($event)">
+    {{ i18n.t('app.shell.skip') }}
+  </a>
   <aside class="sidebar" id="sidebar" [attr.aria-label]="i18n.t('app.shell.mainNav')">
     <div class="brand">
       <span class="brand-mark" [class.has-logo]="showSchoolLogo()">
@@ -89,6 +92,7 @@
     <header class="topbar">
       <button
         type="button"
+        #menuButton
         class="icon-btn menu-btn"
         [attr.aria-label]="i18n.t('app.shell.openMenu')"
         aria-controls="sidebar"
@@ -169,8 +173,8 @@
       </div>
     </header>
 
-    <div class="page">
+    <main class="page" id="main-content" tabindex="-1">
       <router-outlet />
-    </div>
+    </main>
   </div>
 </div>

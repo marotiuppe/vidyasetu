@@ -43,7 +43,7 @@ export const MR_OPS: Record<string, string> = {
   'ops.common.markAllPresent': 'सर्वांना उपस्थित नोंदवा',
   'ops.common.saveAttendance': 'उपस्थिती जतन करा',
   'ops.common.notMarked': 'नोंद नाही',
-  'ops.common.classSection': 'इयत्ता {cls}, तुकडी {sec}',
+  'ops.common.classSection': '{cls}, तुकडी {sec}',
   'ops.common.notWorkingDay': 'कामाचा दिवस नाही.',
   'ops.common.notWorkingReason': 'कामाचा दिवस नाही: {reason}.',
   'ops.common.unsaved': 'जतन न केलेले बदल',
@@ -214,4 +214,5 @@ export const MR_OPS: Record<string, string> = {
   'ops.form.post': 'सूचना प्रकाशित करा',
   'ops.form.updated': 'सूचना अद्ययावत झाली.',
   'ops.form.posted': 'सूचना प्रकाशित झाली.',
+  'notices.target.Whole school': 'संपूर्ण शाळा',
 };

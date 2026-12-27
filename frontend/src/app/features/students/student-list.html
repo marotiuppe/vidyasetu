@@ -33,16 +33,6 @@
 </div>
 
 <div class="stack">
-  @if (showImport() && canWrite) {
-    <sms-student-import
-      [branches]="branches()"
-      [years]="years()"
-      [canPickBranch]="canPickBranch"
-      (imported)="imported($event)"
-      (closed)="showImport.set(false)"
-    />
-  }
-
   @if (error(); as message) {
     <p class="form-error" role="alert">{{ message }}</p>
   }
@@ -232,3 +222,15 @@
 <sms-drawer [open]="detailOpen()" (closed)="closeDetail()">
   <router-outlet (activate)="detailOpen.set(true)" (deactivate)="detailClosed()" />
 </sms-drawer>
+
+@if (showImport() && canWrite) {
+  <sms-drawer (closed)="showImport.set(false)">
+    <sms-student-import
+      [branches]="branches()"
+      [years]="years()"
+      [canPickBranch]="canPickBranch"
+      (imported)="imported($event)"
+      (closed)="showImport.set(false)"
+    />
+  </sms-drawer>
+}

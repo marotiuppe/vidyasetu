@@ -7,6 +7,7 @@ import { MR } from './mr';
 
 export type Lang = 'en' | 'mr';
 
+const LANG_KEY = 'sms-lang';
 const DICTIONARIES: Record<Lang, Record<string, string>> = { en: EN, mr: MR };
 
 /** Active UI language and string lookup. English is the fallback for any missing key. */
@@ -18,6 +19,11 @@ export class I18n {
 
   constructor() {
     setErrorTranslator((key) => this.t(key));
+    try {
+      this.use(localStorage.getItem(LANG_KEY));
+    } catch {
+      // Storage blocked: stay in English.
+    }
   }
 
   /** Switch language; unknown codes are ignored. */
@@ -25,6 +31,11 @@ export class I18n {
     const lang: Lang = code === 'mr' ? 'mr' : code === 'en' ? 'en' : this.current();
     this.current.set(lang);
     this.doc.documentElement.lang = lang;
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Storage blocked: the choice lasts until reload.
+    }
   }
 
   /** Look up `key`; `{name}` placeholders are filled from `params`. Reads the language signal. */

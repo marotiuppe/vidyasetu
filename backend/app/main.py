@@ -20,6 +20,7 @@ from app.core.middleware import (
     RateLimitMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.core.schema_types import plain_message
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.modules.academics.router import router as academics_router
@@ -137,13 +138,10 @@ async def _http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
     """Field errors only: the submitted values and error context are never echoed back."""
-    errors = [
-        {
-            "loc": list(err["loc"]),
-            "msg": str(err["msg"]).removeprefix("Value error, "),
-        }
-        for err in exc.errors()
-    ]
+    errors = []
+    for err in exc.errors():
+        msg, limit = plain_message(err)
+        errors.append({"loc": list(err["loc"]), "msg": msg, "type": err["type"], "limit": limit})
     return JSONResponse(
         status_code=422, content={"detail": errors, "code": "validation_error"}
     )

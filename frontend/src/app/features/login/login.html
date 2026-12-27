@@ -1,5 +1,6 @@
 <main class="login">
   <sms-site-notice />
+  <sms-lang-switch />
   @if (step() === 'password') {
     <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="brand">

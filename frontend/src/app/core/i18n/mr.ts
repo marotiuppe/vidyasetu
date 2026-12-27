@@ -1,3 +1,4 @@
+import { MR_SETTINGS } from './mr.settings';
 import { MR_PRIVACY } from './mr.privacy';
 import { MR_APP } from './mr.app';
 import { MR_ADMIN } from './mr.admin';
@@ -19,6 +20,7 @@ import { MR_LIBRARY } from './mr.library';
 
 /** Marathi UI strings. Missing keys fall back to English. Server setting labels use `settings.<key>`. */
 export const MR: Record<string, string> = {
+  ...MR_SETTINGS,
   ...MR_PRIVACY,
   ...MR_APP,
   ...MR_ADMIN,

@@ -62,7 +62,7 @@ export class FeeLookups {
     if (this.branchesStarted) return;
     this.branchesStarted = true;
     this.academics
-      .branches()
+      .activeBranches()
       .subscribe({ next: (b) => this.branches.set(b), error: () => undefined });
   }
 

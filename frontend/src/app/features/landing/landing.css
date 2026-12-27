@@ -8,6 +8,7 @@
 }
 
 .skip {
+  min-height: 44px;
   position: absolute;
   top: 8px;
   left: 8px;

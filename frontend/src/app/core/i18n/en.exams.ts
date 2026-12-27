@@ -240,4 +240,5 @@ export const EN_EXAMS: Record<string, string> = {
   'exams.crumb.marks': 'Marks entry',
   'exams.crumb.aspects': 'Aspect grades',
   'exams.crumb.summary': 'Class summary',
+  'exams.results.tableRegion': 'Results table',
 };

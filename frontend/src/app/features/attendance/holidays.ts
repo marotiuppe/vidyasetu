@@ -74,7 +74,7 @@ export class Holidays {
   constructor() {
     if (this.isOwner) {
       this.academics
-        .branches()
+        .activeBranches()
         .subscribe({ next: (b) => this.branches.set(b), error: () => undefined });
     }
     this.academics
