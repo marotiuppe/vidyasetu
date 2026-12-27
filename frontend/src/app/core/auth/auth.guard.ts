@@ -64,10 +64,10 @@ export const mfaSetupGuard: CanActivateChildFn = (_route, state) => {
  * Block the app until the current Privacy Policy and Terms of Use are accepted.
  * Checked once per session; fails open when the check itself errors.
  */
-export const policyGuard: CanActivateChildFn = (_route, state) => {
+export const policyGuard: CanActivateChildFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (state.url.startsWith(MFA_PATH) || auth.user()?.mfa_setup_required) {
+  if (auth.user()?.mfa_setup_required) {
     return true;
   }
   const pending = auth.policyGate();
@@ -81,6 +81,10 @@ export const policyGuard: CanActivateChildFn = (_route, state) => {
         auth.setPoliciesPending(res.pending);
         return res.pending ? router.createUrlTree(['/accept-policies']) : true;
       }),
-      catchError(() => of(true)),
+      catchError(() => {
+        // The server still refuses data calls if acceptance is in fact pending.
+        auth.setPoliciesPending(false);
+        return of(true);
+      }),
     );
 };

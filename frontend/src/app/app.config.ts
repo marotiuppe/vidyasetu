@@ -18,9 +18,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     // Create the I18n service up front so backend error codes translate from the first request.
-    provideAppInitializer(() => {
-      inject(I18n);
-    }),
+    provideAppInitializer(() => inject(I18n).ready),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),

@@ -91,7 +91,7 @@ def _fmt_date(d: date) -> str:
 
 
 def _draw_logo(c: Canvas, png: bytes | None, x: float, top: float) -> None:
-    """Draw the school logo top-left (max 12.5 mm high); a bad logo is skipped, never fatal."""
+    """Draw the school logo top-left (max 11.5 mm high); a bad logo is skipped, never fatal."""
     if not png:
         return
     try:
@@ -99,7 +99,7 @@ def _draw_logo(c: Canvas, png: bytes | None, x: float, top: float) -> None:
         iw, ih = reader.getSize()
         if iw <= 0 or ih <= 0:
             return
-        scale = min(12.5 * mm / ih, 26 * mm / iw)
+        scale = min(11.5 * mm / ih, 26 * mm / iw)
         w, h = iw * scale, ih * scale
         c.drawImage(reader, x, top - h, width=w, height=h, mask="auto")
     except Exception:  # noqa: BLE001 - a bad logo must never break the receipt

@@ -101,7 +101,7 @@
               }
             </td>
             <td [attr.data-label]="i18n.t('audit.col.entity')">
-              {{ e.entity_type ?? '' }}
+              {{ entityLabel(e.entity_type) }}
               @if (e.entity_id !== null && e.entity_id !== undefined) {
                 <span class="sub">#{{ e.entity_id }}</span>
               }

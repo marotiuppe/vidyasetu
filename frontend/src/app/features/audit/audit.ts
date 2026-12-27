@@ -4,6 +4,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { AuditEntry, AuditFilters, PrivacyApi } from '../../core/api/privacy.api';
 import { I18n } from '../../core/i18n/i18n';
+import { formatPaise } from '../../core/ui/money';
 import { formatDateTime } from '../../core/ui/dates';
 import { saveBlob } from '../../core/ui/download';
 import { Icon } from '../../core/ui/icon';
@@ -114,13 +115,29 @@ export class Audit {
     return text === key ? outcome : text;
   }
 
+  protected entityLabel(type: string | null | undefined): string {
+    return type ? this.i18n.server('audit.entity', type, type) : '';
+  }
+
+  /** A detail value in words: amounts in rupees, setting keys and yes/no translated. */
+  private detailValue(key: string, value: unknown): string {
+    if (key.endsWith('_paise') && typeof value === 'number') return formatPaise(value);
+    const text = String(value);
+    if (key === 'key') return this.i18n.server('settings', text, text);
+    if (key === 'role') return this.i18n.server('admin.role', text, text);
+    return this.i18n.server('audit.value', text, text);
+  }
+
   /** The free-form detail as short text; never rendered as HTML. */
   protected detail(entry: AuditEntry): string {
     const d = entry.detail;
     if (d === null || d === undefined || d === '') return '';
     if (typeof d !== 'object') return String(d);
     return Object.entries(d)
-      .map(([key, value]) => `${key.replaceAll('_', ' ')}: ${String(value)}`)
+      .map(([key, value]) => {
+        const label = this.i18n.server('audit.field', key, key.replaceAll('_', ' '));
+        return `${label}: ${this.detailValue(key, value)}`;
+      })
       .join(', ');
   }
 

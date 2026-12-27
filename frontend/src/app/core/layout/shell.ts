@@ -106,12 +106,14 @@ export class Shell {
       this.logoUrl();
       this.logoFailed.set(false);
     });
-    // While a forced step (two-factor setup, password change) is pending the API refuses these
-    // calls, so they run once, as soon as nothing is pending any more.
+    // While a forced step (password change, two-factor setup, policy acceptance) is pending the
+    // API refuses these calls, so they run once, as soon as nothing is pending any more. A refused
+    // call would also pull the user off the recovery-codes screen before the codes are saved.
     let started = false;
     effect(() => {
       const user = this.auth.user();
       if (started || !user || user.mfa_setup_required || user.must_change_password) return;
+      if (this.auth.policyGate() !== false) return;
       started = true;
       untracked(() => {
         this.school.load();
@@ -119,7 +121,9 @@ export class Shell {
         this.notices.refresh();
       });
     });
-    const timer = setInterval(() => this.notices.refresh(), NOTICE_POLL_MS);
+    const timer = setInterval(() => {
+      if (started) this.notices.refresh();
+    }, NOTICE_POLL_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
