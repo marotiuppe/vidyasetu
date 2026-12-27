@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  margin-top: 16px;
+}
+
+.hint {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.history-title {
+  margin: 16px 0 4px;
+  font-size: 0.8rem;
+}
+
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+@media (pointer: coarse), (max-width: 1023px) {
+  .btn {
+    min-height: 44px;
+  }
+}

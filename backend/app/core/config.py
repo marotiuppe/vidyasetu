@@ -74,6 +74,16 @@ class Settings(BaseSettings):
     policy_effective_date: str | None = None
     data_retention_note: str | None = None
 
+    # Automatic database backups to S3-compatible storage (Backblaze B2). All optional: without
+    # them the switch in platform settings stays unavailable.
+    backup_s3_endpoint: str | None = None
+    backup_s3_bucket: str | None = None
+    backup_s3_key_id: str | None = None
+    backup_s3_secret: str | None = None
+    # Encrypts the backup files; at least 32 characters. Without it no backup can be read.
+    backup_encryption_key: str | None = None
+    backup_retention_days: int = Field(default=30, ge=1, le=365)
+
     frontend_dist: Path = REPO_ROOT / "frontend" / "dist" / "frontend" / "browser"
 
     @field_validator(
@@ -90,6 +100,11 @@ class Settings(BaseSettings):
         "policy_effective_date",
         "data_retention_note",
         "settings_encryption_key",
+        "backup_s3_endpoint",
+        "backup_s3_bucket",
+        "backup_s3_key_id",
+        "backup_s3_secret",
+        "backup_encryption_key",
         mode="before",
     )
     @classmethod

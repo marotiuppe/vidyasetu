@@ -141,6 +141,9 @@ _platform("limits.password_min_length", "int", G, "Minimum password length",
           10, min=10, max=64)
 _platform("limits.remember_me_max_days", "int", G, "Longest remember-me (days)",
           "Schools may not keep people signed in for longer than this.", 30, min=1, max=365)
+G = "Backups"
+_platform("backup.enabled", "bool", G, "Automatic backups",
+          "Once a day, store an encrypted copy of the whole database outside the hosting.", False)
 G = "Defaults for new schools"
 _platform("defaults.language", "choice", G, "Default language",
           "Language used when a school has not chosen one.", "en", choices=("en", "mr"))

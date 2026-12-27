@@ -20,6 +20,7 @@ dependencies = [
     "pyotp>=2.10.0",
     "uharfbuzz>=0.57.0",
     "python-multipart>=0.0.33",
+    "boto3>=1.45.8",
 ]
 
 [dependency-groups]
@@ -42,3 +43,7 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true

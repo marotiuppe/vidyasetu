@@ -14,6 +14,7 @@ from app.modules.admissions import models as _admissions  # noqa: F401
 from app.modules.attendance import models as _attendance  # noqa: F401
 from app.modules.audit import models as _audit  # noqa: F401
 from app.modules.auth import models as _auth  # noqa: F401
+from app.modules.backups import models as _backups  # noqa: F401
 from app.modules.branches import models as _branches  # noqa: F401
 from app.modules.certificates import models as _certificates  # noqa: F401
 from app.modules.consent import models as _consent  # noqa: F401

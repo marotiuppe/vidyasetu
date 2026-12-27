@@ -85,7 +85,7 @@ A custom domain is added under the service's Settings and also in `TRUSTED_HOSTS
 
 ## Still open before real use
 
-- No automated copy of the database outside Render.
+- Automatic encrypted backups exist but are off until the storage variables are set and a platform admin switches them on; see `compliance/backup-restore.md`.
 - No database row-level security yet (roadmap phase 12).
 - Email, SMS and payments are off until their variables or settings are filled in. There is no "forgot password".
 - Have the privacy policy, terms and consent wording reviewed by a lawyer.

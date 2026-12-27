@@ -1,0 +1,23 @@
+name: Wake the app for the daily backup
+
+# A free web service sleeps when idle, and a sleeping app takes no backup. One request a day
+# wakes it; the app itself decides whether a backup is due. Set the repository variable APP_URL
+# (for example https://example.onrender.com) to switch this on.
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 India time
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wake:
+    if: ${{ vars.APP_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the health check
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 30 --max-time 120 "$APP_URL/api/health"

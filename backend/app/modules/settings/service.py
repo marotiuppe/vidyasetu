@@ -19,6 +19,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import ApiError
 from app.db.base import utcnow
 from app.modules.audit import service as audit
+from app.modules.backups import storage as backup_storage
 from app.modules.branches.models import Branch
 from app.modules.schools.models import School
 from app.modules.settings import crypto
@@ -500,7 +501,13 @@ async def _items(
                 is_set=row is not None,
                 source=source,
                 default=None if d.secret else d.default,
-                can_edit=_editable(user, d),
+                # Backups cannot be switched on without storage; switching off always works.
+                can_edit=_editable(user, d)
+                and (
+                    d.key != "backup.enabled"
+                    or res.value is True
+                    or not backup_storage.missing_settings()
+                ),
                 updated_by_name=(
                     names.get(row.updated_by)
                     if isinstance(row, Setting) and row.updated_by is not None
@@ -545,6 +552,10 @@ async def put_value(
     rows = await _load_rows(db, target.ctx, _closure([d.key, *([pair[0]] if pair else [])]))
     lo, hi = _bounds(d, rows)
     value = _coerce(d, raw, lo, hi)
+    if d.key == "backup.enabled" and value and backup_storage.missing_settings():
+        raise _err(
+            status.HTTP_409_CONFLICT, "Backup storage is not set up", "backup_not_configured"
+        )
     if pair is not None:
         other = int(_resolve_def(REGISTRY[pair[0]], rows).value)
         if (pair[1] and value > other) or (not pair[1] and value < other):

@@ -168,6 +168,10 @@
       }
     }
 
+    @if (tab() === 'platform') {
+      <sms-backup-status [enabled]="backupEnabled()" />
+    }
+
     @if (tab() === 'user') {
       <section class="card extra" aria-labelledby="pw-title">
         <h2 class="card-title" id="pw-title">{{ i18n.t('settings.my.password') }}</h2>

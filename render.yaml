@@ -43,6 +43,17 @@ services:
         generateValue: true
       - key: ALLOWED_ORIGINS
         value: '[]'
+      # Optional automatic backups (see .env.example); leave empty to keep them unavailable.
+      - key: BACKUP_S3_ENDPOINT
+        sync: false
+      - key: BACKUP_S3_BUCKET
+        sync: false
+      - key: BACKUP_S3_KEY_ID
+        sync: false
+      - key: BACKUP_S3_SECRET
+        sync: false
+      - key: BACKUP_ENCRYPTION_KEY
+        sync: false
       # Optional: set once to create the first platform admin, then remove.
       - key: FIRST_SUPERADMIN_EMAIL
         sync: false

@@ -1,0 +1,56 @@
+<section class="card" aria-labelledby="backup-title">
+  <h2 class="card-title" id="backup-title">{{ i18n.t('backups.title') }}</h2>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (status(); as s) {
+    @if (!s.configured) {
+      <p>{{ i18n.t('backups.notConfigured') }}</p>
+      <p class="hint">{{ s.missing.join(', ') }}</p>
+    } @else {
+      <p class="hint">{{ i18n.t('backups.help', { days: s.retention_days }) }}</p>
+      <p role="status">
+        @if (s.running) {
+          {{ i18n.t('backups.running') }}
+        } @else if (s.last_success; as last) {
+          {{ i18n.t('backups.last', { when: when(last), size: size(last.size_bytes) }) }}
+        } @else {
+          {{ i18n.t('backups.never') }}
+        }
+      </p>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        [disabled]="!s.enabled || s.running || starting()"
+        (click)="run()"
+      >
+        {{ i18n.t('backups.now') }}
+      </button>
+      @if (!s.enabled) {
+        <p class="hint">{{ i18n.t('backups.off') }}</p>
+      }
+    }
+
+    @if (s.runs.length) {
+      <h3 class="history-title">{{ i18n.t('backups.history') }}</h3>
+      <ul class="history">
+        @for (run of s.runs; track run.id) {
+          <li>
+            <span>{{ when(run) }}</span>
+            <span class="badge" [class.badge-success]="run.status === 'ok'">
+              {{ i18n.t('backups.status.' + run.status) }}
+            </span>
+            <span>{{ size(run.size_bytes) }}</span>
+            @if (run.error) {
+              <span class="field-error">{{ run.error }}</span>
+            }
+          </li>
+        }
+      </ul>
+    }
+  } @else if (!error()) {
+    <p class="empty" role="status">{{ i18n.t('settings.loading') }}</p>
+  }
+</section>

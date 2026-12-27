@@ -23,6 +23,7 @@ import {
 } from '../../core/api/settings.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18n } from '../../core/i18n/i18n';
+import { BackupStatusCard } from './backup-status';
 import { SettingItemView } from './setting-item';
 
 interface Group {
@@ -43,7 +44,7 @@ function integrationOf(group: string): IntegrationName | null {
 
 @Component({
   selector: 'sms-settings',
-  imports: [RouterLink, SettingItemView],
+  imports: [RouterLink, SettingItemView, BackupStatusCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.html',
   styleUrl: './settings.css',
@@ -124,6 +125,10 @@ export class Settings {
       integration: integrationOf(name),
     }));
   });
+
+  protected readonly backupEnabled = computed(
+    () => this.items().find((i) => i.key === 'backup.enabled')?.value === true,
+  );
 
   private loadToken = 0;
 
