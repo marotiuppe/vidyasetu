@@ -38,6 +38,7 @@
                 [routerLink]="item.path"
                 routerLinkActive="active"
                 [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+                (click)="closeOverlays()"
               >
                 <sms-icon [name]="item.icon" [size]="17" />
                 <span class="nav-text">{{
