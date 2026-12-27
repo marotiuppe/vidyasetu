@@ -15,7 +15,7 @@
       } @else if (balances().length === 0) {
         <p class="empty" role="status">{{ i18n.t('staff.leave.noTypes') }}</p>
       } @else {
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="balances-title">
           <table class="staff-table">
             <thead>
               <tr>
