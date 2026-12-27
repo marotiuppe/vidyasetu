@@ -131,7 +131,9 @@ async def list_invoices(
     class_id: int | None = None,
     section_id: int | None = None,
     student_id: int | None = None,
-    status: Annotated[str | None, Query(pattern="^(unpaid|partial|paid|cancelled)$")] = None,
+    status: Annotated[
+        str | None, Query(pattern="^(unpaid|partial|paid|carried|cancelled)$")
+    ] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
     overdue: bool | None = None,
     page: Page = 1,

@@ -69,6 +69,7 @@ export const MR_FEES_DAILY: Record<string, string> = {
   'fees.daily.status.unpaid': 'न भरलेले',
   'fees.daily.status.partial': 'अंशतः भरलेले',
   'fees.daily.status.paid': 'भरलेले',
+  'fees.daily.status.carried': 'पुढे नेलेले',
   'fees.daily.status.cancelled': 'रद्द',
 
   'fees.daily.from': 'पासून',
@@ -120,6 +121,7 @@ export const MR_FEES_DAILY: Record<string, string> = {
   'fees.daily.panel.confirmCancel': 'रद्द करण्याची पुष्टी करा',
   'fees.daily.panel.keepInvoice': 'इनव्हॉइस ठेवा',
   'fees.daily.panel.amountRupees': 'रक्कम (रुपये)',
+  'fees.daily.panel.fillBalance': 'पूर्ण बाकी रक्कम भरा',
   'fees.daily.panel.recordAria': 'पेमेंट नोंदवा',
   'fees.daily.panel.reverseAria': 'पेमेंट उलट करा',
 

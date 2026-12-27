@@ -301,7 +301,8 @@ export class StudentForm {
       this.error.set(this.i18n.t('students.form.errExistingParent', { n: missing + 1 }));
       return;
     }
-    const rollNo = v.roll_no.trim() === '' ? null : Number(v.roll_no);
+    // A number input puts a number (or null) in the control, not text.
+    const rollNo = String(v.roll_no ?? '').trim() === '' ? null : Number(v.roll_no);
     if (rollNo !== null && (!Number.isInteger(rollNo) || rollNo < 1)) {
       this.error.set(this.i18n.t('students.form.errRollNo'));
       return;

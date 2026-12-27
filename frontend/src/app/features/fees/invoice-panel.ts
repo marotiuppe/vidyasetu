@@ -112,9 +112,7 @@ export class InvoicePanel {
         this.loading.set(false);
         if (!inv) return;
         this.invoice.set(inv);
-        this.payForm.patchValue({
-          amount: inv.balance_paise > 0 ? paiseToInput(inv.balance_paise) : '',
-        });
+        this.payForm.patchValue({ amount: '' });
         this.editForm.setValue({
           dueDate: inv.due_date,
           discount: paiseToInput(inv.discount_paise),
@@ -160,7 +158,12 @@ export class InvoicePanel {
     this.error.set(null);
   }
 
+  protected fillBalance(inv: InvoiceDetail): void {
+    this.payForm.patchValue({ amount: paiseToInput(inv.balance_paise) });
+  }
+
   protected recordPayment(inv: InvoiceDetail): void {
+    if (this.busy()) return;
     this.payError.set(null);
     this.notice.set(null);
     const v = this.payForm.getRawValue();
@@ -192,7 +195,7 @@ export class InvoicePanel {
       })
       .subscribe({
         next: (p) => {
-          this.payForm.patchValue({ reference: '', note: '' });
+          this.payForm.patchValue({ amount: '', reference: '', note: '' });
           this.done(this.i18n.t('fees.daily.msg.paymentRecorded', { no: p.receipt_no }));
         },
         error: (err: unknown) => this.fail(err, this.payError),

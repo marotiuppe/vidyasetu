@@ -136,5 +136,6 @@ export const EN_FEES_SETUP: Record<string, string> = {
   'fees.setup.status.unpaid': 'Unpaid',
   'fees.setup.status.partial': 'Partly paid',
   'fees.setup.status.paid': 'Paid',
+  'fees.setup.status.carried': 'Carried forward',
   'fees.setup.status.cancelled': 'Cancelled',
 };

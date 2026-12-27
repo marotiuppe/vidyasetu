@@ -296,7 +296,14 @@
           <p class="form-error" role="alert">{{ message }}</p>
         }
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          <button type="button" class="btn btn-ghost" (click)="fillBalance(inv)">
+            {{ i18n.t('fees.daily.panel.fillBalance') }}
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="busy() || !payForm.value.amount"
+          >
             {{ busy() ? i18n.t('fees.daily.saving') : i18n.t('fees.daily.recordPayment') }}
           </button>
         </div>

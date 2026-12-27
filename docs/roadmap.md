@@ -181,9 +181,9 @@ The route stays `/`; the backend returns data per role, scoped by the token (nev
 
 **3. Auto-created student login (phase 5.4b).** When a student is created, a user account (role `student`) is created and linked in the same transaction.
 - Username: first name + first letter of last name + date of birth.
-- Initial password: first name + first letter of last name + `@` + date of birth.
-- Open decisions: the date format (suggested `DDMMYYYY`), lower-casing and removing spaces, what to do when the username already exists (suggested: append a number), and what to do when the last name is empty.
-- Security note: this password is guessable from public facts about a minor, so the account must be created with `must_change_password` (phase 5.3), so the first sign-in forces a new password. Until 5.2 exists, show the generated credentials once to the admin so they can be handed over, and do not log them. The existing manual "create student login" flow stays for parents.
+- Initial password: random, shown once (changed from the name-and-date-of-birth pattern on 27 December 2026, because that pattern can be guessed).
+- Open decisions for the username: the date format (suggested `DDMMYYYY`), lower-casing and removing spaces, what to do when the username already exists (suggested: append a number), and what to do when the last name is empty.
+- Security note: show the generated credentials once to the admin so they can be handed over, and do not log them. The existing manual "create student login" flow stays for parents.
 
 **4. Sign-in and account identity (phase 5.2).**
 - User form: username is required; mobile number and email are optional. Migration adds `mobile` (nullable) and keeps `email` nullable; both are normalised (email lower-cased, mobile stored as digits with country code).
@@ -209,7 +209,6 @@ The route stays `/`; the backend returns data per role, scoped by the token (nev
 - A QA click-through found and fixed: the home route showed a legal page to everyone, a 500 when privacy and terms were accepted at the same time, missing audit rows for money and attendance writes (added; the last batch for attendance, notices, schools, branches and academics is committed but not yet re-tested through the UI), naive timestamps (now UTC with offset), colour contrast, the login rate limit default (now 30 per minute).
 - Still NOT click-tested in a browser: super admin screens and the forced MFA setup, student creation with the parent picker, fee, attendance and notice screens, every Settings tab, privacy page, audit and data-request screens, role navigation for management, headmaster, accountant, clerk, teacher, parent and student, PWA install, and the fix for the home route.
 - Settings that are stored but have no consumer yet: portal marks visibility (needs exams), payment link (needs the Razorpay adapter), absent alerts (needs SMS/WhatsApp), branch timings, notification preferences, all integration keys, retention days, year start month, default language of a school.
-- Open decision: the student starter password is built from name and date of birth (as specified in "Requested changes" item 3); a random password shown once is safer.
 - Erasure requests are a workflow only; nothing is deleted automatically. A school owner can reset another owner's two-factor in the same school.
 - Marathi was written by an agent and needs a native-speaker review; long legal prose stays English only.
 - Audit retention and the CERT-In 180-day rule for logs in India are decided in phase 5.8. TRUNCATE is not blocked on the append-only tables.

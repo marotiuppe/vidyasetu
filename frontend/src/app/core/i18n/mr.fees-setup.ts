@@ -129,5 +129,6 @@ export const MR_FEES_SETUP: Record<string, string> = {
   'fees.setup.status.unpaid': 'भरणा बाकी',
   'fees.setup.status.partial': 'अंशतः भरलेले',
   'fees.setup.status.paid': 'भरलेले',
+  'fees.setup.status.carried': 'पुढे नेलेले',
   'fees.setup.status.cancelled': 'रद्द',
 };

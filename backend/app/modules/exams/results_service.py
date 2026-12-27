@@ -412,7 +412,7 @@ async def build_report(
     ctx = await _load_context(
         db,
         school_id=school_id,
-        branch_id=student.branch_id,
+        branch_id=enrol.branch_id,
         year_id=year.id,
         class_id=enrol.class_id,
         mate_ids=mates,
@@ -437,7 +437,7 @@ async def build_report(
             student.id,
         )
 
-    aspects = await _aspects(db, student.branch_id, sections)
+    aspects = await _aspects(db, enrol.branch_id, sections)
     included_ids = [t.term.id for t in included]
     grades: dict[tuple[int, int], AspectGrade] = {}
     remarks: dict[int, str | None] = {}
@@ -465,7 +465,7 @@ async def build_report(
         .limit(1)
     )
     school_name = await db.scalar(select(School.name).where(School.id == school_id)) or ""
-    branch_name = await db.scalar(select(Branch.name).where(Branch.id == student.branch_id)) or ""
+    branch_name = await db.scalar(select(Branch.name).where(Branch.id == enrol.branch_id)) or ""
     return ReportOut(
         student=ReportStudentOut(
             id=student.id,
@@ -476,7 +476,7 @@ async def build_report(
         ),
         school_id=school_id,
         school_name=school_name,
-        branch_id=student.branch_id,
+        branch_id=enrol.branch_id,
         branch_name=branch_name,
         academic_year_id=year.id,
         academic_year_name=year.name,
@@ -514,7 +514,7 @@ async def build_progress(
     ctx = await _load_context(
         db,
         school_id=student.school_id,
-        branch_id=student.branch_id,
+        branch_id=enrol.branch_id,
         year_id=year.id,
         class_id=enrol.class_id,
         mate_ids=[student.id],

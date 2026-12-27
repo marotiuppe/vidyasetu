@@ -74,6 +74,7 @@ export const EN_FEES_DAILY: Record<string, string> = {
   'fees.daily.status.unpaid': 'Unpaid',
   'fees.daily.status.partial': 'Partly paid',
   'fees.daily.status.paid': 'Paid',
+  'fees.daily.status.carried': 'Carried forward',
   'fees.daily.status.cancelled': 'Cancelled',
 
   // Collection report
@@ -129,6 +130,7 @@ export const EN_FEES_DAILY: Record<string, string> = {
   'fees.daily.panel.confirmCancel': 'Confirm cancel',
   'fees.daily.panel.keepInvoice': 'Keep invoice',
   'fees.daily.panel.amountRupees': 'Amount (rupees)',
+  'fees.daily.panel.fillBalance': 'Use full balance',
   'fees.daily.panel.recordAria': 'Record payment',
   'fees.daily.panel.reverseAria': 'Reverse payment',
 

@@ -15,6 +15,7 @@ const METHOD_KEYS: Record<PaymentMethod, string> = {
 const STATUS_KEYS: Record<InvoiceStatus, string> = {
   unpaid: 'fees.setup.status.unpaid',
   partial: 'fees.setup.status.partial',
+  carried: 'fees.setup.status.carried',
   paid: 'fees.setup.status.paid',
   cancelled: 'fees.setup.status.cancelled',
 };
@@ -38,6 +39,7 @@ export function invoiceStatusClass(status: InvoiceStatus): string {
       return 'badge-success';
     case 'partial':
       return 'badge-warn';
+    case 'carried':
     case 'cancelled':
       return 'badge-muted';
     default:

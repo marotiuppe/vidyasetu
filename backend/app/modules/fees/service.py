@@ -498,11 +498,11 @@ class _Money:
         )
 
 
-def _status(cancelled: bool, balance: int, paid: int) -> str:
+def _status(cancelled: bool, balance: int, paid: int, carried: int) -> str:
     if cancelled:
         return "cancelled"
     if balance <= 0:
-        return "paid"
+        return "carried" if carried > 0 else "paid"
     return "partial" if paid > 0 else "unpaid"
 
 
@@ -546,7 +546,7 @@ def _out(
         "carried_forward_paise": carried,
         "paid_paise": paid,
         "balance_paise": balance,
-        "status": _status(inv.status_cancelled, balance, paid),
+        "status": _status(inv.status_cancelled, balance, paid, carried),
         "is_overdue": (not inv.status_cancelled) and balance > 0 and inv.due_date < day,
     }
 
@@ -941,7 +941,8 @@ async def _filter_conditions(
         not_cancelled = Invoice.status_cancelled.is_(False)
         by_status = {
             "cancelled": Invoice.status_cancelled.is_(True),
-            "paid": and_(not_cancelled, m.balance <= 0),
+            "paid": and_(not_cancelled, m.balance <= 0, Invoice.carried_forward_paise <= 0),
+            "carried": and_(not_cancelled, m.balance <= 0, Invoice.carried_forward_paise > 0),
             "partial": and_(not_cancelled, m.balance > 0, m.paid > 0),
             "unpaid": and_(not_cancelled, m.balance > 0, m.paid <= 0),
         }

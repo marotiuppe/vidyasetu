@@ -363,7 +363,8 @@ export class StudentProfile {
 
   protected saveEnrol(s: StudentDetail): void {
     const v = this.enrolForm.getRawValue();
-    const rollNo = v.roll_no.trim() === '' ? null : Number(v.roll_no);
+    // A number input puts a number (or null) in the control, not text.
+    const rollNo = String(v.roll_no ?? '').trim() === '' ? null : Number(v.roll_no);
     if (Number(v.academic_year_id) < 1 || Number(v.class_id) < 1) {
       this.panelError.set(this.i18n.t('students.list.error.selectYearClass'));
       return;

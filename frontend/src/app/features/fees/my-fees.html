@@ -67,6 +67,12 @@
             <li class="badge badge-success">
               {{ i18n.t('fees.daily.amount.paid', { amount: money(inv.paid_paise) }) }}
             </li>
+            @if ((inv.carried_forward_paise ?? 0) > 0) {
+              <li class="badge badge-muted">
+                {{ i18n.t('fees.daily.label.carried') }}:
+                {{ money(inv.carried_forward_paise ?? 0) }}
+              </li>
+            }
             <li class="badge badge-warn">
               {{ i18n.t('fees.daily.amount.balance', { amount: money(inv.balance_paise) }) }}
             </li>

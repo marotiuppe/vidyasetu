@@ -7,11 +7,17 @@ import { StudentsApi } from './students.api';
 const API = '/api/v1';
 
 export type PaymentMethod = 'cash' | 'upi' | 'card' | 'bank' | 'cheque' | 'online';
-export type InvoiceStatus = 'unpaid' | 'partial' | 'paid' | 'cancelled';
+export type InvoiceStatus = 'unpaid' | 'partial' | 'paid' | 'carried' | 'cancelled';
 export type PaymentStatus = 'received' | 'reversed';
 
 export const PAYMENT_METHODS: PaymentMethod[] = ['cash', 'upi', 'card', 'bank', 'cheque', 'online'];
-export const INVOICE_STATUSES: InvoiceStatus[] = ['unpaid', 'partial', 'paid', 'cancelled'];
+export const INVOICE_STATUSES: InvoiceStatus[] = [
+  'unpaid',
+  'partial',
+  'paid',
+  'carried',
+  'cancelled',
+];
 
 export interface FeeHead {
   id: number;

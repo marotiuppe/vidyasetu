@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.core.errors import ApiError, IdentityInUse
-from app.core.password_policy import enforce_password, password_problem, random_password
+from app.core.password_policy import enforce_password, random_password
 from app.core.schema_types import ImportRowError, validation_message
 from app.core.security import hash_password
 from app.core.tenant import scope_branches, scope_students
@@ -604,9 +604,6 @@ async def _insert_student(
     raise AssertionError("unreachable")
 
 
-_PATTERN_NOTE = (
-    "Password follows the pattern name+initial@DOB; the student must change it at first sign-in"
-)
 _LINKED_NOTE = "Existing parent login linked; its password is unchanged"
 def _first_word_stem(text: str, fallback: str) -> str:
     """Lower-case letters and digits of the first word; the fallback when no letter is left."""
@@ -739,21 +736,15 @@ async def _guardian_login(
 
 
 async def _student_login(db: AsyncSession, student: Student) -> CredentialOut:
-    """The student's own login: username and password follow the name and date-of-birth pattern."""
+    """The student's own login. The username follows the name and date-of-birth pattern; the
+    temporary password is random, because anything built from those can be guessed."""
     stem = _first_word_stem(student.first_name, "student")[:30]
     initial = _first_letter(student.last_name)
     dob = student.date_of_birth.strftime("%d%m%Y")
     full_name = f"{student.first_name} {student.last_name}".strip()
     username = await _free_username(db, f"{stem}{initial}{dob}")
-    pattern = f"{stem}{initial}@{dob}"
-    if password_problem(pattern, username=username, full_name=full_name) is None:
-        password, note = pattern, _PATTERN_NOTE
-    else:
-        password, note = random_password(username, full_name), None
-    # The date-of-birth pattern is guessable, so it always has to be replaced at first sign-in.
-    forced = password == pattern or await settings_service.force_password_change(
-        db, student.school_id
-    )
+    password = random_password(username, full_name)
+    forced = await settings_service.force_password_change(db, student.school_id)
     user = User(
         school_id=student.school_id,
         branch_id=student.branch_id,
@@ -773,7 +764,7 @@ async def _student_login(db: AsyncSession, student: Student) -> CredentialOut:
         username=username,
         temporary_password=password,
         linked_existing=False,
-        note=note,
+        note=None,
     )
 
 
