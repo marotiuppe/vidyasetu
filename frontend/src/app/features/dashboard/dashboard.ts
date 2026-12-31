@@ -10,9 +10,10 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, map } from 'rxjs';
 
+import { AcademicsApi, Branch } from '../../core/api/academics.api';
 import { apiErrorMessage } from '../../core/api/api-error';
 import {
   DashboardApi,
@@ -102,6 +103,17 @@ export class Dashboard {
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('role') as Role | null)),
     { initialValue: null },
   );
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly academics = inject(AcademicsApi);
+  /** The school's branches, loaded for the owner's branch switch. */
+  protected readonly schoolBranches = signal<Branch[]>([]);
+  /** The chosen branch is in the address, so "back" returns to it. */
+  protected readonly branchId = toSignal(
+    this.route.queryParamMap.pipe(map((q) => Number(q.get('branch')) || null)),
+    { initialValue: null },
+  );
+
   protected readonly people = signal<ViewablePerson[] | null>(null);
   protected readonly person = signal<number | null>(null);
 
@@ -315,12 +327,23 @@ export class Dashboard {
   constructor() {
     effect(() => {
       const view = this.view();
+      this.branchId();
       untracked(() => this.open(view));
     });
+    if (this.auth.hasRole('school_owner')) {
+      this.academics
+        .branches()
+        .pipe(takeUntilDestroyed())
+        .subscribe({ next: (list) => this.schoolBranches.set(list), error: () => undefined });
+    }
   }
 
   protected retry(): void {
     this.open(this.view(), this.person());
+  }
+
+  protected chooseSchoolBranch(id: number | null): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { branch: id } });
   }
 
   /** Opens the first person of the branch. */
@@ -443,7 +466,10 @@ export class Dashboard {
     const view = this.view();
     const userId = this.person();
     this.request = this.api
-      .get(view !== null && userId !== null ? { role: view, userId } : undefined)
+      .get(
+        view !== null && userId !== null ? { role: view, userId } : undefined,
+        this.auth.hasRole('school_owner') ? (this.branchId() ?? undefined) : undefined,
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {

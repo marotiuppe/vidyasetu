@@ -243,6 +243,7 @@ export const MR_APP: Record<string, string> = {
   'app.view.subtitle': 'फक्त पाहण्यासाठी: निवडलेल्या व्यक्तीला दिसणारे पृष्ठ.',
   'app.view.person': 'कोणाचा डॅशबोर्ड',
   'app.view.branch': 'शाखा',
+  'app.view.allBranches': 'सर्व शाखा',
   'app.view.noBranch': 'शाखा नाही',
   'app.view.nobody': 'या भूमिकेचे खाते अद्याप कोणाचेही नाही.',
   'app.dash.periods': 'माझे आजचे तास',

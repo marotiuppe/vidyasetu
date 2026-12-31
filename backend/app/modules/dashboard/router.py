@@ -17,9 +17,15 @@ async def get_dashboard(
     actor: CurrentUser,
     view: Role | None = None,
     user_id: int | None = None,
+    branch_id: int | None = None,
 ) -> DashboardOut:
     """Summary for the signed-in user. With `view` and `user_id`, a senior role reads the
-    dashboard of someone below them; the id is only looked up inside the caller's own scope."""
+    dashboard of someone below them; the id is only looked up inside the caller's own scope.
+    With `branch_id` the school owner sees one branch of their own school."""
+    if branch_id is not None:
+        if view is not None or user_id is not None:
+            raise ApiError(422, "Give a branch or a person, not both", "validation_error")
+        return await service.branch_dashboard(db, actor, branch_id)
     if view is None and user_id is None:
         return await service.dashboard(db, actor)
     if view is None or user_id is None:

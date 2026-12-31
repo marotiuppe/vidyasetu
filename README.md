@@ -24,7 +24,7 @@ A responsive, installable (PWA) web application to run the daily work of a schoo
 - Daily attendance for students and staff
 - Notices and circulars
 - Fee structures, invoices, receipts and dues
-- A separate home page (Overview) for each role, with key figures, shortcuts and cards that open the related screen. Owners, management and headmasters can also view the dashboards of the roles below them, read-only and within their own school or branch; each such view is recorded in the audit log
+- A separate home page (Overview) for each role, with key figures, shortcuts and cards that open the related screen. The school owner can switch it between all branches and a single one. Owners, management and headmasters can also view the dashboards of the roles below them, read-only and within their own school or branch; each such view is recorded in the audit log
 - A two-level menu (module rail and screen list, with favourites), a top-bar search that finds screens as well as records, and a notification panel on the bell
 - Keyboard shortcuts: `/` or `Ctrl+K` to search, `Ctrl+Backspace` to go back and `Ctrl+Shift+Backspace` to go forward, `b` to collapse the menu, `n` for the screen's main action, `g` then a letter to open a screen, and `?` for the full list (single-key shortcuts can be turned off)
 - Exams, marks entry, grading and report cards (PDF)

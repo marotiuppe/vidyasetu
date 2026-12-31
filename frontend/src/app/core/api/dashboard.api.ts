@@ -143,10 +143,11 @@ export class DashboardApi {
   private readonly http = inject(HttpClient);
 
   /** The own dashboard, or with `view` that of someone lower in the school (read-only). */
-  get(view?: { role: string; userId: number }): Observable<DashboardData> {
-    const params = view
-      ? new HttpParams().set('view', view.role).set('user_id', view.userId)
-      : undefined;
+  /** One's own summary, another person's (`view`), or the owner's for one branch. */
+  get(view?: { role: string; userId: number }, branchId?: number): Observable<DashboardData> {
+    let params = new HttpParams();
+    if (view) params = params.set('view', view.role).set('user_id', view.userId);
+    else if (branchId !== undefined) params = params.set('branch_id', branchId);
     return this.http.get<DashboardData>(API, { params });
   }
 

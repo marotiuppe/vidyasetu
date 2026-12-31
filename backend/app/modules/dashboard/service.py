@@ -115,6 +115,8 @@ class _Ctx:
     year: AcademicYear | None
     # Set when a branch-level viewer looks at a family: only children of this branch are shown.
     only_branch: int | None = None
+    # Set when the school owner narrows to one branch: `user` then stands for that branch.
+    owner: User | None = None
 
     def on(self, feature: str) -> bool:
         return self.features.get(feature, False)
@@ -442,9 +444,12 @@ async def _pending_leave(db: AsyncSession, ctx: _Ctx) -> int:
         select(func.count(LeaveRequest.id))
         .join(User, User.id == LeaveRequest.user_id)
         .where(LeaveRequest.status == LeaveStatus.PENDING, LeaveRequest.user_id != ctx.user.id),
-        ctx.user,
+        ctx.owner or ctx.user,
     )
-    if ctx.user.role == Role.MANAGEMENT:
+    if ctx.owner is not None:
+        # Still the owner's decisions, only those of the chosen branch.
+        stmt = stmt.where(LeaveRequest.branch_id == ctx.user.branch_id)
+    elif ctx.user.role == Role.MANAGEMENT:
         stmt = stmt.where(User.role != Role.MANAGEMENT)
     elif ctx.user.role == Role.HEADMASTER:
         stmt = stmt.where(User.role.in_(HEADMASTER_DECIDES))
@@ -1107,7 +1112,7 @@ async def _family_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
 
 
 async def dashboard(
-    db: AsyncSession, user: User, *, only_branch: int | None = None
+    db: AsyncSession, user: User, *, only_branch: int | None = None, owner: User | None = None
 ) -> DashboardOut:
     """The dashboard of `user`: the shape and figures depend on their role."""
     if user.role == Role.SUPER_ADMIN:
@@ -1123,6 +1128,7 @@ async def dashboard(
         features=features,
         year=year,
         only_branch=only_branch,
+        owner=owner,
     )
     if user.role in (Role.SCHOOL_OWNER, Role.MANAGEMENT):
         return await _admin_view(db, ctx)
@@ -1137,6 +1143,29 @@ async def dashboard(
     if user.role in (Role.PARENT, Role.STUDENT):
         return await _family_view(db, ctx)
     return DashboardOut(role=user.role.value)
+
+
+async def branch_dashboard(db: AsyncSession, owner: User, branch_id: int) -> DashboardOut:
+    """The school owner's dashboard narrowed to one branch of their own school. The figures are
+    exactly what that branch's management is allowed to see, so no second scoping rule exists."""
+    if owner.role != Role.SCHOOL_OWNER:
+        raise ApiError(status.HTTP_403_FORBIDDEN, "Not allowed", "forbidden")
+    found = await db.scalar(
+        select(Branch.id).where(Branch.id == branch_id, Branch.school_id == owner.school_id)
+    )
+    if found is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Branch not found", "not_found")
+    # Never added to the session: it only carries the scope.
+    stand_in = User(
+        id=owner.id,
+        school_id=owner.school_id,
+        branch_id=branch_id,
+        role=Role.MANAGEMENT,
+        full_name=owner.full_name,
+    )
+    out = await dashboard(db, stand_in, owner=owner)
+    out.role = owner.role.value
+    return out
 
 
 # ---- viewing the dashboard of someone lower in the school ----

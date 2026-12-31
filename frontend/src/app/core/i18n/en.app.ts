@@ -252,6 +252,7 @@ export const EN_APP: Record<string, string> = {
   'app.view.subtitle': 'Read-only: what the chosen person sees.',
   'app.view.person': 'Viewing as',
   'app.view.branch': 'Branch',
+  'app.view.allBranches': 'All branches',
   'app.view.noBranch': 'No branch',
   'app.view.nobody': 'No one with this role has an account yet.',
   'app.dash.periods': 'My periods today',

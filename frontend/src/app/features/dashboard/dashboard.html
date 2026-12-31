@@ -55,6 +55,31 @@
   </div>
 }
 
+@if (!view() && schoolBranches().length > 1) {
+  <div class="viewing">
+    <div class="tabs" role="group" [attr.aria-label]="i18n.t('app.view.branch')">
+      <button
+        type="button"
+        class="tab"
+        [attr.aria-pressed]="branchId() === null"
+        (click)="chooseSchoolBranch(null)"
+      >
+        {{ i18n.t('app.view.allBranches') }}
+      </button>
+      @for (b of schoolBranches(); track b.id) {
+        <button
+          type="button"
+          class="tab"
+          [attr.aria-pressed]="b.id === branchId()"
+          (click)="chooseSchoolBranch(b.id)"
+        >
+          {{ b.name }}
+        </button>
+      }
+    </div>
+  </div>
+}
+
 @if (loading()) {
   <section class="card state" role="status">{{ i18n.t('app.dash.loading') }}</section>
 } @else if (error(); as message) {
