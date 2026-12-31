@@ -1,22 +1,99 @@
-<section class="trust" [attr.aria-label]="i18n.t('public.trust.label')">
-  <ul class="lp-wrap trust-list" smsReveal>
-    <li>
-      <span class="chip"><sms-icon name="shield" [size]="18" /></span>
-      <span>{{ i18n.t('public.trust.separate') }}</span>
-    </li>
-    <li>
-      <span class="chip tone-sky"><sms-icon name="lock" [size]="18" /></span>
-      <span>{{ i18n.t('public.trust.roles') }}</span>
-    </li>
-  </ul>
+<section class="lp-section" aria-labelledby="benefits-title">
+  <div class="lp-wrap lp-cols">
+    <div>
+      <p class="lp-eyebrow">{{ i18n.t('public.lp.benefits.eyebrow') }}</p>
+      <h2 class="lp-title" id="benefits-title">
+        {{ i18n.t('public.lp.benefits.your') }}
+        <strong>{{ i18n.t('public.lp.benefits.institute') }}</strong>
+      </h2>
+      <ul class="pills" data-stagger="x">
+        @for (b of benefits; track b) {
+          <li><sms-icon name="check" [size]="16" />{{ i18n.t('public.lp.benefits.' + b) }}</li>
+        }
+      </ul>
+      <a class="btn btn-lg lp-btn-dark" href="#features" (click)="goTo($event, 'features')">{{
+        i18n.t('public.lp.knowMore')
+      }}</a>
+    </div>
+    <div class="stack" data-gallery>
+      <img
+        class="big"
+        src="landing/card-fees.jpg"
+        smsZoom
+        [alt]="i18n.t('public.lp.shot.fees')"
+        width="1200"
+        height="900"
+        loading="lazy"
+      />
+      <img
+        class="one"
+        data-orbit
+        src="landing/phone-teacher.jpg"
+        smsZoom
+        [alt]="i18n.t('public.lp.shot.teacher')"
+        width="780"
+        height="1520"
+        loading="lazy"
+      />
+      <img
+        class="two"
+        data-orbit
+        src="landing/phone-headmaster.jpg"
+        smsZoom
+        [alt]="i18n.t('public.lp.shot.headmaster')"
+        width="780"
+        height="1520"
+        loading="lazy"
+      />
+    </div>
+  </div>
 </section>
 
-<section class="cta" aria-labelledby="cta-title">
-  <div class="lp-wrap band" smsReveal>
-    <div>
-      <h2 id="cta-title">{{ i18n.t('public.cta.title') }}</h2>
-      <p>{{ i18n.t('public.cta.text') }}</p>
+<section class="lp-section" aria-labelledby="gallery-title">
+  <div class="lp-head">
+    <h2 class="lp-title" id="gallery-title">
+      {{ i18n.t('public.lp.gallery.our') }}
+      <strong>{{ i18n.t('public.lp.gallery.gallery') }}</strong>
+    </h2>
+  </div>
+  <div class="marquee" data-gallery>
+    <div class="reel">
+      @for (name of gallery; track $index; let i = $index) {
+        <figure [attr.aria-hidden]="i >= gallery.length / 2 ? 'true' : null">
+          <img
+            [src]="'landing/phone-' + name + '.jpg'"
+            smsZoom
+            [alt]="i18n.t('public.lp.shot.' + name)"
+            [zoomCopy]="i >= gallery.length / 2"
+            width="780"
+            height="1520"
+            loading="lazy"
+          />
+        </figure>
+      }
     </div>
-    <a class="btn btn-lg go" routerLink="/login">{{ i18n.t('public.action.signIn') }}</a>
+  </div>
+</section>
+
+<section class="lp-section lp-tint" aria-labelledby="roles-title">
+  <div class="lp-wrap">
+    <div class="lp-head">
+      <p class="lp-eyebrow">{{ i18n.t('public.lp.roles.eyebrow') }}</p>
+      <h2 class="lp-title" id="roles-title">
+        {{ i18n.t('public.lp.roles.what') }} <strong>{{ i18n.t('public.lp.roles.users') }}</strong>
+      </h2>
+    </div>
+    <ul class="roles" data-stagger>
+      @for (r of roles; track r.key) {
+        <li>
+          <div class="who">
+            <span class="avatar-lg"><sms-icon [name]="r.icon" [size]="24" /></span>
+            <strong>{{ i18n.t('public.lp.roles.' + r.key + '.name') }}</strong>
+          </div>
+          <h3>{{ i18n.t('public.lp.roles.' + r.key + '.title') }}</h3>
+          <p>{{ i18n.t('public.lp.roles.' + r.key + '.text') }}</p>
+        </li>
+      }
+    </ul>
   </div>
 </section>

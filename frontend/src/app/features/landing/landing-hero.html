@@ -1,56 +1,28 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="lp-wrap grid">
-    <div class="copy">
-      <p class="kicker rise">{{ i18n.t('public.hero.kicker') }}</p>
-      <h1 id="hero-title" class="rise">{{ i18n.t('public.hero.title') }}</h1>
-      <p class="lead rise">{{ i18n.t('public.hero.lead') }}</p>
-      <div class="actions rise">
+    <div>
+      <p class="script" data-hero>{{ i18n.t('public.lp.hero.script') }}</p>
+      <h1 id="hero-title" data-hero>
+        ERP <span>{{ i18n.t('public.lp.hero.portal') }}</span>
+      </h1>
+      <p class="sub" data-hero>
+        {{ i18n.t('public.lp.hero.smart') }} <strong>{{ i18n.t('public.lp.hero.secure') }}</strong>
+        {{ i18n.t('public.lp.hero.seamless') }}
+      </p>
+      <p class="lp-text" data-hero>{{ i18n.t('public.hero.lead') }}</p>
+      <div class="actions" data-hero>
         <a class="btn btn-primary btn-lg" routerLink="/login">{{
           i18n.t('public.action.signIn')
         }}</a>
-        <a class="btn btn-ghost btn-lg" href="#features" (click)="goTo($event, 'features')">{{
-          i18n.t('public.hero.seeFeatures')
+        <a class="demo" href="#contact" (click)="goTo($event, 'contact')">{{
+          i18n.t('public.lp.hero.demo')
         }}</a>
       </div>
-      <sms-site-stats class="stats rise" />
     </div>
-
-    <div class="visual" aria-hidden="true">
-      <span class="blob b1"></span>
-      <span class="blob b2"></span>
-      <span class="blob b3"></span>
-
-      <div class="mark">
-        <svg viewBox="80 110 352 340" focusable="false">
-          <g transform="translate(0 -22)">
-            <path
-              class="stroke draw arch"
-              pathLength="1"
-              d="M132 292a124 124 0 0 1 248 0"
-              stroke-width="28"
-            />
-            <path class="stroke draw hang h1" pathLength="1" d="M194 196V292" stroke-width="12" />
-            <path class="stroke draw hang h2" pathLength="1" d="M256 180V292" stroke-width="12" />
-            <path class="stroke draw hang h3" pathLength="1" d="M318 196V292" stroke-width="12" />
-            <path class="stroke draw deck" pathLength="1" d="M92 292H420" stroke-width="28" />
-            <path class="page p1" d="M120 326l130 22v78l-130-22z" />
-            <path class="page p2" d="M392 326l-130 22v78l130-22z" />
-          </g>
-        </svg>
-      </div>
-
-      <div class="float f1">
-        <span class="chip"><sms-icon name="check" [size]="16" /></span
-        >{{ i18n.t('public.hero.floatAttendance') }}
-      </div>
-      <div class="float f2">
-        <span class="chip tone-peach"><sms-icon name="receipt" [size]="16" /></span
-        >{{ i18n.t('public.hero.floatReceipt') }}
-      </div>
-      <div class="float f3">
-        <span class="chip tone-lavender"><sms-icon name="megaphone" [size]="16" /></span
-        >{{ i18n.t('public.hero.floatNotice') }}
-      </div>
+    <div class="visual">
+      <div class="blob" data-blob></div>
+      <sms-hero-student class="student" data-float />
+      <sms-site-stats class="stats" />
     </div>
   </div>
 </section>

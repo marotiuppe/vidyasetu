@@ -1,0 +1,59 @@
+<section id="contact" class="band" aria-labelledby="contact-title">
+  <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0h1440v30C1140 120 900 0 620 36S200 90 0 40z" />
+  </svg>
+  <div class="lp-wrap lp-cols">
+    <div>
+      <p class="lp-eyebrow">{{ i18n.t('public.lp.contact.eyebrow') }}</p>
+      <h2 class="lp-title" id="contact-title">
+        <strong>{{ i18n.t('public.lp.contact.title') }}</strong>
+      </h2>
+      <ul>
+        @if (phone()) {
+          <li>
+            <span><sms-icon name="phone" [size]="18" /></span>{{ phone() }}
+          </li>
+        }
+        @if (email()) {
+          <li>
+            <span><sms-icon name="mail" [size]="18" /></span>{{ email() }}
+          </li>
+        }
+        <li>
+          <span><sms-icon name="globe" [size]="18" /></span>{{ website }}
+        </li>
+      </ul>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate data-lift>
+      <h3>{{ i18n.t('public.lp.contact.formTitle') }}</h3>
+      <div class="pair">
+        @for (f of fields; track f.name) {
+          <label class="line">
+            <span>{{ i18n.t('public.lp.contact.' + f.name) }}</span>
+            <input
+              [type]="f.type"
+              [formControlName]="f.name"
+              [autocomplete]="f.autocomplete"
+              [attr.aria-invalid]="form.controls[f.name].touched && form.controls[f.name].invalid"
+            />
+          </label>
+        }
+      </div>
+      <label class="line">
+        <span>{{ i18n.t('public.lp.contact.details') }}</span>
+        <textarea
+          rows="3"
+          formControlName="details"
+          [attr.aria-invalid]="form.controls.details.touched && form.controls.details.invalid"
+        ></textarea>
+      </label>
+      @if (form.touched && form.invalid) {
+        <p class="note" role="alert">{{ i18n.t('public.lp.contact.required') }}</p>
+      }
+      @if (unavailable()) {
+        <p class="note" role="alert">{{ i18n.t('public.lp.contact.unavailable') }}</p>
+      }
+      <button type="submit">{{ i18n.t('public.lp.contact.submit') }}</button>
+    </form>
+  </div>
+</section>

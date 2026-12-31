@@ -1,52 +1,55 @@
-<section id="features" class="section" aria-labelledby="features-title">
-  <div class="lp-wrap">
-    <div class="head" smsReveal>
-      <h2 id="features-title">{{ i18n.t('public.features.title') }}</h2>
-      <p>{{ i18n.t('public.features.lead') }}</p>
-    </div>
-    <ul class="grid">
-      @for (f of features; track f.title; let i = $index) {
-        <li class="card item" [class.lead-item]="f.preview" [smsReveal]="(i % 2) * 100">
-          <span class="chip big" [class]="f.tone"><sms-icon [name]="f.icon" [size]="22" /></span>
-          <div>
-            <h3>{{ i18n.t(f.title) }}</h3>
-            <p>{{ i18n.t(f.text) }}</p>
-          </div>
-
-          <!-- A sketch of the screen: bars stand in for names and amounts, so nothing is made up. -->
-          @switch (f.preview) {
-            @case ('attendance') {
-              <div class="preview" aria-hidden="true">
-                @for (status of marks; track $index) {
-                  <div class="pv-row">
-                    <span class="pv-dot"></span>
-                    <span class="pv-bar"></span>
-                    <span class="badge" [class]="status.badge">{{ i18n.t(status.label) }}</span>
-                  </div>
-                }
-              </div>
-            }
-            @case ('receipt') {
-              <div class="preview" aria-hidden="true">
-                <div class="pv-row">
-                  <strong>{{ i18n.t('fees.daily.receipt') }}</strong>
-                  <span class="badge badge-success">{{ i18n.t('fees.daily.status.paid') }}</span>
-                </div>
-                <div class="pv-row">
-                  <span class="pv-bar"></span><span class="pv-bar pv-amount"></span>
-                </div>
-                <div class="pv-row">
-                  <span class="pv-bar pv-short"></span><span class="pv-bar pv-amount"></span>
-                </div>
-                <div class="pv-row pv-total">
-                  <strong>{{ i18n.t('fees.daily.label.total') }}</strong>
-                  <span class="pv-bar pv-amount pv-strong"></span>
-                </div>
-              </div>
-            }
-          }
-        </li>
-      }
-    </ul>
+<section id="features" class="lp-section" aria-labelledby="features-title">
+  <div class="lp-wrap lp-head">
+    <p class="lp-eyebrow">{{ i18n.t('public.lp.features.eyebrow') }}</p>
+    <h2 class="lp-title" id="features-title">
+      {{ i18n.t('public.lp.features.why') }}
+      <strong>{{ i18n.t('public.lp.features.best') }}</strong>
+    </h2>
+    <p class="lp-text">{{ i18n.t('public.features.lead') }}</p>
   </div>
+  <ul
+    #track
+    class="track"
+    data-gallery
+    data-stagger
+    (mouseenter)="hold(true)"
+    (mouseleave)="hold(false)"
+    (focusin)="hold(true)"
+    (focusout)="hold(false)"
+    (touchstart)="hold(true)"
+    (pointerdown)="down($event)"
+    (pointermove)="move($event)"
+    (pointerup)="up()"
+  >
+    @for (f of cards; track f.id) {
+      <li [attr.aria-hidden]="f.copy ? 'true' : null">
+        <div class="card-in">
+          <div class="shot">
+            <img
+              [src]="'landing/' + f.image + '.jpg'"
+              smsZoom
+              [alt]="i18n.t('public.features.' + f.key + '.title')"
+              [zoomCopy]="f.copy"
+              width="1200"
+              height="900"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+          <h3>{{ i18n.t('public.features.' + f.key + '.title') }}</h3>
+          <p>{{ i18n.t('public.features.' + f.key + '.text') }}</p>
+        </div>
+      </li>
+    }
+  </ul>
+  <p class="control">
+    <button
+      type="button"
+      class="btn btn-ghost"
+      [attr.aria-pressed]="paused()"
+      (click)="paused.set(!paused())"
+    >
+      {{ i18n.t(paused() ? 'public.lp.features.play' : 'public.lp.features.pause') }}
+    </button>
+  </p>
 </section>

@@ -1,0 +1,67 @@
+<section id="about" class="lp-section" aria-labelledby="about-title">
+  <div class="lp-wrap lp-cols">
+    <div class="video" data-slide="left">
+      <img
+        src="landing/wide-owner.jpg"
+        smsZoom
+        [alt]="i18n.t('public.lp.shot.owner')"
+        width="1600"
+        height="1000"
+        loading="lazy"
+      />
+      <button
+        type="button"
+        class="play"
+        [attr.aria-label]="i18n.t('public.lp.viewer.tour')"
+        (click)="playTour()"
+      >
+        <sms-icon name="play" [size]="24" />
+      </button>
+    </div>
+    <div data-slide="right">
+      <p class="lp-eyebrow">{{ i18n.t('public.lp.about.eyebrow') }}</p>
+      <h2 class="lp-title" id="about-title">School <strong>ERP</strong></h2>
+      <p class="lp-text">{{ i18n.t('public.lp.about.text') }}</p>
+      <a class="btn btn-primary btn-lg more" href="#features" (click)="goTo($event, 'features')">{{
+        i18n.t('public.lp.learnMore')
+      }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="lp-section lp-tint" aria-labelledby="services-title">
+  <div class="lp-wrap lp-cols">
+    <div>
+      <p class="lp-eyebrow">{{ i18n.t('public.lp.services.eyebrow') }}</p>
+      <h2 class="lp-title" id="services-title">
+        {{ i18n.t('public.lp.services.our') }} <strong>ERP</strong>
+      </h2>
+      <p class="lp-text">{{ i18n.t('public.lp.services.text') }}</p>
+      <a class="btn btn-primary btn-lg more" href="#how" (click)="goTo($event, 'how')">{{
+        i18n.t('public.lp.learnMore')
+      }}</a>
+    </div>
+    <div class="pair" data-gallery>
+      <div class="screen" data-parallax="24">
+        <img
+          src="landing/wide-headmaster.jpg"
+          smsZoom
+          [alt]="i18n.t('public.lp.shot.headmaster')"
+          width="1600"
+          height="1000"
+          loading="lazy"
+        />
+      </div>
+      <div class="phone" data-parallax="56">
+        <img
+          src="landing/phone-parent.jpg"
+          smsZoom
+          [alt]="i18n.t('public.lp.shot.parent')"
+          width="780"
+          height="1520"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </div>
+</section>

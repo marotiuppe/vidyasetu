@@ -1,5 +1,7 @@
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/manrope';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/dancing-script';
 
 /* ============================================================
    Design tokens, taken from the owner's prototype (rlmv-school-portal).
@@ -1098,4 +1100,86 @@ sms-drawer .card .rows > .row:last-child {
   .page .page-header:not(sms-drawer *):not(:has(> :nth-child(2))) {
     display: none;
   }
+}
+
+/* Public landing page theme: teal, amber and black on white. */
+.lp-theme {
+  --forest: #1e5e54;
+  --green: #1e5e54;
+  --primary: #1e5e54;
+  --primary-hover: #17493f;
+  --bg: #ffffff;
+  --surface-tint: #f1f5f9;
+  --text: #111827;
+  --text-soft: #4b5563;
+  --muted: #4b5563;
+  --art-sun: #ffcc00;
+  --lp-off: #f8fafc;
+  --lp-black: #0d0d0d;
+  --lp-script: 'Dancing Script Variable', cursive;
+  --font: 'Plus Jakarta Sans Variable', 'Noto Sans Devanagari', Arial, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Noto Sans Devanagari', Arial, sans-serif;
+
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+}
+
+.lp-section {
+  padding: 80px 0;
+}
+
+.lp-tint {
+  background: var(--surface-tint);
+}
+
+.lp-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.lp-title {
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.lp-title strong {
+  font-weight: 800;
+}
+
+.lp-text {
+  max-width: 34rem;
+  line-height: 1.75;
+  color: var(--text-soft);
+}
+
+.lp-head {
+  display: grid;
+  justify-items: center;
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.lp-cols {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .lp-cols {
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+  }
+}
+
+.lp-btn-dark {
+  color: #ffffff;
+  background: var(--lp-black);
 }

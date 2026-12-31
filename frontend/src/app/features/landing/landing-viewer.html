@@ -1,0 +1,57 @@
+<!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+<dialog
+  #dialog
+  [attr.aria-label]="viewer.item()?.label"
+  (close)="viewer.close()"
+  (click)="backdrop($event)"
+  (keydown.arrowleft)="arrow($event, -1)"
+  (keydown.arrowright)="arrow($event, 1)"
+>
+  @if (viewer.item(); as item) {
+    <div class="head">
+      <p aria-live="polite">
+        {{ item.label }}
+        @if (viewer.position(); as position) {
+          <small>{{ position }}</small>
+        }
+      </p>
+      <button
+        type="button"
+        class="close"
+        [attr.aria-label]="i18n.t('public.lp.viewer.close')"
+        (click)="viewer.close()"
+      >
+        <sms-icon name="close" [size]="22" />
+      </button>
+    </div>
+    @if (item.kind === 'video') {
+      <video [src]="item.src" controls autoplay playsinline>
+        @if (item.captions; as c) {
+          <track kind="captions" [srclang]="c.lang" [label]="c.lang" [src]="c.src" default />
+        }
+      </video>
+    } @else {
+      <div class="stage">
+        <img [src]="item.src" [alt]="item.label" />
+        @if (viewer.position()) {
+          <button
+            type="button"
+            class="nav prev"
+            [attr.aria-label]="i18n.t('public.lp.viewer.prev')"
+            (click)="viewer.step(-1)"
+          >
+            <sms-icon name="chevronLeft" [size]="24" />
+          </button>
+          <button
+            type="button"
+            class="nav next"
+            [attr.aria-label]="i18n.t('public.lp.viewer.next')"
+            (click)="viewer.step(1)"
+          >
+            <sms-icon name="chevronRight" [size]="24" />
+          </button>
+        }
+      </div>
+    }
+  }
+</dialog>

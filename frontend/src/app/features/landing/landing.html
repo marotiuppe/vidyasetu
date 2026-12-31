@@ -1,34 +1,74 @@
 <a class="skip" href="#main" (click)="skip($event)">{{ i18n.t('public.skip') }}</a>
 
-<header class="top">
-  <div class="lp-wrap top-row">
-    <a class="brand" routerLink="/" [attr.aria-label]="i18n.t('public.nav.home')">
-      <img src="brand/logo-mark.svg" alt="" width="36" height="36" />
-      <span>Vidyasetu</span>
-    </a>
-    <nav class="links" [attr.aria-label]="i18n.t('public.nav.sections')">
-      <a href="#features" (click)="goTo($event, 'features')">{{ i18n.t('public.nav.features') }}</a>
-      <a href="#how" (click)="goTo($event, 'how')">{{ i18n.t('public.nav.how') }}</a>
-    </nav>
-    <sms-lang-switch />
-    <a class="btn btn-primary" routerLink="/login">{{ i18n.t('public.action.signIn') }}</a>
+<header class="top" data-nav>
+  <div class="lp-wrap">
+    <div class="navbar" [class.glass]="scrolled()">
+      <a class="brand" routerLink="/" [attr.aria-label]="i18n.t('public.nav.home')">
+        <img src="brand/logo-mark.svg" alt="" width="36" height="36" />
+        <span>Vidyasetu</span>
+      </a>
+      <span class="spacer"></span>
+      <sms-lang-switch />
+      <a class="btn btn-primary" routerLink="/login">{{ i18n.t('public.action.signIn') }}</a>
+      <button
+        type="button"
+        class="burger"
+        aria-controls="lp-menu"
+        [attr.aria-expanded]="open()"
+        [attr.aria-label]="i18n.t('public.lp.nav.menu')"
+        (click)="open.set(!open())"
+      >
+        <sms-icon [name]="open() ? 'close' : 'menu'" [size]="22" />
+      </button>
+    </div>
+    @if (open()) {
+      <nav id="lp-menu" class="menu" [attr.aria-label]="i18n.t('public.nav.sections')">
+        @for (s of sections; track s.id) {
+          <a [href]="'#' + s.id" (click)="goTo($event, s.id)">{{ i18n.t(s.key) }}</a>
+        }
+      </nav>
+    }
   </div>
 </header>
 
 <main id="main" #main tabindex="-1">
   <sms-landing-hero />
+  <sms-landing-story />
   <sms-landing-features />
   <sms-landing-steps />
   <sms-landing-cta />
+  <sms-landing-contact />
 </main>
 
+<sms-landing-viewer />
+
 <footer class="foot">
-  <div class="lp-wrap foot-in">
-    <span class="foot-brand">
-      <img src="brand/logo-mark.svg" alt="" width="28" height="28" />
-      <strong>Vidyasetu</strong>
-    </span>
-    <p>{{ i18n.t('public.footer.tagline') }}</p>
+  <div class="lp-wrap cols">
+    <div>
+      <span class="brand">
+        <img src="brand/logo-mark.svg" alt="" width="36" height="36" />
+        <span>Vidyasetu</span>
+      </span>
+      <p>{{ i18n.t('public.footer.tagline') }}</p>
+    </div>
+    <nav [attr.aria-label]="i18n.t('public.lp.foot.company')">
+      <h2>{{ i18n.t('public.lp.foot.company') }}</h2>
+      @for (s of sections; track s.id) {
+        <a [href]="'#' + s.id" (click)="goTo($event, s.id)">{{ i18n.t(s.key) }}</a>
+      }
+    </nav>
+    <div>
+      <h2>{{ i18n.t('public.lp.foot.start') }}</h2>
+      <p>{{ i18n.t('public.cta.text') }}</p>
+      @if (notices()?.support_contact; as contact) {
+        <p>
+          <strong>{{ contact }}</strong>
+        </p>
+      }
+      <a class="btn btn-lg lp-btn-dark" routerLink="/login">{{ i18n.t('public.action.signIn') }}</a>
+    </div>
+  </div>
+  <div class="lp-wrap legal">
     <small>&copy; {{ year }} Vidyasetu</small>
     <sms-legal-links />
   </div>

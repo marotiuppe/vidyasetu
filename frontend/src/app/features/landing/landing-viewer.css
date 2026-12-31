@@ -1,0 +1,105 @@
+dialog {
+  width: fit-content;
+  max-width: calc(100% - var(--space-5));
+  max-height: calc(100% - var(--space-5));
+  padding: var(--space-3);
+  color: var(--text);
+  background: var(--bg);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+dialog::backdrop {
+  background: rgb(13 13 13 / 80%);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 0 var(--space-2) var(--space-2);
+  font-weight: 700;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 130px);
+  margin: 0 auto;
+  border-radius: var(--radius-md);
+}
+
+video {
+  width: min(1280px, calc(100vw - 56px));
+  background: var(--lp-black);
+}
+
+small {
+  margin-left: var(--space-2);
+  font-weight: 400;
+  color: var(--text-soft);
+}
+
+/* The arrows sit beside the picture, never on it; on phones they move below it. */
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.stage img {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.nav {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #ffffff;
+  background: var(--primary);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+@media (max-width: 599px) {
+  .stage img {
+    flex-basis: 100%;
+    object-fit: contain;
+    max-height: calc(100dvh - 200px);
+  }
+}
+
+@media (min-width: 600px) {
+  .prev {
+    order: -1;
+  }
+
+  .stage {
+    flex-wrap: nowrap;
+  }
+
+  .stage img {
+    max-width: calc(100% - 2 * (48px + var(--space-3)));
+  }
+}
