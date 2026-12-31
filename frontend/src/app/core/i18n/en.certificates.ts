@@ -87,7 +87,7 @@ export const EN_CERTIFICATES: Record<string, string> = {
   'certificates.issue.issuedOn': 'Issue date',
   'certificates.issue.markLeft': 'Mark student as left',
   'certificates.issue.markLeftHint':
-    'Marks the student as transferred or left. Cancelling the certificate undoes this, unless the status changed later.',
+    "Marks the student as transferred or left. Cancelling the certificate undoes this, unless the status changed later.",
   'certificates.issue.dues':
     'Unpaid fees of {amount} are pending. The certificate does not print amounts.',
   'certificates.issue.allowDues': 'Issue anyway even though fees are unpaid',

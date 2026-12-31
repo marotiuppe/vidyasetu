@@ -11,3 +11,10 @@
 .cell {
   flex: 1 1 160px;
 }
+
+/* Phones: the name sits beside the initials, not under them. */
+@media (max-width: 767px) {
+  .avatar + .row-main {
+    flex-basis: calc(100% - 60px);
+  }
+}

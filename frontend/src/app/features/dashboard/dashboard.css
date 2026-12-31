@@ -136,6 +136,7 @@
 }
 
 .stat {
+  container-type: inline-size;
   position: relative;
   min-width: 0;
   padding: var(--space-4) var(--space-4);
@@ -181,7 +182,8 @@
   display: block;
   margin-top: var(--space-2);
   font-family: var(--font-display);
-  font-size: 1.8rem;
+  /* Shrinks with the tile, so a large amount is never split mid-number. */
+  font-size: min(1.8rem, 13cqi);
   font-weight: 750;
   letter-spacing: -1px;
   line-height: 1.4;
@@ -378,7 +380,7 @@
   }
 
   .stat-value {
-    font-size: 1.35rem;
+    font-size: min(1.35rem, 13cqi);
   }
 
   .page-header {

@@ -18,6 +18,7 @@ import {
   SettingsApi,
 } from '../../core/api/settings.api';
 import { I18n } from '../../core/i18n/i18n';
+import { localeOf } from '../../core/ui/dates';
 
 type Draft = string | boolean;
 
@@ -104,7 +105,7 @@ export class SettingItemView {
   protected readonly changed = computed(() => {
     const { updated_by_name: name, updated_at: at } = this.item();
     if (!at) return null;
-    const date = new Date(at).toLocaleString(this.i18n.lang() === 'mr' ? 'mr-IN' : 'en-IN', {
+    const date = new Date(at).toLocaleString(localeOf(this.i18n.lang()), {
       timeZone: 'Asia/Kolkata',
       dateStyle: 'medium',
       timeStyle: 'short',

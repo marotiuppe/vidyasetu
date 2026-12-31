@@ -32,7 +32,8 @@ export const MR_PUBLIC: Record<string, string> = {
   'public.features.notices.text':
     'संपूर्ण शाळेला किंवा निवडलेल्या गटांना सूचना प्रसिद्ध करा आणि त्या कोणी वाचल्या ते पहा.',
   'public.features.fees.title': 'शुल्क आणि पावत्या',
-  'public.features.fees.text': 'शुल्क प्रकार तयार करा, बीजके काढा, भरणा नोंदवा आणि पावत्या द्या.',
+  'public.features.fees.text':
+    'शुल्क प्रकार तयार करा, देयके तयार करा, भरणा नोंदवा आणि पावत्या द्या.',
   'public.features.portal.title': 'पालक आणि विद्यार्थी पोर्टल',
   'public.features.portal.text':
     'कुटुंबे आपल्या मुलांची उपस्थिती, सूचना आणि शुल्क थकबाकी पाहण्यासाठी साइन इन करतात.',

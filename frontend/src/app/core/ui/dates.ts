@@ -1,8 +1,11 @@
 const ZONE = 'Asia/Kolkata';
 
-/** Browser locale for the active language: Marathi uses Marathi month and day names. */
+/**
+ * Browser locale for the active language: Marathi uses Marathi month and day names, with English
+ * digits so numbers match money, receipts and admission numbers.
+ */
 export function localeOf(lang: string): string {
-  return lang === 'mr' ? 'mr-IN' : 'en-IN';
+  return lang === 'mr' ? 'mr-IN-u-nu-latn' : 'en-IN';
 }
 
 /** "02 Nov 2026, 8:51 pm" in Indian time. Returns an empty string for a missing or bad value. */
@@ -10,7 +13,7 @@ export function formatDateTime(value: string | null | undefined, lang = 'en'): s
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat(lang === 'mr' ? 'mr-IN' : 'en-IN', {
+  return new Intl.DateTimeFormat(localeOf(lang), {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: ZONE,
@@ -25,7 +28,7 @@ export function formatDate(value: string | null | undefined, lang = 'en'): strin
     ? new Date(`${value}T00:00:00+05:30`)
     : new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat(lang === 'mr' ? 'mr-IN' : 'en-IN', {
+  return new Intl.DateTimeFormat(localeOf(lang), {
     dateStyle: 'medium',
     timeZone: ZONE,
   }).format(date);

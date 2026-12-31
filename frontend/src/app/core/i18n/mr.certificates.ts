@@ -87,7 +87,7 @@ export const MR_CERTIFICATES: Record<string, string> = {
   'certificates.issue.issuedOn': 'दिल्याची तारीख',
   'certificates.issue.markLeft': 'विद्यार्थ्याला शाळा सोडलेला म्हणून नोंदवा',
   'certificates.issue.markLeftHint':
-    'विद्यार्थ्याची स्थिती स्थलांतरित किंवा सोडले होते. प्रमाणपत्र रद्द केल्यास ती पूर्ववत होते, नंतर बदलली नसल्यास.',
+    "विद्यार्थ्याची स्थिती स्थलांतरित किंवा सोडले होते. प्रमाणपत्र रद्द केल्यास ती पूर्ववत होते, नंतर बदलली नसल्यास.",
   'certificates.issue.dues': 'न भरलेली फी {amount} बाकी आहे. प्रमाणपत्रावर रक्कम छापली जात नाही.',
   'certificates.issue.allowDues': 'फी बाकी असली तरीही प्रमाणपत्र द्या',
   'certificates.issue.blockedDues': 'पुढे जाण्यासाठी वर “तरीही प्रमाणपत्र द्या” ही खूण करा.',

@@ -18,6 +18,7 @@ import { Student, StudentsApi } from '../../core/api/students.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { HOMEWORK_WRITE_ROLES } from '../../core/auth/permissions';
 import { I18n } from '../../core/i18n/i18n';
+import { localeOf } from '../../core/ui/dates';
 import { ExamBranchPicker } from '../exams/exam-branch-picker';
 import { fieldError, fieldValue } from '../exams/exam-labels';
 import { FeeLookups } from '../fees/fee-lookups';
@@ -203,7 +204,7 @@ export class HomeworkPage {
   /** Date text such as 4 Nov 2026, in the active language. */
   protected fmt(iso: string): string {
     const d = new Date(`${iso}T00:00:00`);
-    return d.toLocaleDateString(this.i18n.lang() === 'mr' ? 'mr-IN' : 'en-IN', {
+    return d.toLocaleDateString(localeOf(this.i18n.lang()), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

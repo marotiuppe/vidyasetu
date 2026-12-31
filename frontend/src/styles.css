@@ -714,6 +714,7 @@ sms-drawer .card .rows > .row:last-child {
    ============================================================ */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   max-width: 100%;
   width: fit-content;

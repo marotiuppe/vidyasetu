@@ -81,7 +81,7 @@ export const EN_EXAMS: Record<string, string> = {
 
   'exams.examList.title': 'Exams',
   'exams.examList.help':
-    'Each exam belongs to a term. Publish to show results to parents and students; lock when marks are final.',
+    "Each exam belongs to a term. Publish to show results to parents and students; lock when marks are final.",
   'exams.examList.name': 'Exam name',
   'exams.examList.term': 'Term',
   'exams.examList.max': 'Maximum marks',
@@ -103,7 +103,7 @@ export const EN_EXAMS: Record<string, string> = {
 
   'exams.grading.title': 'Grading scale',
   'exams.grading.help':
-    'Percentage bands, lowest first. Each has a grade, grade point and optional remark. One band must start at 0%.',
+    "Percentage bands, lowest first. Each has a grade, grade point and optional remark. One band must start at 0%.",
   'exams.grading.name': 'Scale name',
   'exams.grading.pass': 'Pass mark (%)',
   'exams.grading.passHelp': 'A subject below this percent is a fail.',
@@ -124,7 +124,7 @@ export const EN_EXAMS: Record<string, string> = {
 
   'exams.aspects.title': 'Aspects',
   'exams.aspects.help':
-    'Non-academic areas graded on the report card, such as activities or behaviour.',
+    "Non-academic areas graded on the report card, such as activities or behaviour.",
   'exams.aspects.section': 'Section',
   'exams.aspects.name': 'Aspect name',
   'exams.aspects.sequence': 'Order',
