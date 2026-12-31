@@ -278,6 +278,7 @@ export const EN_PRIVACY: Record<string, string> = {
   'audit.act.school.logo_uploaded': 'Logo uploaded',
   'audit.act.school.logo_deleted': 'Logo removed',
   'audit.act.school.passwords_reset': 'All passwords reset',
+  'audit.act.dashboard.viewed_as': 'Dashboard viewed',
   'audit.act.certificate.issued': 'Certificate issued',
   'audit.act.certificate.cancelled': 'Certificate cancelled',
   'audit.act.consent.recorded': 'Consent recorded',

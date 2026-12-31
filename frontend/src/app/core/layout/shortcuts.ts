@@ -11,6 +11,12 @@ export const GO_KEYS: { key: string; path: string }[] = [
   { key: 't', path: '/timetable' },
   { key: 'h', path: '/homework' },
   { key: 'l', path: '/library' },
+  { key: 'm', path: '/admissions' },
+  { key: 'p', path: '/staff' },
+  { key: 'u', path: '/users' },
+  { key: 'c', path: '/certificates' },
+  { key: 'r', path: '/results' },
+  { key: 'o', path: '/settings' },
 ];
 
 const STORAGE_KEY = 'sms-shortcuts';

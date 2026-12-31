@@ -60,7 +60,7 @@
 
 .tt-btn:hover,
 .tt-active {
-  border-color: var(--accent-ink);
+  border-color: var(--accent);
 }
 
 .tt-filled {

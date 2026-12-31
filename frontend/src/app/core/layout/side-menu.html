@@ -1,0 +1,147 @@
+<div class="rail">
+  <span class="brand-mark" [class.has-logo]="logoUrl() !== null">
+    @if (logoUrl(); as logo) {
+      <img class="school-logo" [src]="logo" [alt]="schoolName()" (error)="logoFailed.emit()" />
+    } @else {
+      <img class="product-mark" src="brand/logo-mark.svg" alt="" />
+    }
+  </span>
+
+  <ul class="modules">
+    @for (module of modules(); track module.key) {
+      <li>
+        <button
+          type="button"
+          [class]="'tile is-' + module.key"
+          [class.active]="selected() === module.key"
+          [attr.aria-label]="module.label"
+          [title]="module.label"
+          [attr.aria-pressed]="selected() === module.key"
+          (click)="choose(module.key)"
+        >
+          <span class="tile-face"><sms-icon [name]="icon(module.key)" [size]="20" /></span>
+          @if (module.key === 'communication' && unread() > 0) {
+            <span class="tile-dot"></span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+
+  <button
+    type="button"
+    class="collapse"
+    [attr.aria-label]="i18n.t(collapsed() ? 'app.shell.expand' : 'app.shell.collapse')"
+    [title]="i18n.t(collapsed() ? 'app.shell.expand' : 'app.shell.collapse')"
+    [attr.aria-expanded]="!collapsed()"
+    (click)="toggled.emit()"
+  >
+    <sms-icon [name]="collapsed() ? 'chevronsRight' : 'chevronsLeft'" [size]="18" />
+  </button>
+</div>
+
+<div class="panel">
+  <div class="school">
+    <strong>{{ schoolName() }}</strong>
+    <span>{{ roleLabel() }}</span>
+  </div>
+
+  <div class="head">
+    <span class="head-icon"><sms-icon [name]="icon(current().key)" [size]="22" /></span>
+    <div>
+      <strong>{{ current().label }}</strong>
+      <span>{{
+        i18n.t(current().all.length === 1 ? 'app.menu.screen' : 'app.menu.screens', {
+          count: current().all.length,
+        })
+      }}</span>
+    </div>
+  </div>
+
+  <nav [attr.aria-label]="i18n.t('app.shell.primaryNav')">
+    @if (favourites().length) {
+      <p class="label">{{ i18n.t('app.menu.favourites') }}</p>
+      <ul>
+        @for (screen of favourites(); track screen.path) {
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: screen }" />
+        }
+      </ul>
+    }
+    @if (current().screens.length) {
+      <p class="label">{{ i18n.t('app.menu.screensTitle') }}</p>
+      <ul>
+        @for (screen of current().screens; track screen.path) {
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: screen }" />
+        }
+      </ul>
+    }
+    @if (current().folders.length) {
+      <p class="label">{{ i18n.t('app.menu.groups') }}</p>
+      @for (folder of current().folders; track folder.path) {
+        <div class="folder">
+          <button
+            type="button"
+            class="folder-head"
+            [attr.aria-expanded]="isOpen(folder)"
+            (click)="toggleFolder(folder)"
+          >
+            <sms-icon [name]="isOpen(folder) ? 'chevronDown' : 'chevronRight'" [size]="14" />
+            <span>{{ folder.label }}</span>
+            <span class="count">{{ folder.screens.length }}</span>
+          </button>
+          @if (isOpen(folder)) {
+            <ul>
+              @for (screen of folder.screens; track screen.path) {
+                <ng-container *ngTemplateOutlet="row; context: { $implicit: screen }" />
+              }
+            </ul>
+          }
+        </div>
+      }
+    }
+  </nav>
+
+  <div class="foot">
+    <div class="private">
+      <sms-icon name="lock" [size]="14" /> {{ i18n.t('app.shell.private') }}
+    </div>
+  </div>
+</div>
+
+<ng-template #row let-screen>
+  <li class="screen">
+    <a
+      class="nav-item"
+      [routerLink]="screen.path"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{
+        paths: exact(screen.path) ? 'exact' : 'subset',
+        queryParams: 'ignored',
+        matrixParams: 'ignored',
+        fragment: 'ignored',
+      }"
+      (click)="picked.emit()"
+    >
+      <span class="bullet"></span>
+      <span class="nav-text">{{ screen.label }}</span>
+      @if (screen.unread && unread() > 0) {
+        <span
+          class="count alert"
+          [attr.aria-label]="i18n.t('app.shell.unreadCount', { count: unread() })"
+          >{{ unread() > 99 ? '99+' : unread() }}</span
+        >
+      }
+    </a>
+    <button
+      type="button"
+      class="star"
+      [class.on]="isStarred(screen.path)"
+      [attr.aria-label]="i18n.t('app.menu.star', { name: screen.label })"
+      [attr.aria-pressed]="isStarred(screen.path)"
+      (click)="toggleStar(screen.path)"
+    >
+      <sms-icon name="star" [size]="14" />
+    </button>
+  </li>
+</ng-template>

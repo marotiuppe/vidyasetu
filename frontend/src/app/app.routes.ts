@@ -127,6 +127,19 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        // Read-only dashboard of someone lower in the school.
+        path: 'overview/:role',
+        data: { title: 'Role dashboard', titleKey: 'app.view.title' },
+        canActivate: [roleGuard('school_owner', 'management', 'headmaster')],
+        loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        // The legal pages again, inside the app, for the menu.
+        path: 'legal',
+        loadComponent: () => import('./features/legal/legal-in-app').then((m) => m.LegalInApp),
+        children: LEGAL_CHILDREN,
+      },
+      {
         path: 'students',
         data: { title: 'Student records', titleKey: 'app.nav.students' },
         canActivate: [moduleGuard('students')],

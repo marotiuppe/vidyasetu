@@ -1,10 +1,11 @@
 """Response shapes for the role dashboard. `null` means the section is not for the caller's role;
 an empty list means it applies but has nothing to show."""
 
-from datetime import date
+from datetime import date, time
 
 from pydantic import BaseModel, Field
 
+from app.core.schema_types import UtcDateTime
 from app.modules.attendance.models import AttendanceStatus
 
 
@@ -75,6 +76,44 @@ class HolidayOut(BaseModel):
     name: str
 
 
+class FeeMonthOut(BaseModel):
+    month: str  # "YYYY-MM"
+    amount_paise: int
+
+
+class ActivityOut(BaseModel):
+    id: int
+    action: str
+    actor_name: str | None
+    at: UtcDateTime
+
+
+class PeriodOut(BaseModel):
+    """One of today's lessons of a teacher."""
+
+    id: int
+    start: time
+    end: time
+    subject: str
+    section: str
+
+
+class HomeworkDueOut(BaseModel):
+    id: int
+    title: str
+    subject: str
+    section: str
+    due: date
+
+
+class ViewablePersonOut(BaseModel):
+    """Someone whose dashboard the caller may open."""
+
+    id: int
+    name: str
+    branch_name: str | None
+
+
 class DashboardOut(BaseModel):
     role: str
     stats: list[StatOut] = Field(default_factory=list)
@@ -88,3 +127,7 @@ class DashboardOut(BaseModel):
     attention: list[StatOut] | None = None
     class_attendance: list[ClassAttendanceOut] | None = None
     holidays: list[HolidayOut] | None = None
+    fee_months: list[FeeMonthOut] | None = None
+    activity: list[ActivityOut] | None = None
+    periods: list[PeriodOut] | None = None
+    homework: list[HomeworkDueOut] | None = None

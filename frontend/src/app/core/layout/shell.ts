@@ -12,7 +12,8 @@ import {
   afterNextRender,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Location } from '@angular/common';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
 import { NoticesService } from '../api/notices.service';
@@ -22,30 +23,30 @@ import { SettingsService } from '../api/settings.service';
 import { AuthService } from '../auth/auth.service';
 import { I18n } from '../i18n/i18n';
 import { localeOf } from '../ui/dates';
-import { LegalLinks } from '../legal/legal-links';
 import { SiteNotice } from './site-notice';
 import { Icon } from '../ui/icon';
-import { GlobalSearch } from './global-search';
+import { GlobalSearch, ScreenLink } from './global-search';
 import { NAV_ITEMS, ROLE_LABEL_KEYS } from './nav';
+import { SideMenu } from './side-menu';
 import { GO_KEYS, isBusy, setSingleKeys, singleKeysOn } from './shortcuts';
 import { Drawer } from '../ui/drawer';
 
 const PRODUCT_NAME = 'Vidyasetu';
 const NOTICE_POLL_MS = 120_000;
+const COLLAPSED_KEY = 'sms.sidebarCollapsed';
+
+/** The choice is a per-browser convenience; storage can be blocked, then it lasts for the visit. */
+function storedCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 @Component({
   selector: 'sms-shell',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    Icon,
-    LegalLinks,
-    SiteNotice,
-    GlobalSearch,
-    Drawer,
-    NoticeBell,
-  ],
+  imports: [RouterOutlet, RouterLink, Icon, SideMenu, SiteNotice, GlobalSearch, Drawer, NoticeBell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
   styleUrl: './shell.css',
@@ -58,6 +59,7 @@ const NOTICE_POLL_MS = 120_000;
 export class Shell {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   protected readonly school = inject(SchoolService);
   private readonly notices = inject(NoticesService);
   private readonly settings = inject(SettingsService);
@@ -100,6 +102,39 @@ export class Shell {
         this.settings.isModuleOn(item.feature),
     );
   });
+
+  /** Every menu screen this user can open, for the top bar search. */
+  protected readonly screenLinks = computed<ScreenLink[]>(() =>
+    this.navItems()
+      .filter((item) => !item.soon)
+      .flatMap((item) => {
+        const label = item.labelKey ? this.i18n.t(item.labelKey) : item.label;
+        const module = this.i18n.t(item.group ? `app.nav.group.${item.group}` : 'app.nav.overview');
+        const children = (item.children ?? []).filter(
+          (c) => !c.roles || this.auth.hasRole(...c.roles),
+        );
+        if (children.length > 1) {
+          return children.map((c) => ({
+            url: c.path,
+            title: this.i18n.t(c.labelKey),
+            subtitle: `${module} · ${label}`,
+          }));
+        }
+        return [{ url: item.path, title: label, subtitle: module }];
+      }),
+  );
+
+  /** Wide screens only: the sidebar shows icons alone. */
+  protected readonly collapsed = signal(storedCollapsed());
+
+  protected toggleCollapsed(): void {
+    this.collapsed.update((on) => !on);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, this.collapsed() ? '1' : '0');
+    } catch {
+      // Storage is blocked: keep the choice for this visit only.
+    }
+  }
 
   /** The active route's breadcrumb: a translation key (`titleKey`) or the English `title`. */
   private readonly crumb = toSignal(
@@ -170,6 +205,14 @@ export class Shell {
     }),
   );
 
+  /** The history position of the first signed-in screen; "back" stops there, not at sign-in. */
+  private firstScreen = 0;
+
+  private historyPosition(): number {
+    const state = this.location.getState() as { navigationId?: number } | null;
+    return state?.navigationId ?? 1;
+  }
+
   protected toggleSingleKeys(on: boolean): void {
     this.singleKeys.set(on);
     setSingleKeys(on);
@@ -178,6 +221,14 @@ export class Shell {
   protected onShortcut(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.repeat || event.altKey || isBusy(event.target)) return;
     if (event.ctrlKey || event.metaKey) {
+      // Back to the screen before, and (with Shift) forward again. Fields are left alone above,
+      // where Ctrl+Backspace deletes a word.
+      if (event.key === 'Backspace') {
+        event.preventDefault();
+        if (event.shiftKey) this.location.forward();
+        else if (this.historyPosition() > this.firstScreen) this.location.back();
+        return;
+      }
       if (event.key.toLowerCase() !== 'k') return;
       event.preventDefault();
       this.search()?.focus();
@@ -202,6 +253,8 @@ export class Shell {
     if (key === '/') {
       event.preventDefault();
       this.search()?.focus();
+    } else if (key === 'b') {
+      this.toggleCollapsed();
     } else if (key === 'g') {
       this.goPressedAt = Date.now();
     } else if (key === 'n') {
@@ -241,7 +294,10 @@ export class Shell {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    afterNextRender(() => this.watchHeading(destroyRef));
+    afterNextRender(() => {
+      this.firstScreen = this.historyPosition();
+      this.watchHeading(destroyRef);
+    });
     effect(() => {
       this.logoUrl();
       this.logoFailed.set(false);
@@ -280,7 +336,7 @@ export class Shell {
     this.menuOpen.update((open) => !open);
     if (this.menuOpen()) {
       // Once the drawer is visible, move into it.
-      setTimeout(() => document.querySelector<HTMLElement>('#sidebar a.nav-item')?.focus(), 250);
+      setTimeout(() => document.querySelector<HTMLElement>('#sidebar .tile.active')?.focus(), 250);
     }
   }
 

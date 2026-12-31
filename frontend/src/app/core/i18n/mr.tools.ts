@@ -1,6 +1,6 @@
 /** Marathi strings for global search, the CSV import screens and shared client-side errors. */
 export const MR_TOOLS: Record<string, string> = {
-  'search.placeholder': 'विद्यार्थी, देयके, सूचना शोधा…',
+  'search.placeholder': 'पृष्ठे, विद्यार्थी, देयके शोधा…',
   'search.aria': 'पोर्टलमध्ये शोधा',
   'search.open': 'शोध उघडा',
   'search.results': 'शोध निकाल',
@@ -9,6 +9,7 @@ export const MR_TOOLS: Record<string, string> = {
   'search.none': 'निकाल सापडले नाहीत',
   'search.count.one': '1 निकाल',
   'search.count.other': '{count} निकाल',
+  'search.group.screens': 'पृष्ठे',
   'search.group.students': 'विद्यार्थी',
   'search.group.guardians': 'पालक',
   'search.group.receipts': 'पावत्या',

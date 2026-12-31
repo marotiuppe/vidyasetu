@@ -2,6 +2,7 @@ import { Role } from '../../core/auth/auth.models';
 import {
   ADMISSION_ROLES,
   BRANCH_CREATOR_ROLES,
+  CERTIFICATE_VIEW_ROLES,
   EXAM_RESULT_ROLES,
   EXAM_VIEW_ROLES,
   HOMEWORK_ROLES,
@@ -41,6 +42,12 @@ const TARGETS: Record<string, Target> = {
   '/users': { roles: USER_ADMINS },
   '/staff/leave': { roles: STAFF, feature: 'staff' },
   '/setup': { roles: SETUP_ROLES },
+  '/staff': { roles: ['school_owner', 'management', 'headmaster'], feature: 'staff' },
+  '/audit': { roles: ['school_owner', 'management'] },
+  '/admissions/new': { roles: ADMISSION_ROLES, feature: 'admissions' },
+  '/exams/marks': { roles: EXAM_VIEW_ROLES, feature: 'exams' },
+  '/certificates': { roles: CERTIFICATE_VIEW_ROLES, feature: 'extras' },
+  '/certificates/new': { roles: CERTIFICATE_VIEW_ROLES, feature: 'extras' },
   '/students': { roles: STAFF, feature: 'students' },
   '/students/new': { roles: STUDENT_WRITER_ROLES, feature: 'students' },
   '/promotion': { roles: PROMOTION_ROLES, feature: 'students' },
@@ -81,6 +88,12 @@ export const STAT_LINKS: Record<string, string> = {
   branches: '/branches',
   users: '/users',
   students: '/students',
+  teachers: '/staff',
+  classes: '/setup',
+  staff: '/staff',
+  sections: '/setup',
+  absent_today: '/attendance',
+  collected_month_paise: '/fees',
   attendance_today: '/attendance',
   staff_attendance_today: '/attendance',
   collected_today_paise: '/fees',
@@ -100,6 +113,12 @@ export const STAT_ICONS: Record<string, IconName> = {
   branches: 'building',
   users: 'user',
   students: 'users',
+  teachers: 'cap',
+  classes: 'building',
+  staff: 'idcard',
+  sections: 'dashboard',
+  absent_today: 'user',
+  collected_month_paise: 'chart',
   attendance_today: 'calendar',
   staff_attendance_today: 'idcard',
   collected_today_paise: 'wallet',
@@ -117,6 +136,7 @@ export const STAT_ICONS: Record<string, IconName> = {
 /** Stats where the value is "marked of total" and a total of 0 means nothing is marked yet. */
 export const ATTENDANCE_STATS: ReadonlySet<string> = new Set([
   'attendance_today',
+  'absent_today',
   'staff_attendance_today',
 ]);
 
@@ -126,6 +146,10 @@ export const ACTIONS: (PageLink & { query?: Record<string, string> })[] = [
   { path: '/students/new', labelKey: 'app.dash.action.student', icon: 'plus' },
   { path: '/fees', labelKey: 'app.dash.action.fee', icon: 'wallet', query: { tab: 'dues' } },
   { path: '/notices', labelKey: 'app.dash.action.notice', icon: 'megaphone', query: { new: '1' } },
+  { path: '/admissions/new', labelKey: 'app.dash.action.enquiry', icon: 'idcard' },
+  { path: '/exams/marks', labelKey: 'app.dash.action.marks', icon: 'book' },
+  { path: '/timetable', labelKey: 'app.dash.action.timetable', icon: 'calendar' },
+  { path: '/certificates/new', labelKey: 'app.dash.action.certificate', icon: 'cap' },
 ];
 
 /** Links on each child card for a parent or student. */
@@ -135,3 +159,23 @@ export const CHILD_LINKS: PageLink[] = [
   { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
   { path: '/results', labelKey: 'exams.results.nav', icon: 'chart' },
 ];
+
+/** Where to go instead when the viewer may not open the first screen. */
+export const LINK_FALLBACKS: Record<string, string> = {
+  '/timetable/my': '/timetable',
+  '/branches': '/students',
+};
+
+/** Screen behind a line of recent activity, by the first part of the audit action. */
+export const ACTIVITY_LINKS: Record<string, string> = {
+  admission: '/admissions',
+  attendance: '/attendance',
+  staff_attendance: '/attendance',
+  certificate: '/certificates',
+  exam: '/exams',
+  fee: '/fees',
+  leave: '/staff/leave',
+  notice: '/notices',
+  student: '/students',
+  user: '/users',
+};

@@ -121,3 +121,10 @@ export const LIBRARY_CATALOGUE_ROLES: Role[] = [
 ];
 /** Own library loans: staff members (the school owner is not staff), students and parents. */
 export const LIBRARY_MY_LOAN_ROLES: Role[] = [...STAFF_MEMBER_ROLES, 'parent', 'student'];
+
+/** Whose dashboards a role may open (read-only). Mirrors the backend's rule. */
+export const DASHBOARD_VIEWS: Partial<Record<Role, Role[]>> = {
+  school_owner: ['management', 'headmaster', 'teacher', 'accountant', 'clerk', 'parent', 'student'],
+  management: ['headmaster', 'teacher', 'accountant', 'clerk', 'parent', 'student'],
+  headmaster: ['teacher', 'accountant', 'clerk', 'parent', 'student'],
+};

@@ -1,0 +1,284 @@
+/*
+ * The look of the dashboard: white cards on the warm page, colour only as an accent.
+ * Accents reuse the menu's module colours, so a shortcut and its module read as one thing.
+ * Loaded last, so it settles over the layout sheets.
+ */
+
+/* ---------- Cards ---------- */
+.card,
+.ring-card,
+.action {
+  border: 1px solid color-mix(in srgb, var(--forest) 9%, transparent);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--forest) 5%, transparent),
+    0 8px 24px color-mix(in srgb, var(--forest) 5%, transparent);
+}
+
+.card,
+.ring-card {
+  border-radius: var(--radius-lg);
+}
+
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 750;
+  letter-spacing: -0.2px;
+}
+
+.card-head a.btn {
+  color: var(--green);
+  font-weight: 700;
+  background: transparent;
+  border-color: transparent;
+}
+
+.card-head a.btn:hover {
+  background: var(--surface-tint);
+}
+
+.tap {
+  transition:
+    box-shadow 0.18s,
+    background-color 0.18s;
+}
+
+/* ---------- Shortcuts ---------- */
+.action {
+  --tone: var(--module-admin);
+}
+
+.action[data-path='/attendance'],
+.action[data-path='/exams/marks'],
+.action[data-path='/timetable'] {
+  --tone: var(--module-academics);
+}
+
+.action[data-path='/students/new'],
+.action[data-path='/admissions/new'] {
+  --tone: var(--module-people);
+}
+
+.action[data-path='/fees'] {
+  --tone: var(--module-finance);
+}
+
+.action[data-path='/notices'] {
+  --tone: var(--module-communication);
+}
+
+.action[data-path='/certificates/new'] {
+  --tone: var(--module-campus);
+}
+
+.action-icon {
+  width: 38px;
+  height: 38px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, var(--surface));
+  border-radius: var(--radius-md);
+  transition:
+    color 0.18s,
+    background-color 0.18s;
+}
+
+.action:hover {
+  border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+.action:hover .action-icon {
+  color: var(--primary-ink);
+  background: var(--tone);
+}
+
+/* ---------- Figures: one panel, a colour mark for each kind ---------- */
+.stats {
+  gap: 0;
+  background: var(--surface);
+}
+
+.stat {
+  --tone: var(--module-people);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  box-shadow: 1px 0 0 color-mix(in srgb, var(--forest) 8%, transparent);
+}
+
+.stat[data-key='classes'],
+.stat[data-key='sections'],
+.stat[data-key='my_sections'],
+.stat[data-key='my_periods_today'],
+.stat[data-key='my_homework'] {
+  --tone: var(--module-academics);
+}
+
+.stat[data-key='absent_today'],
+.stat[data-key='sections_unmarked'] {
+  --tone: var(--module-communication);
+}
+
+.stat[data-key$='_paise'],
+.stat[data-key='overdue_invoices'] {
+  --tone: var(--module-finance);
+}
+
+.stat-label::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: var(--space-2);
+  background: var(--tone);
+  border-radius: 50%;
+  content: '';
+}
+
+.stat-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+/* ---------- Rings ---------- */
+.ring-card,
+.ring-card.is-staff,
+.ring-card.is-fees {
+  --tone: var(--green);
+  color: var(--text);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--tone) 9%, var(--surface)) 0%,
+    var(--surface) 55%
+  );
+}
+
+.ring-card.is-staff {
+  --tone: var(--module-academics);
+}
+
+.ring-card.is-fees {
+  --tone: var(--module-communication);
+}
+
+.ring-track {
+  stroke: color-mix(in srgb, var(--tone) 14%, var(--surface));
+}
+
+.ring-value {
+  stroke: var(--tone);
+}
+
+.ring strong {
+  color: var(--text);
+}
+
+.ring-card dl > div {
+  background: color-mix(in srgb, var(--tone) 7%, var(--surface));
+}
+
+.ring-card dt,
+.ring-card p {
+  color: var(--text-soft);
+}
+
+.ring-link {
+  color: var(--tone);
+  text-decoration: none;
+}
+
+.ring-link:hover {
+  text-decoration: underline;
+}
+
+.ring-card a:focus-visible {
+  outline-color: var(--focus);
+}
+
+/* ---------- Charts and meters ---------- */
+.area {
+  fill: color-mix(in srgb, var(--green) 14%, transparent);
+}
+
+.stroke {
+  stroke-width: 2.5;
+}
+
+.plot li {
+  background: var(--surface);
+  border: 2px solid var(--green);
+}
+
+.bar {
+  background: linear-gradient(var(--module-finance), var(--green));
+  border-radius: var(--radius) var(--radius) var(--radius-xs) var(--radius-xs);
+}
+
+.bar-value {
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.meter {
+  height: 8px;
+  background: color-mix(in srgb, var(--green) 12%, var(--surface));
+}
+
+.meter span {
+  background: linear-gradient(90deg, var(--green), var(--module-finance));
+}
+
+.meter.is-low span {
+  background: var(--danger);
+}
+
+/* ---------- Lists ---------- */
+.rows .row {
+  flex-wrap: nowrap;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius);
+}
+
+.rows .row:last-child {
+  border-bottom: 0;
+}
+
+.rows .row:hover {
+  background: color-mix(in srgb, var(--green) 6%, transparent);
+}
+
+.rows .row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rows .amount {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Recent activity reads as a timeline. */
+[aria-labelledby='activity-title'] .row-main {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+
+[aria-labelledby='activity-title'] .row-main::before {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--green);
+  border-radius: 50%;
+  content: '';
+}
+
+.attention strong {
+  color: var(--amber);
+}
+
+@media (max-width: 639px) {
+  .stat {
+    padding: var(--space-3);
+  }
+
+  .stat-value {
+    font-size: 1.15rem;
+  }
+}

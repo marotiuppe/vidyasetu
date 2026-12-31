@@ -1,82 +1,19 @@
-<div class="app" [class.menu-open]="menuOpen()">
+<div class="app" [class.menu-open]="menuOpen()" [class.collapsed]="collapsed()">
   <a class="skip-link" href="#main-content" (click)="skipToContent($event)">
     {{ i18n.t('app.shell.skip') }}
   </a>
   <aside class="sidebar" id="sidebar" [attr.aria-label]="i18n.t('app.shell.mainNav')">
-    <div class="brand">
-      <span class="brand-mark" [class.has-logo]="showSchoolLogo()">
-        @if (showSchoolLogo()) {
-          <img
-            class="school-logo"
-            [src]="logoUrl()"
-            [alt]="schoolName()"
-            (error)="logoFailed.set(true)"
-          />
-        } @else {
-          <img class="product-mark" src="brand/logo-mark.svg" alt="" />
-        }
-      </span>
-      <div>
-        <div class="brand-name">{{ schoolName() }}</div>
-        <div class="brand-sub">{{ roleLabel() }}</div>
-      </div>
-    </div>
-
-    <p class="nav-label">{{ i18n.t('app.shell.workspace') }}</p>
-    <nav [attr.aria-label]="i18n.t('app.shell.primaryNav')">
-      <ul class="nav">
-        @for (item of navItems(); track item.path) {
-          <li>
-            @if (item.soon) {
-              <span class="nav-item disabled" aria-disabled="true">
-                <sms-icon [name]="item.icon" [size]="17" />
-                <span class="nav-text">{{
-                  item.labelKey ? i18n.t(item.labelKey) : item.label
-                }}</span>
-                <span class="soon">{{ i18n.t('app.shell.soon') }}</span>
-              </span>
-            } @else {
-              <a
-                class="nav-item"
-                [routerLink]="item.path"
-                routerLinkActive="active"
-                [routerLinkActiveOptions]="{ exact: item.path === '/' }"
-                (click)="closeOverlays()"
-              >
-                <sms-icon [name]="item.icon" [size]="17" />
-                <span class="nav-text">{{
-                  item.labelKey ? i18n.t(item.labelKey) : item.label
-                }}</span>
-                @if (item.unreadBadge && unread() > 0) {
-                  <span
-                    class="count"
-                    [attr.aria-label]="i18n.t('app.shell.unreadCount', { count: unread() })"
-                    >{{ unread() > 99 ? '99+' : unread() }}</span
-                  >
-                }
-              </a>
-            }
-          </li>
-        }
-      </ul>
-    </nav>
-
-    <div class="sidebar-foot">
-      <div class="tagline">
-        <sms-icon name="cap" [size]="18" />
-        <strong>{{ i18n.t('app.shell.tagline1') }}<br />{{ i18n.t('app.shell.tagline2') }}</strong>
-        {{ i18n.t('app.shell.tagline3') }}
-        @if (year(); as y) {
-          <br />{{ i18n.t('app.shell.academicYear', { year: y }) }}
-        }
-      </div>
-      <div class="private">
-        <sms-icon name="lock" [size]="14" /> {{ i18n.t('app.shell.private') }} <i class="dot"></i>
-      </div>
-      <div class="legal-menu">
-        <sms-legal-links variant="disclosure" [schoolCode]="school.code()" />
-      </div>
-    </div>
+    <sms-side-menu
+      [items]="navItems()"
+      [collapsed]="collapsed()"
+      [schoolName]="schoolName()"
+      [roleLabel]="roleLabel()"
+      [logoUrl]="showSchoolLogo() ? logoUrl() : null"
+      [unread]="unread()"
+      (toggled)="toggleCollapsed()"
+      (picked)="closeOverlays()"
+      (logoFailed)="logoFailed.set(true)"
+    />
   </aside>
 
   <button
@@ -118,7 +55,17 @@
 
       <div class="spacer"></div>
 
-      <sms-global-search />
+      <sms-global-search [screens]="screenLinks()" />
+
+      <button
+        type="button"
+        class="icon-btn keys-btn"
+        [attr.aria-label]="i18n.t('app.keys.title')"
+        [title]="i18n.t('app.keys.title') + ' (?)'"
+        (click)="helpOpen.set(true)"
+      >
+        <sms-icon name="keyboard" [size]="18" />
+      </button>
 
       <span class="divider"></span>
 
@@ -159,6 +106,9 @@
               <a role="menuitem" routerLink="/account">
                 <sms-icon name="lock" [size]="16" /> {{ i18n.t('app.shell.changePassword') }}
               </a>
+              <button type="button" role="menuitem" (click)="helpOpen.set(true)">
+                <sms-icon name="key" [size]="16" /> {{ i18n.t('app.keys.title') }}
+              </button>
               <button type="button" role="menuitem" (click)="auth.logout()">
                 <sms-icon name="logout" [size]="16" /> {{ i18n.t('app.shell.signOut') }}
               </button>
@@ -192,6 +142,12 @@
       </div>
       <router-outlet />
     </main>
+
+    <footer class="tagline">
+      <sms-icon name="cap" [size]="16" />
+      <strong>{{ i18n.t('app.shell.tagline1') }} {{ i18n.t('app.shell.tagline2') }}</strong>
+      <span>{{ i18n.t('app.shell.tagline3') }}</span>
+    </footer>
   </div>
 
   @if (helpOpen()) {
@@ -201,6 +157,18 @@
         <div>
           <dt><kbd>/</kbd> <kbd>Ctrl</kbd> <kbd>K</kbd></dt>
           <dd>{{ i18n.t('app.keys.search') }}</dd>
+        </div>
+        <div>
+          <dt><kbd>Ctrl</kbd> <kbd>Backspace</kbd></dt>
+          <dd>{{ i18n.t('app.keys.back') }}</dd>
+        </div>
+        <div>
+          <dt><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Backspace</kbd></dt>
+          <dd>{{ i18n.t('app.keys.forward') }}</dd>
+        </div>
+        <div>
+          <dt><kbd>b</kbd></dt>
+          <dd>{{ i18n.t('app.keys.sidebar') }}</dd>
         </div>
         <div>
           <dt><kbd>n</kbd></dt>

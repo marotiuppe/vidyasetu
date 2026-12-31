@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -79,6 +79,45 @@ export interface DashboardHoliday {
   name: string;
 }
 
+export interface DashboardFeeMonth {
+  /** "YYYY-MM" */
+  month: string;
+  amount_paise: number;
+}
+
+export interface DashboardActivity {
+  id: number;
+  /** Audit action name; its label is `audit.act.<action>`. */
+  action: string;
+  actor_name: string | null;
+  /** ISO date and time */
+  at: string;
+}
+
+export interface DashboardPeriod {
+  id: number;
+  /** "HH:MM:SS" */
+  start: string;
+  end: string;
+  subject: string;
+  section: string;
+}
+
+export interface DashboardHomework {
+  id: number;
+  title: string;
+  subject: string;
+  section: string;
+  /** ISO date */
+  due: string;
+}
+
+export interface ViewablePerson {
+  id: number;
+  name: string;
+  branch_name: string | null;
+}
+
 /** Home page data for the signed-in role. A list that is `null` does not apply to the role; `[]` means empty. */
 export interface DashboardData {
   role: string;
@@ -93,13 +132,26 @@ export interface DashboardData {
   attention: DashboardStat[] | null;
   class_attendance: DashboardClass[] | null;
   holidays: DashboardHoliday[] | null;
+  fee_months: DashboardFeeMonth[] | null;
+  activity: DashboardActivity[] | null;
+  periods: DashboardPeriod[] | null;
+  homework: DashboardHomework[] | null;
 }
 
 @Injectable({ providedIn: 'root' })
 export class DashboardApi {
   private readonly http = inject(HttpClient);
 
-  get(): Observable<DashboardData> {
-    return this.http.get<DashboardData>(API);
+  /** The own dashboard, or with `view` that of someone lower in the school (read-only). */
+  get(view?: { role: string; userId: number }): Observable<DashboardData> {
+    const params = view
+      ? new HttpParams().set('view', view.role).set('user_id', view.userId)
+      : undefined;
+    return this.http.get<DashboardData>(API, { params });
+  }
+
+  people(role: string, q = ''): Observable<ViewablePerson[]> {
+    const params = new HttpParams().set('view', role).set('q', q);
+    return this.http.get<ViewablePerson[]>(`${API}/people`, { params });
   }
 }

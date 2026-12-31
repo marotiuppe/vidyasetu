@@ -267,6 +267,7 @@ export const MR_PRIVACY: Record<string, string> = {
   'audit.act.school.logo_uploaded': 'लोगो अपलोड केला',
   'audit.act.school.logo_deleted': 'लोगो काढला',
   'audit.act.school.passwords_reset': 'सर्व पासवर्ड रीसेट',
+  'audit.act.dashboard.viewed_as': 'डॅशबोर्ड पाहिले',
   'audit.act.certificate.issued': 'प्रमाणपत्र दिले',
   'audit.act.certificate.cancelled': 'प्रमाणपत्र रद्द',
   'audit.act.consent.recorded': 'संमती नोंदवली',

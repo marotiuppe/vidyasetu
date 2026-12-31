@@ -1,7 +1,7 @@
 /** English strings for global search, the CSV import screens and shared client-side errors. */
 export const EN_TOOLS: Record<string, string> = {
   // Global search (top bar)
-  'search.placeholder': 'Search students, invoices, notices…',
+  'search.placeholder': 'Search screens, students, invoices…',
   'search.aria': 'Search the portal',
   'search.open': 'Open search',
   'search.results': 'Search results',
@@ -10,6 +10,7 @@ export const EN_TOOLS: Record<string, string> = {
   'search.none': 'No results',
   'search.count.one': '1 result',
   'search.count.other': '{count} results',
+  'search.group.screens': 'Screens',
   'search.group.students': 'Students',
   'search.group.guardians': 'Parents and guardians',
   'search.group.receipts': 'Receipts',

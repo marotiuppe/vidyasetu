@@ -1,0 +1,419 @@
+:host {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  height: 100%;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.is-top {
+  --module: var(--module-top);
+}
+
+.is-people {
+  --module: var(--module-people);
+}
+
+.is-academics {
+  --module: var(--module-academics);
+}
+
+.is-finance {
+  --module: var(--module-finance);
+}
+
+.is-communication {
+  --module: var(--module-communication);
+}
+
+.is-campus {
+  --module: var(--module-campus);
+}
+
+.is-admin {
+  --module: var(--module-admin);
+}
+
+.is-account {
+  --module: var(--module-account);
+}
+
+.is-legal {
+  --module: var(--module-legal);
+}
+
+/* ---------- Rail ---------- */
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-3) 0;
+  background: var(--sidebar-bg);
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 47px;
+  flex: none;
+  background: var(--sidebar-bg-soft);
+  border-radius: 13px 13px 20px 20px;
+  overflow: hidden;
+}
+
+.brand-mark.has-logo {
+  background: var(--surface);
+}
+
+.school-logo {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-1);
+  object-fit: contain;
+}
+
+.product-mark {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modules {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 0;
+  /* Room for the active ring and the hover lift, which the scroll box would otherwise cut off. */
+  padding-block: var(--space-2);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 2px 0;
+  color: var(--primary-ink);
+  background: transparent;
+  border: 0;
+}
+
+.tile-face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--module);
+  border: 1px solid color-mix(in srgb, var(--primary-ink) 30%, transparent);
+  border-radius: var(--radius-md);
+  transition: transform 0.15s;
+}
+
+.tile:hover .tile-face {
+  transform: translateY(-2px);
+}
+
+.tile.active .tile-face {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lime) 35%, transparent);
+}
+
+.tile.active::before {
+  position: absolute;
+  inset-block: var(--space-2);
+  left: 0;
+  width: 4px;
+  background: var(--lime);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  content: '';
+}
+
+.tile-dot {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  width: 10px;
+  height: 10px;
+  background: var(--danger);
+  border: 2px solid var(--sidebar-bg);
+  border-radius: 50%;
+}
+
+.collapse {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  color: var(--sidebar-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.collapse:hover {
+  color: var(--primary-ink);
+  background: color-mix(in srgb, var(--primary-ink) 7%, transparent);
+}
+
+/* ---------- Panel ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  color: var(--text);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.school {
+  display: grid;
+  gap: 2px;
+}
+
+.school strong {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.school span {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: var(--radius-md);
+}
+
+.head-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: color-mix(in srgb, var(--primary-ink) 18%, transparent);
+  border-radius: var(--radius);
+}
+
+.head div {
+  display: grid;
+}
+
+.head strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.head span {
+  font-size: 0.7rem;
+}
+
+.label {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.screen {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+}
+
+.screen:hover {
+  background: var(--surface-tint);
+}
+
+.screen:has(.active) {
+  background: var(--accent);
+}
+
+.screen:has(.active) .star {
+  color: var(--accent-ink);
+}
+
+.nav-item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.8rem;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+
+.nav-item.active {
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.bullet {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--border-strong);
+  border-radius: 50%;
+}
+
+.nav-item.active .bullet {
+  background: var(--accent-ink);
+}
+
+.nav-text {
+  flex: 1;
+}
+
+.star {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  opacity: 0;
+}
+
+.screen:hover .star,
+.star:focus-visible,
+.star.on {
+  opacity: 1;
+}
+
+.star.on {
+  color: var(--amber);
+}
+
+.star.on ::ng-deep path {
+  fill: currentcolor;
+}
+
+.folder {
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.folder ul {
+  padding: 0 var(--space-1) var(--space-1);
+}
+
+.folder-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: start;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+}
+
+.folder-head span:first-of-type {
+  flex: 1;
+}
+
+.count {
+  min-width: 22px;
+  padding: 1px var(--space-2);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-align: center;
+  background: var(--surface-tint);
+  border-radius: var(--radius);
+}
+
+.count.alert {
+  color: var(--primary-ink);
+  background: var(--danger);
+}
+
+.foot {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  font-size: 0.65rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+.private {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Fingers need the full 44px; touch screens cannot hover, so stars always show. */
+@media (pointer: coarse), (max-width: 1023px) {
+  .nav-item,
+  .folder-head {
+    min-height: 44px;
+  }
+
+  .star {
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+  }
+
+  .collapse {
+    height: 44px;
+  }
+}
+
+/* The rail alone, on wide screens. Below 1024px the menu is a drawer and stays full. */
+@media (min-width: 1024px) {
+  :host(.collapsed) {
+    grid-template-columns: var(--rail-width);
+  }
+
+  :host(.collapsed) .panel {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .collapse {
+    display: none;
+  }
+}

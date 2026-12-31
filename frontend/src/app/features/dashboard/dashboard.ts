@@ -3,12 +3,15 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Subscription, map } from 'rxjs';
 
 import { apiErrorMessage } from '../../core/api/api-error';
 import {
@@ -16,20 +19,23 @@ import {
   DashboardData,
   DashboardStat,
   TodayStatus,
+  ViewablePerson,
 } from '../../core/api/dashboard.api';
 import { Notice, NoticesApi } from '../../core/api/notices.api';
 import { SettingsService } from '../../core/api/settings.service';
 import { Role } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18n } from '../../core/i18n/i18n';
-import { formatDate, localeOf } from '../../core/ui/dates';
+import { formatDate, formatDateTime, localeOf } from '../../core/ui/dates';
 import { Icon, IconName } from '../../core/ui/icon';
 import { formatPaise } from '../../core/ui/money';
 import { relativeDateText } from '../notices/notice-labels';
 import {
   ACTIONS,
+  ACTIVITY_LINKS,
   ATTENDANCE_STATS,
   CHILD_LINKS,
+  LINK_FALLBACKS,
   PageLink,
   STAT_ICONS,
   STAT_LINKS,
@@ -61,7 +67,12 @@ interface RingCard {
   imports: [Icon, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css',
+  styleUrls: [
+    './dashboard.css',
+    './dashboard-fee-months.css',
+    './dashboard-summary.css',
+    './dashboard-theme.css',
+  ],
 })
 export class Dashboard {
   private readonly auth = inject(AuthService);
@@ -81,8 +92,35 @@ export class Dashboard {
     }),
   );
 
-  protected readonly role = computed<Role | undefined>(() => this.auth.user()?.role);
-  protected readonly showNotices = !this.auth.hasRole('super_admin');
+  /** Set on `/overview/:role`: the page shows someone else's dashboard, read-only. */
+  protected readonly view = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('role') as Role | null)),
+    { initialValue: null },
+  );
+  protected readonly people = signal<ViewablePerson[] | null>(null);
+  protected readonly person = signal<number | null>(null);
+
+  /** The branches those people belong to; a choice is offered only when there are several. */
+  protected readonly branches = computed(() =>
+    [...new Set((this.people() ?? []).map((p) => p.branch_name ?? ''))].sort((a, b) =>
+      a.localeCompare(b),
+    ),
+  );
+  /** Follows the chosen person, so there is one choice to keep, not two. */
+  protected readonly branch = computed(
+    () => (this.people() ?? []).find((p) => p.id === this.person())?.branch_name ?? '',
+  );
+  protected readonly branchPeople = computed(() =>
+    (this.people() ?? []).filter((p) => (p.branch_name ?? '') === this.branch()),
+  );
+
+  /** Whose dashboard is on screen. */
+  protected readonly role = computed<Role | undefined>(() => this.view() ?? this.auth.user()?.role);
+  /** Notices are the signed-in user's own, so they stay off another person's dashboard. */
+  protected readonly showNotices = computed(
+    () => this.view() === null && !this.auth.hasRole('super_admin'),
+  );
+  private request?: Subscription;
   protected readonly latest = signal<Notice[] | null>(null);
 
   protected readonly loading = signal(true);
@@ -93,6 +131,8 @@ export class Dashboard {
     (this.data()?.stats ?? []).map((stat) => this.statView(stat)),
   );
   protected readonly actions = computed(() => {
+    // Shortcuts start work, so another person's dashboard has none.
+    if (this.view() !== null) return [];
     const role = this.role();
     // Only roles that may post get the notice button; only office roles collect fees.
     const posts: Role[] = ['school_owner', 'management', 'headmaster', 'teacher'];
@@ -161,6 +201,10 @@ export class Dashboard {
   protected readonly stats = computed(() => {
     const shown = new Set((this.data()?.attention ?? []).map((s) => s.key));
     shown.add('attendance_today').add('staff_attendance_today');
+    // A count of nothing to fix is not worth a card.
+    if (!this.data()?.stats.some((s) => s.key === 'not_enrolled' && s.value > 0)) {
+      if (this.role() !== 'clerk') shown.add('not_enrolled');
+    }
     return this.allStats().filter((s) => !shown.has(s.key));
   });
   /** Points of the trend line in a 100 x 100 box. */
@@ -195,27 +239,112 @@ export class Dashboard {
       };
     }),
   );
+  /** Fees received per month, as bars scaled to the best month. */
+  protected readonly feeMonths = computed(() => {
+    const months = this.data()?.fee_months ?? [];
+    const top = Math.max(...months.map((m) => m.amount_paise), 0);
+    const locale = localeOf(this.i18n.lang());
+    const short = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'INR',
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    });
+    return months.map((m) => {
+      const day = new Date(`${m.month}-01T00:00:00`);
+      return {
+        month: m.month,
+        height: top ? (m.amount_paise * 100) / top : 0,
+        short: short.format(m.amount_paise / 100),
+        name: day.toLocaleDateString(locale, { month: 'short' }),
+        label: `${day.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}: ${formatPaise(m.amount_paise)}`,
+      };
+    });
+  });
+  protected readonly hasFeeMonths = computed(() => this.feeMonths().some((m) => m.height > 0));
   protected readonly childLinks = computed<PageLink[]>(() =>
     CHILD_LINKS.filter((link) => this.can(link.path)),
   );
 
   constructor() {
-    this.loadDashboard();
-    if (this.showNotices) {
-      this.noticesApi.list({ page_size: 3 }).subscribe({
-        next: (page) => this.latest.set(page.items),
-        error: () => this.latest.set([]),
-      });
-    }
+    effect(() => {
+      const view = this.view();
+      untracked(() => this.open(view));
+    });
   }
 
   protected retry(): void {
+    this.open(this.view(), this.person());
+  }
+
+  /** Opens the first person of the branch. */
+  protected chooseBranch(name: string): void {
+    const first = (this.people() ?? []).find((p) => (p.branch_name ?? '') === name);
+    if (first && name !== this.branch()) this.choosePerson(first.id);
+  }
+
+  protected choosePerson(id: number): void {
+    this.person.set(id);
     this.loadDashboard();
+  }
+
+  /** The own dashboard, or a lower role's: first the people, then the chosen one's figures. */
+  private open(view: Role | null, keep: number | null = null): void {
+    this.request?.unsubscribe();
+    this.data.set(null);
+    this.people.set(null);
+    this.person.set(keep);
+    this.latest.set(null);
+    if (view === null) {
+      this.loadDashboard();
+      if (this.showNotices()) {
+        this.noticesApi.list({ page_size: 3 }).subscribe({
+          next: (page) => this.latest.set(page.items),
+          error: () => this.latest.set([]),
+        });
+      }
+      return;
+    }
+    this.loading.set(true);
+    this.error.set(null);
+    this.request = this.api
+      .people(view)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (people) => {
+          this.people.set(people);
+          this.person.set(keep ?? people[0]?.id ?? null);
+          if (this.person() === null) this.loading.set(false);
+          else this.loadDashboard();
+        },
+        error: (err: unknown) => {
+          this.error.set(apiErrorMessage(err));
+          this.loading.set(false);
+        },
+      });
   }
 
   /** Whether the signed-in role may open this screen (role and module switch). */
   protected can(path: string): boolean {
-    return canOpen(path, this.role(), (feature) => this.settings.isModuleOn(feature));
+    // Always the signed-in user's own rights, also on another person's dashboard.
+    return canOpen(path, this.auth.user()?.role, (feature) => this.settings.isModuleOn(feature));
+  }
+
+  /** The address a card opens, or null when the viewer has no screen for it. */
+  protected go(path: string | undefined, id?: number): string | null {
+    if (path === undefined) return null;
+    if (this.can(path)) return id === undefined ? path : `${path}/${id}`;
+    const other = LINK_FALLBACKS[path];
+    return other !== undefined && this.can(other) ? other : null;
+  }
+
+  protected activityPath(action: string): string | undefined {
+    return ACTIVITY_LINKS[action.split('.')[0]];
+  }
+
+  /** "09:00 – 09:40" */
+  protected times(start: string, end: string): string {
+    return `${start.slice(0, 5)} – ${end.slice(0, 5)}`;
   }
 
   protected relativeDate(value: string): string {
@@ -240,6 +369,10 @@ export class Dashboard {
     return value === null ? '—' : `${this.num(value, 1)}%`;
   }
 
+  protected dateTime(value: string): string {
+    return formatDateTime(value, this.i18n.lang());
+  }
+
   protected statusText(status: TodayStatus | null): string {
     return this.i18n.t(`app.dash.status.${status ?? 'notMarked'}`);
   }
@@ -260,8 +393,11 @@ export class Dashboard {
   private loadDashboard(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.api
-      .get()
+    this.request?.unsubscribe();
+    const view = this.view();
+    const userId = this.person();
+    this.request = this.api
+      .get(view !== null && userId !== null ? { role: view, userId } : undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {
@@ -279,8 +415,7 @@ export class Dashboard {
     const labelKey = `app.dash.stat.${stat.key}`;
     const translated = this.i18n.t(labelKey);
     const label = translated === labelKey ? stat.key.replace(/_/g, ' ') : translated;
-    const path = STAT_LINKS[stat.key];
-    const link = path !== undefined && this.can(path) ? path : null;
+    const link = this.go(STAT_LINKS[stat.key]);
     const icon = STAT_ICONS[stat.key] ?? 'dashboard';
 
     if (ATTENDANCE_STATS.has(stat.key) && stat.total === 0) {

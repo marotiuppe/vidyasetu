@@ -4,6 +4,7 @@ import {
   ElementRef,
   computed,
   inject,
+  input as componentInput,
   signal,
   viewChild,
 } from '@angular/core';
@@ -19,8 +20,17 @@ import { Icon } from '../ui/icon';
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
 const LIMIT_PER_GROUP = 5;
+const SCREEN_LIMIT = 6;
 const LISTBOX_ID = 'global-search-listbox';
 const INPUT_ID = 'global-search-input';
+
+/** A menu screen the user can open; matched here, without asking the server. */
+export interface ScreenLink {
+  url: string;
+  title: string;
+  /** The module (and folder) the screen sits under. */
+  subtitle: string;
+}
 
 interface ViewItem {
   item: SearchItem;
@@ -39,7 +49,7 @@ function isAppRoute(url: string): boolean {
 }
 
 /**
- * Search box in the top bar. Results are grouped by kind and the combobox works with the keyboard:
+ * Search box in the top bar, for menu screens and records. Results are grouped by kind and the combobox works with the keyboard:
  * arrows move, Enter opens, Escape closes.
  */
 @Component({
@@ -55,6 +65,8 @@ export class GlobalSearch {
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly i18n = inject(I18n);
+
+  readonly screens = componentInput<ScreenLink[]>([]);
 
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly typed = new Subject<string>();
@@ -72,8 +84,23 @@ export class GlobalSearch {
   /** Below the tablet width the field is hidden until the search button opens it. */
   protected readonly mobileOpen = signal(false);
 
+  private readonly screenHits = computed<SearchItem[]>(() => {
+    const needle = this.query().trim().toLocaleLowerCase();
+    if (needle.length < MIN_CHARS) return [];
+    return this.screens()
+      .filter((s) => `${s.title} ${s.subtitle}`.toLocaleLowerCase().includes(needle))
+      .slice(0, SCREEN_LIMIT)
+      .map((s) => ({ id: s.url, ...s }));
+  });
+
+  /** Screens first, then the records the server found. */
+  private readonly results = computed(() => {
+    const screens = this.screenHits();
+    return screens.length ? [{ type: 'screens', items: screens }, ...this.groups()] : this.groups();
+  });
+
   protected readonly count = computed(() =>
-    this.groups().reduce((sum, g) => sum + g.items.length, 0),
+    this.results().reduce((sum, g) => sum + g.items.length, 0),
   );
   protected readonly tooShort = computed(
     () => this.query().trim().length > 0 && this.query().trim().length < MIN_CHARS,
@@ -88,7 +115,7 @@ export class GlobalSearch {
   /** Groups with a running index per hit, so the active option can be found by number. */
   protected readonly view = computed<ViewGroup[]>(() => {
     let index = 0;
-    return this.groups().map((g) => ({
+    return this.results().map((g) => ({
       type: g.type,
       label: this.i18n.server('search.group', g.type, g.type),
       items: g.items.map((item) => ({ item, index: index++ })),
@@ -148,6 +175,7 @@ export class GlobalSearch {
     const value = (event.target as HTMLInputElement).value;
     this.query.set(value);
     this.open.set(true);
+    this.active.set(-1);
     this.typed.next(value);
   }
 
@@ -234,7 +262,7 @@ export class GlobalSearch {
   private itemAt(index: number): SearchItem | null {
     if (index < 0) return null;
     let i = 0;
-    for (const g of this.groups()) {
+    for (const g of this.results()) {
       for (const item of g.items) {
         if (i++ === index) return item;
       }

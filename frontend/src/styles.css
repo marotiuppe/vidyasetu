@@ -15,8 +15,8 @@
   --sidebar-text: #b6ccbf;
   --sidebar-muted: #a9c1b4;
   --sidebar-label: #9fbcad;
-  --accent: var(--lime); /* active nav item, highlights */
-  --accent-ink: var(--forest);
+  --accent: var(--green); /* selected tab and menu item */
+  --accent-ink: var(--primary-ink);
   --primary: var(--forest);
   --primary-hover: #2a5949;
   --primary-ink: #ffffff;
@@ -63,7 +63,18 @@
   --shadow: 0 12px 40px #183e3510;
 
   /* Layout */
-  --sidebar-width: 238px;
+  --sidebar-width: 316px;
+  --rail-width: 76px;
+  /* Module tiles in the menu rail; white icons stay above 3:1 on each. */
+  --module-top: #4f62b5;
+  --module-people: #1f7a8c;
+  --module-academics: #6a4fbf;
+  --module-finance: #23804d;
+  --module-communication: #a95f2c;
+  --module-campus: #8d631d;
+  --module-admin: #4d6272;
+  --module-account: #6b5b7b;
+  --module-legal: #5f6b4e;
   --topbar-height: 83px;
   --page-max: 1600px;
   --page-pad-x: 38px;
@@ -830,8 +841,8 @@ sms-drawer .card .rows > .row:last-child {
   gap: var(--space-3);
   margin-bottom: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  color: var(--text);
-  background: var(--accent);
+  color: var(--forest);
+  background: var(--lime);
   border-radius: var(--radius-md);
 }
 
@@ -1024,7 +1035,8 @@ sms-drawer .card .rows > .row:last-child {
 
 .keys dt {
   flex: none;
-  width: 110px;
+  width: 190px;
+  white-space: nowrap;
 }
 
 .keys dd {

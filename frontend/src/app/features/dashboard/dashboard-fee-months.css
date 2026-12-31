@@ -1,0 +1,40 @@
+/* Fees received per month, as bars. */
+/* ---------- Fees by month ---------- */
+.bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.bar-value,
+.bar-name {
+  font-size: 0.65rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 44px;
+  height: 140px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.bar {
+  width: 100%;
+  background: var(--green);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}

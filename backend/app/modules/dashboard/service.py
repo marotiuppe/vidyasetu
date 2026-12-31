@@ -20,9 +20,11 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import case, distinct, func, select
+from fastapi import status
+from sqlalchemy import case, distinct, false, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import ApiError
 from app.core.tenant import (
     scope_admissions,
     scope_branches,
@@ -44,20 +46,27 @@ from app.modules.attendance.models import (
     StaffStatus,
 )
 from app.modules.attendance.service import IST, STAFF_ROLES, day_rules, today
+from app.modules.audit import service as audit_service
 from app.modules.branches.models import Branch
 from app.modules.dashboard.schemas import (
+    ActivityOut,
     AttendanceDayOut,
     ChildOut,
     ClassAttendanceOut,
     DashboardBranchOut,
     DashboardOut,
+    FeeMonthOut,
     FeeSummaryOut,
     HolidayOut,
+    HomeworkDueOut,
+    PeriodOut,
     RecentAdmissionOut,
     RecentPaymentOut,
     SectionToMarkOut,
     StatOut,
+    ViewablePersonOut,
 )
+from app.modules.exams.models import Subject
 from app.modules.fees.models import Invoice, Payment, PaymentStatus
 from app.modules.fees.service import _Money  # the fee balance rule, shared with the fee screens
 from app.modules.homework.models import Homework
@@ -65,8 +74,8 @@ from app.modules.schools.models import School
 from app.modules.settings import service as settings_service
 from app.modules.staff.common import HEADMASTER_DECIDES
 from app.modules.staff.models import LeaveRequest, LeaveStatus
-from app.modules.students.models import Enrollment, Student, StudentStatus
-from app.modules.timetable.models import TimetableEntry
+from app.modules.students.models import Enrollment, Guardian, Student, StudentStatus
+from app.modules.timetable.models import PeriodSlot, TimetableEntry
 from app.modules.users.models import Role, User
 
 # Staff who belong to one branch and so are unscoped when they have no branch.
@@ -76,6 +85,26 @@ _BRANCH_STAFF = frozenset(
 _OPEN_ADMISSIONS = (ApplicationStatus.ENQUIRY, ApplicationStatus.APPLIED)
 _RECENT = 5
 _TREND_DAYS = 14
+_FEE_MONTHS = 6
+_ACTIVITY = 6
+# Day-to-day work worth showing on the home page. Sign-ins, reads and exports stay in the audit log.
+_ACTIVITY_ACTIONS = (
+    "admission.converted",
+    "admission.created",
+    "admission.online_applied",
+    "attendance.saved",
+    "certificate.issued",
+    "exam.published",
+    "fee.payment_recorded",
+    "fee.payment_reversed",
+    "leave.approved",
+    "leave.rejected",
+    "notice.created",
+    "staff_attendance.saved",
+    "student.created",
+    "student.imported",
+    "user.created",
+)
 
 
 @dataclass(frozen=True)
@@ -84,6 +113,8 @@ class _Ctx:
     day: date
     features: dict[str, bool]
     year: AcademicYear | None
+    # Set when a branch-level viewer looks at a family: only children of this branch are shown.
+    only_branch: int | None = None
 
     def on(self, feature: str) -> bool:
         return self.features.get(feature, False)
@@ -286,6 +317,88 @@ async def _not_enrolled(db: AsyncSession, ctx: _Ctx) -> int:
     )
 
 
+# ---- people and classes ----
+
+
+async def _teachers(db: AsyncSession, ctx: _Ctx) -> int:
+    if ctx.unscoped:
+        return 0
+    return await _count(
+        db,
+        scope_tenant(select(func.count(User.id)), User, ctx.user).where(
+            User.role == Role.TEACHER, User.is_active.is_(True)
+        ),
+    )
+
+
+async def _classes(db: AsyncSession, ctx: _Ctx) -> int:
+    if ctx.unscoped:
+        return 0
+    return await _count(db, scope_tenant(select(func.count(SchoolClass.id)), SchoolClass, ctx.user))
+
+
+async def _staff(db: AsyncSession, ctx: _Ctx) -> int:
+    if ctx.unscoped:
+        return 0
+    return await _count(
+        db,
+        scope_tenant(select(func.count(User.id)), User, ctx.user).where(
+            User.role.in_(STAFF_ROLES), User.is_active.is_(True)
+        ),
+    )
+
+
+async def _sections(db: AsyncSession, ctx: _Ctx) -> int:
+    if ctx.unscoped:
+        return 0
+    return await _count(db, scope_tenant(select(func.count(Section.id)), Section, ctx.user))
+
+
+async def _absent_today(db: AsyncSession, ctx: _Ctx) -> int:
+    if ctx.unscoped:
+        return 0
+    return await _count(
+        db,
+        scope_students(
+            select(func.count(AttendanceRecord.id))
+            .select_from(AttendanceRecord)
+            .join(Student, Student.id == AttendanceRecord.student_id),
+            ctx.user,
+        ).where(
+            AttendanceRecord.date == ctx.day,
+            AttendanceRecord.status == AttendanceStatus.ABSENT,
+            Student.status == StudentStatus.ACTIVE,
+        ),
+    )
+
+
+async def _people_stats(db: AsyncSession, ctx: _Ctx) -> list[StatOut]:
+    """Head counts of the home page, shared by the owner, management and headmaster views."""
+    stats: list[StatOut] = []
+    if ctx.on("students"):
+        stats.append(StatOut(key="students", value=await _students(db, ctx)))
+    stats.append(StatOut(key="teachers", value=await _teachers(db, ctx)))
+    stats.append(StatOut(key="staff", value=await _staff(db, ctx)))
+    stats.append(StatOut(key="classes", value=await _classes(db, ctx)))
+    stats.append(StatOut(key="sections", value=await _sections(db, ctx)))
+    if ctx.on("students"):
+        stats.append(StatOut(key="not_enrolled", value=await _not_enrolled(db, ctx)))
+    return stats
+
+
+# ---- recent activity ----
+
+
+async def _activity(db: AsyncSession, ctx: _Ctx) -> list[ActivityOut]:
+    """The latest work from the audit log, under the log viewer's own school and branch rule."""
+    if ctx.unscoped:
+        return []
+    page = await audit_service.recent(db, ctx.user, _ACTIVITY_ACTIONS, _ACTIVITY)
+    return [
+        ActivityOut(id=e.id, action=e.action, actor_name=e.actor_name, at=e.at) for e in page
+    ]
+
+
 # ---- admissions ----
 
 
@@ -413,6 +526,32 @@ async def _fee_summary(db: AsyncSession, ctx: _Ctx) -> FeeSummaryOut:
         collected_paise=max(int(billed) - int(due), 0),
         overdue_paise=int(late),
     )
+
+
+async def _fee_months(db: AsyncSession, ctx: _Ctx) -> list[FeeMonthOut]:
+    """Money received in each of the last months, oldest first; a month without any shows zero."""
+    months: list[date] = [ctx.day.replace(day=1)]
+    while len(months) < _FEE_MONTHS:
+        months.insert(0, (months[0] - timedelta(days=1)).replace(day=1))
+    totals = {m.strftime("%Y-%m"): 0 for m in months}
+    if not ctx.unscoped:
+        rows = await db.execute(
+            scope_fees(
+                select(Payment.paid_on, func.sum(Payment.amount_paise))
+                .where(
+                    Payment.status == PaymentStatus.RECEIVED,
+                    Payment.paid_on >= months[0],
+                    Payment.paid_on <= ctx.day,
+                )
+                .group_by(Payment.paid_on),
+                Payment,
+                ctx.user,
+            )
+        )
+        # Added up per month here: month functions differ between PostgreSQL and SQLite.
+        for paid_on, amount in rows.all():
+            totals[paid_on.strftime("%Y-%m")] += int(amount)
+    return [FeeMonthOut(month=m, amount_paise=v) for m, v in totals.items()]
 
 
 async def _attention(db: AsyncSession, ctx: _Ctx) -> list[StatOut]:
@@ -588,6 +727,8 @@ async def _children(db: AsyncSession, ctx: _Ctx) -> list[ChildOut]:
             .order_by(Student.first_name, Student.last_name, Student.id)
         )
     )
+    if ctx.only_branch is not None:
+        students = [s for s in students if s.branch_id == ctx.only_branch]
     if not students:
         return []
     ids = [s.id for s in students]
@@ -685,6 +826,92 @@ async def _children(db: AsyncSession, ctx: _Ctx) -> list[ChildOut]:
     return out
 
 
+# ---- lessons and homework ----
+
+
+async def _periods_today(db: AsyncSession, ctx: _Ctx) -> list[PeriodOut]:
+    """The teacher's lessons of today, in order."""
+    user = ctx.user
+    if ctx.unscoped or ctx.year is None:
+        return []
+    rows = await db.execute(
+        select(
+            TimetableEntry.id,
+            PeriodSlot.start_time,
+            PeriodSlot.end_time,
+            Subject.name,
+            SchoolClass.name,
+            Section.name,
+        )
+        .join(PeriodSlot, PeriodSlot.id == TimetableEntry.period_id)
+        .join(Subject, Subject.id == TimetableEntry.subject_id)
+        .join(Section, Section.id == TimetableEntry.section_id)
+        .join(SchoolClass, SchoolClass.id == Section.class_id)
+        .where(
+            TimetableEntry.school_id == user.school_id,
+            TimetableEntry.branch_id == user.branch_id,
+            TimetableEntry.teacher_id == user.id,
+            TimetableEntry.academic_year_id == ctx.year.id,
+            TimetableEntry.weekday == ctx.day.isoweekday(),
+        )
+        .order_by(PeriodSlot.sequence)
+    )
+    return [
+        PeriodOut(id=i, start=start, end=end, subject=subject, section=f"{cls} - {sec}")
+        for i, start, end, subject, cls, sec in rows.all()
+    ]
+
+
+async def _homework_due(db: AsyncSession, ctx: _Ctx, *where: Any) -> list[HomeworkDueOut]:
+    """Open homework matching `where`, the nearest due date first."""
+    if ctx.year is None:
+        return []
+    rows = await db.execute(
+        select(
+            Homework.id,
+            Homework.title,
+            Subject.name,
+            SchoolClass.name,
+            Section.name,
+            Homework.due_date,
+        )
+        .join(Subject, Subject.id == Homework.subject_id)
+        .join(Section, Section.id == Homework.section_id)
+        .join(SchoolClass, SchoolClass.id == Section.class_id)
+        .where(
+            Homework.school_id == ctx.user.school_id,
+            Homework.academic_year_id == ctx.year.id,
+            Homework.due_date >= ctx.day,
+            *where,
+        )
+        .order_by(Homework.due_date, Homework.id)
+        .limit(_RECENT)
+    )
+    return [
+        HomeworkDueOut(id=i, title=title, subject=subject, section=f"{cls} - {sec}", due=due)
+        for i, title, subject, cls, sec, due in rows.all()
+    ]
+
+
+async def _family_homework(db: AsyncSession, ctx: _Ctx) -> list[HomeworkDueOut]:
+    """Homework of the sections the family's children are in (the module's family rule)."""
+    if not ctx.on("homework") or ctx.year is None:
+        return []
+    stmt = scope_students(
+        select(Enrollment.section_id)
+        .select_from(Student)
+        .join(Enrollment, Enrollment.student_id == Student.id),
+        ctx.user,
+    ).where(
+        Student.status == StudentStatus.ACTIVE,
+        Enrollment.academic_year_id == ctx.year.id,
+        Enrollment.section_id.is_not(None),
+    )
+    if ctx.only_branch is not None:
+        stmt = stmt.where(Student.branch_id == ctx.only_branch)
+    return await _homework_due(db, ctx, Homework.section_id.in_(stmt))
+
+
 # ---- role views ----
 
 
@@ -704,16 +931,17 @@ async def _platform_view(db: AsyncSession, user: User) -> DashboardOut:
 
 async def _admin_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
     """School owner (whole school) and management (own branch)."""
-    stats: list[StatOut] = []
-    if ctx.on("students"):
-        stats.append(StatOut(key="students", value=await _students(db, ctx)))
+    stats = await _people_stats(db, ctx)
+    months = await _fee_months(db, ctx) if ctx.on("fees") else None
     if ctx.on("attendance"):
         present, marked = await _attendance_today(db, ctx)
         stats.append(StatOut(key="attendance_today", value=present, total=marked))
+        stats.append(StatOut(key="absent_today", value=await _absent_today(db, ctx), total=marked))
         present, marked = await _staff_attendance_today(db, ctx)
         stats.append(StatOut(key="staff_attendance_today", value=present, total=marked))
-    if ctx.on("fees"):
+    if months is not None:
         stats.append(StatOut(key="collected_today_paise", value=await _collected_today(db, ctx)))
+        stats.append(StatOut(key="collected_month_paise", value=months[-1].amount_paise))
         stats.append(StatOut(key="dues_paise", value=await _dues(db, ctx)))
     if ctx.on("staff"):
         stats.append(StatOut(key="pending_leave", value=await _pending_leave(db, ctx)))
@@ -727,16 +955,17 @@ async def _admin_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
         class_attendance=await _class_attendance(db, ctx) if ctx.on("attendance") else None,
         holidays=await _holidays(db, ctx) if ctx.on("attendance") else None,
         attendance_trend=await _attendance_trend(db, ctx) if ctx.on("attendance") else None,
+        fee_months=months,
+        activity=await _activity(db, ctx),
     )
 
 
 async def _headmaster_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
-    stats: list[StatOut] = []
-    if ctx.on("students"):
-        stats.append(StatOut(key="students", value=await _students(db, ctx)))
+    stats = await _people_stats(db, ctx)
     if ctx.on("attendance"):
         present, marked = await _attendance_today(db, ctx)
         stats.append(StatOut(key="attendance_today", value=present, total=marked))
+        stats.append(StatOut(key="absent_today", value=await _absent_today(db, ctx), total=marked))
         present, marked = await _staff_attendance_today(db, ctx)
         stats.append(StatOut(key="staff_attendance_today", value=present, total=marked))
     if ctx.on("admissions"):
@@ -812,7 +1041,23 @@ async def _teacher_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
         stats.append(StatOut(key="my_periods_today", value=periods_today))
     if ctx.on("homework"):
         stats.append(StatOut(key="my_homework", value=open_homework))
-    return DashboardOut(role=user.role.value, stats=stats, sections_to_mark=to_mark)
+    homework = None
+    if ctx.on("homework"):
+        homework = (
+            []
+            if ctx.unscoped
+            else await _homework_due(
+                db, ctx, Homework.teacher_id == user.id, Homework.branch_id == user.branch_id
+            )
+        )
+    return DashboardOut(
+        role=user.role.value,
+        stats=stats,
+        sections_to_mark=to_mark,
+        periods=await _periods_today(db, ctx) if ctx.on("timetable") else None,
+        homework=homework,
+        holidays=await _holidays(db, ctx) if ctx.on("attendance") else None,
+    )
 
 
 async def _accountant_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
@@ -823,7 +1068,13 @@ async def _accountant_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
         stats.append(StatOut(key="dues_paise", value=await _dues(db, ctx)))
         stats.append(StatOut(key="overdue_invoices", value=await _overdue_invoices(db, ctx)))
         recent = await _recent_payments(db, ctx)
-    return DashboardOut(role=ctx.user.role.value, stats=stats, recent_payments=recent)
+    return DashboardOut(
+        role=ctx.user.role.value,
+        stats=stats,
+        recent_payments=recent,
+        fee_summary=await _fee_summary(db, ctx) if ctx.on("fees") else None,
+        fee_months=await _fee_months(db, ctx) if ctx.on("fees") else None,
+    )
 
 
 async def _clerk_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
@@ -837,7 +1088,12 @@ async def _clerk_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
         stats.append(StatOut(key="not_enrolled", value=await _not_enrolled(db, ctx)))
     if ctx.on("admissions"):
         recent = await _recent_admissions(db, ctx)
-    return DashboardOut(role=ctx.user.role.value, stats=stats, recent_admissions=recent)
+    return DashboardOut(
+        role=ctx.user.role.value,
+        stats=stats,
+        recent_admissions=recent,
+        holidays=await _holidays(db, ctx) if ctx.on("attendance") else None,
+    )
 
 
 async def _family_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
@@ -845,10 +1101,14 @@ async def _family_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
         role=ctx.user.role.value,
         stats=[],
         children=await _children(db, ctx),
+        homework=await _family_homework(db, ctx) if ctx.on("homework") else None,
+        holidays=await _holidays(db, ctx) if ctx.on("attendance") else None,
     )
 
 
-async def dashboard(db: AsyncSession, user: User) -> DashboardOut:
+async def dashboard(
+    db: AsyncSession, user: User, *, only_branch: int | None = None
+) -> DashboardOut:
     """The dashboard of `user`: the shape and figures depend on their role."""
     if user.role == Role.SUPER_ADMIN:
         return await _platform_view(db, user)
@@ -857,7 +1117,13 @@ async def dashboard(db: AsyncSession, user: User) -> DashboardOut:
         await settings_service.school_features(db, school_id) if school_id is not None else {}
     )
     year = await _current_year(db, school_id) if school_id is not None else None
-    ctx = _Ctx(user=user, day=today(), features=features, year=year)
+    ctx = _Ctx(
+        user=user,
+        day=today(),
+        features=features,
+        year=year,
+        only_branch=only_branch,
+    )
     if user.role in (Role.SCHOOL_OWNER, Role.MANAGEMENT):
         return await _admin_view(db, ctx)
     if user.role == Role.HEADMASTER:
@@ -871,3 +1137,68 @@ async def dashboard(db: AsyncSession, user: User) -> DashboardOut:
     if user.role in (Role.PARENT, Role.STUDENT):
         return await _family_view(db, ctx)
     return DashboardOut(role=user.role.value)
+
+
+# ---- viewing the dashboard of someone lower in the school ----
+
+_FAMILY = frozenset({Role.PARENT, Role.STUDENT})
+# Whose dashboards each role may open. A headmaster's staff are those whose leave they decide.
+_VIEWS: dict[Role, frozenset[Role]] = {
+    Role.SCHOOL_OWNER: frozenset(
+        {Role.MANAGEMENT, Role.HEADMASTER, Role.TEACHER, Role.ACCOUNTANT, Role.CLERK}
+    )
+    | _FAMILY,
+    Role.MANAGEMENT: frozenset({Role.HEADMASTER, Role.TEACHER, Role.ACCOUNTANT, Role.CLERK})
+    | _FAMILY,
+    Role.HEADMASTER: HEADMASTER_DECIDES | _FAMILY,
+}
+_PEOPLE_LIMIT = 50
+
+
+def _viewable(actor: User, role: Role) -> Any:
+    """Active users of `role` that `actor` may view: their school, and for a branch-level actor
+    their branch only (families: those with a child in it)."""
+    if role not in _VIEWS.get(actor.role, frozenset()) or actor.school_id is None:
+        raise ApiError(status.HTTP_403_FORBIDDEN, "Not allowed", "forbidden")
+    stmt = (
+        select(User, Branch.name)
+        .outerjoin(Branch, Branch.id == User.branch_id)
+        .where(User.school_id == actor.school_id, User.role == role, User.is_active.is_(True))
+    )
+    if actor.role == Role.SCHOOL_OWNER:
+        return stmt
+    if actor.branch_id is None:
+        return stmt.where(false())
+    if role not in _FAMILY:
+        return stmt.where(User.branch_id == actor.branch_id)
+    in_branch = (Student.school_id == actor.school_id) & (Student.branch_id == actor.branch_id)
+    if role == Role.STUDENT:
+        return stmt.where(User.id.in_(select(Student.user_id).where(in_branch)))
+    return stmt.where(
+        User.id.in_(
+            select(Guardian.user_id)
+            .join(Student, Student.id == Guardian.student_id)
+            .where(in_branch)
+        )
+    )
+
+
+async def viewable_people(
+    db: AsyncSession, actor: User, role: Role, q: str
+) -> list[ViewablePersonOut]:
+    stmt = _viewable(actor, role)
+    if q:
+        stmt = stmt.where(User.full_name.icontains(q, autoescape=True))
+    rows = await db.execute(stmt.order_by(User.full_name, User.id).limit(_PEOPLE_LIMIT))
+    return [ViewablePersonOut(id=u.id, name=u.full_name, branch_name=b) for u, b in rows.all()]
+
+
+async def view_as(db: AsyncSession, actor: User, role: Role, user_id: int) -> DashboardOut:
+    """The dashboard exactly as that person gets it, never wider than the viewer's own scope."""
+    row = (await db.execute(_viewable(actor, role).where(User.id == user_id))).first()
+    if row is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "User not found", "not_found")
+    only_branch = actor.branch_id if role in _FAMILY else None
+    out = await dashboard(db, row[0], only_branch=only_branch)
+    await audit_service.record(db, actor, "dashboard.viewed_as", "user", user_id, commit=True)
+    return out

@@ -190,6 +190,20 @@ async def list_entries(
     )
 
 
+async def recent(
+    db: AsyncSession, actor: User, actions: tuple[str, ...], limit: int
+) -> list[AuditEntry]:
+    """The newest successful entries of `actions` that `actor` may see (the viewer's scope)."""
+    stmt = (
+        _scoped(_with_names(), actor, AuditFilters())
+        .where(AuditLog.action.in_(actions), AuditLog.outcome == "ok")
+        .order_by(AuditLog.id.desc())
+        .limit(limit)
+    )
+    rows = (await db.execute(stmt)).all()
+    return [_entry(r, name) for r, name in rows]
+
+
 def _csv_cell(value: Any) -> str:
     text = "" if value is None else str(value)
     if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
