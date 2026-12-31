@@ -1,6 +1,6 @@
 form {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 textarea.input {

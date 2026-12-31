@@ -3,7 +3,7 @@
 }
 
 .cell-remark {
-  margin-top: 6px;
+  margin-top: var(--space-2);
   font-size: 0.75rem;
 }
 
@@ -16,7 +16,7 @@
 }
 
 .cell-remark .cell-input {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   width: 100%;
   min-width: 0;
 }

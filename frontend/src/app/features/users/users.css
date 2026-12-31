@@ -1,8 +1,8 @@
 .toolbar {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 @media (min-width: 768px) {
@@ -13,7 +13,7 @@
 
 .panel {
   flex: 1 1 100%;
-  padding: 12px;
+  padding: var(--space-3);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -22,21 +22,21 @@
 .check {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 44px;
 }
 
 .notice {
   margin: 0;
-  padding: 10px;
+  padding: var(--space-3);
   font-size: 0.8rem;
   color: var(--success);
   background: var(--success-bg);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .page-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }

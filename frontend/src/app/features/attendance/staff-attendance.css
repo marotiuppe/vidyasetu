@@ -1,5 +1,5 @@
 .toolbar-actions {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .remark {

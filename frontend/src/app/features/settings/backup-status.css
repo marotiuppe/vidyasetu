@@ -1,6 +1,6 @@
 :host {
   display: block;
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 
 .hint {
@@ -9,7 +9,7 @@
 }
 
 .history-title {
-  margin: 16px 0 4px;
+  margin: var(--space-4) 0 var(--space-1);
   font-size: 0.8rem;
 }
 
@@ -22,9 +22,9 @@
 .history li {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
-  padding: 8px 0;
+  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);
 }
 

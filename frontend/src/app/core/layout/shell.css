@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  padding: 30px 17px 18px;
+  padding: var(--space-6) var(--space-4) var(--space-4);
   overflow-y: auto;
   color: var(--sidebar-text);
   background: var(--sidebar-bg);
@@ -20,8 +20,8 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 9px 30px;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-6);
   color: var(--primary-ink);
 }
 
@@ -45,7 +45,7 @@
 .school-logo {
   width: 100%;
   height: 100%;
-  padding: 4px;
+  padding: var(--space-1);
   object-fit: contain;
 }
 
@@ -72,7 +72,7 @@
 }
 
 .nav-label {
-  padding: 13px 16px 15px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 1.7px;
@@ -83,7 +83,7 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -92,13 +92,13 @@
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   min-height: 44px;
-  padding: 13px 16px;
+  padding: var(--space-3) var(--space-4);
   font-size: 0.8rem;
   color: var(--sidebar-text);
   text-decoration: none;
-  border-radius: 9px;
+  border-radius: var(--radius);
 }
 
 .nav-item:hover:not(.disabled):not(.active) {
@@ -122,25 +122,25 @@
 }
 
 .soon {
-  padding: 1px 6px;
+  padding: 1px var(--space-2);
   font-size: 0.65rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: color-mix(in srgb, var(--primary-ink) 9%, transparent);
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
 }
 
 .count,
 .bell-count {
   min-width: 20px;
-  padding: 1px 6px;
+  padding: 1px var(--space-2);
   font-size: 0.65rem;
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
   color: var(--primary-ink);
   background: var(--danger);
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .nav-item.active .count {
@@ -157,7 +157,7 @@
   top: -2px;
   right: -4px;
   min-width: 16px;
-  padding: 0 4px;
+  padding: 0 var(--space-1);
   font-size: 0.65rem;
 }
 
@@ -166,19 +166,19 @@
 }
 
 .legal-menu {
-  margin: 8px 8px 0;
+  margin: var(--space-2) var(--space-2) 0;
   color: var(--sidebar-muted);
 }
 
 .tagline {
-  margin: 24px 8px 17px;
-  padding: 16px 13px;
+  margin: var(--space-5) var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-3);
   font-size: 0.65rem;
   line-height: 1.8;
   color: var(--sidebar-muted);
   background: color-mix(in srgb, var(--primary-ink) 2%, transparent);
   border: 1px solid color-mix(in srgb, var(--sidebar-label) 33%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .tagline sms-icon {
@@ -187,7 +187,7 @@
 
 .tagline strong {
   display: block;
-  margin: 8px 0 4px;
+  margin: var(--space-2) 0 var(--space-1);
   font-size: 0.72rem;
   line-height: 1.5;
   color: var(--sidebar-text);
@@ -196,9 +196,9 @@
 .private {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin: 17px 8px 0;
-  padding-top: 16px;
+  gap: var(--space-2);
+  margin: var(--space-4) var(--space-2) 0;
+  padding-top: var(--space-4);
   font-size: 0.65rem;
   color: var(--sidebar-muted);
   border-top: 1px solid color-mix(in srgb, var(--primary-ink) 7%, transparent);
@@ -225,7 +225,7 @@
   z-index: 25;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: var(--space-5);
   height: var(--topbar-height);
   padding: 0 var(--page-pad-x);
   background: var(--surface);
@@ -239,7 +239,7 @@
 .crumbs {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   font-size: 0.7rem;
   color: var(--faint);
   white-space: nowrap;
@@ -258,7 +258,7 @@
   color: var(--text-soft);
   background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -287,7 +287,7 @@
 .user-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   padding: 0;
   color: var(--text);
   text-align: left;
@@ -332,16 +332,16 @@
   right: 0;
   z-index: 60;
   min-width: 190px;
-  padding: 8px;
+  padding: var(--space-2);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   box-shadow: 0 15px 60px color-mix(in srgb, var(--forest) 14%, transparent);
 }
 
 .menu-id {
-  margin: 0 0 6px;
-  padding: 6px 11px 8px;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2);
   font-size: 0.7rem;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
@@ -352,16 +352,16 @@
 .menu a {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   width: 100%;
   min-height: 44px;
-  padding: 11px;
+  padding: var(--space-3);
   font-size: 0.75rem;
   color: var(--text);
   text-align: left;
   background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -374,7 +374,7 @@
   width: 100%;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 30px var(--page-pad-x) 24px;
+  padding: var(--space-6) var(--page-pad-x) var(--space-5);
 }
 
 .backdrop {
@@ -424,7 +424,7 @@
   }
 
   .topbar {
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .user-text,
@@ -446,11 +446,11 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 var(--space-4);
   font-weight: 600;
   color: var(--primary-ink);
   background: var(--forest);
-  border-radius: 8px;
+  border-radius: var(--radius);
   transform: translateY(-200%);
 }
 

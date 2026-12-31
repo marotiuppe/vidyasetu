@@ -13,7 +13,7 @@
 
 .cert-table th,
 .cert-table td {
-  padding: 10px 8px;
+  padding: var(--space-3) var(--space-2);
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--border);
@@ -47,7 +47,7 @@
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px 20px;
+  gap: var(--space-4) var(--space-5);
   margin: 0;
 }
 
@@ -85,8 +85,8 @@
   min-height: 44px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 4px;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-1);
   font: inherit;
   text-align: left;
   color: var(--text);
@@ -108,12 +108,12 @@
 
 .warn-box {
   margin: 0;
-  padding: 10px;
+  padding: var(--space-3);
   font-size: 0.8rem;
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .warn-box.danger {
@@ -124,17 +124,17 @@
 
 .stack-tight {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .inline-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .pad-top {
-  margin-top: 14px;
+  margin-top: var(--space-4);
 }
 
 .check-row {

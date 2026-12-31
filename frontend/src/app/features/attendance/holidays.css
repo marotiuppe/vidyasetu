@@ -1,9 +1,9 @@
 .range {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-3);
 }
 
 .month {
-  margin: 14px 0 4px;
+  margin: var(--space-4) 0 var(--space-1);
   font-size: 0.85rem;
   color: var(--muted);
 }

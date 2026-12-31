@@ -8,12 +8,12 @@
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 var(--space-4);
 }
 
 @media (min-width: 640px) {
   .legal-wrap {
-    padding: 0 24px;
+    padding: 0 var(--space-5);
   }
 }
 
@@ -22,7 +22,7 @@
   top: 8px;
   left: 8px;
   z-index: 30;
-  padding: 10px 16px;
+  padding: var(--space-3) var(--space-4);
   font-weight: 600;
   color: var(--primary-ink);
   background: var(--forest);
@@ -46,14 +46,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   min-height: 64px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   min-height: 44px;
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -64,14 +64,14 @@
 }
 
 .brand img {
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .back {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 var(--space-4);
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text);
@@ -88,7 +88,7 @@
 .legal-main {
   flex: 1;
   max-width: 1120px;
-  padding-top: 32px;
+  padding-top: var(--space-6);
   padding-bottom: 40px;
 }
 
@@ -98,8 +98,8 @@
 
 .legal-banner {
   max-width: 70ch;
-  margin: 0 0 24px;
-  padding: 14px 16px;
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4) var(--space-4);
   font-size: 0.9rem;
   color: var(--text);
   background: var(--amber-bg);
@@ -110,21 +110,21 @@
 .legal-template-note {
   max-width: 70ch;
   margin: 40px 0 0;
-  padding-top: 16px;
+  padding-top: var(--space-4);
   font-size: 0.8rem;
   color: var(--text-soft);
   border-top: 1px solid var(--border);
 }
 
 .legal-foot {
-  padding: 28px 0 32px;
+  padding: var(--space-6) 0 var(--space-6);
   color: var(--sidebar-text);
   background: var(--forest);
 }
 
 .legal-foot .legal-wrap {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .legal-copy {
@@ -133,6 +133,6 @@
 }
 
 .legal-school {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
   font-size: 0.95rem;
 }

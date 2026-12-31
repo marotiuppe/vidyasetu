@@ -8,7 +8,7 @@
 }
 
 .history-row .stat-strip {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
 }
 
 .history-actions {
@@ -16,14 +16,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .detail-list {
   display: grid;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding: 0 0 0 12px;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0 0 0 var(--space-3);
   border-left: 2px solid var(--border);
   list-style: none;
 }

@@ -5,7 +5,7 @@
 .mark-check {
   width: 22px;
   height: 22px;
-  margin: 11px;
+  margin: var(--space-3);
   accent-color: var(--primary);
   cursor: pointer;
 }
@@ -16,5 +16,5 @@
 
 .marks-table .field-error {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }

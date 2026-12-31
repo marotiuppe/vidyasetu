@@ -3,18 +3,18 @@
 }
 
 .lines {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
 }
 
 summary {
   min-height: 44px;
-  padding: 10px 0;
+  padding: var(--space-3) 0;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 h4 {
-  margin: 10px 0 4px;
+  margin: var(--space-3) 0 var(--space-1);
   font-size: 0.8rem;
 }

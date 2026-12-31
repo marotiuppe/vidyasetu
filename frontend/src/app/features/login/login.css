@@ -3,17 +3,17 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: var(--space-4);
   min-height: 100dvh;
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .form {
   display: grid;
-  gap: 14px;
+  gap: var(--space-4);
   width: 100%;
   max-width: 400px;
-  padding: 28px;
+  padding: var(--space-6);
 }
 
 .login-foot {
@@ -25,15 +25,15 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .brand-mark {
   width: 48px;
   height: 48px;
   flex: none;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
 }
 
 h1 {
@@ -85,7 +85,7 @@ h1 {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .remember {
@@ -95,12 +95,12 @@ h1 {
 }
 
 .remember .hint {
-  margin: 0 0 0 26px;
+  margin: 0 0 0 var(--space-5);
 }
 
 .info-note {
   margin: 0;
-  padding: 10px 12px;
+  padding: var(--space-3) var(--space-3);
   font-size: 0.8rem;
   color: var(--text);
   background: var(--bg);

@@ -1,9 +1,9 @@
 .year {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 37px;
-  padding: 10px 12px;
+  padding: var(--space-3) var(--space-3);
   font-size: 0.65rem;
   color: var(--muted);
   background: var(--surface);
@@ -22,8 +22,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px;
-  margin-bottom: 18px;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
   overflow: hidden;
   background: var(--surface-tint);
   border: 1px solid var(--border-strong);
@@ -31,7 +31,7 @@
 }
 
 .hero .eyebrow {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-2);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 1.6px;
@@ -49,7 +49,7 @@
 .hero-copy {
   position: relative;
   max-width: 430px;
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: 0.72rem;
   line-height: 1.6;
   color: var(--muted);
@@ -63,7 +63,7 @@
   flex: none;
   width: 150px;
   height: 100px;
-  margin: -6px 8px -6px 12px;
+  margin: -6px var(--space-2) -6px var(--space-3);
 }
 
 .ring,
@@ -117,12 +117,12 @@
 .tag {
   top: 10px;
   right: -8px;
-  padding: 6px 10px;
+  padding: var(--space-2) var(--space-3);
   font-size: 0.65rem;
   color: var(--olive);
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--olive) 5%, transparent);
   transform: rotate(5deg);
 }
@@ -131,14 +131,14 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 14px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .stat {
   position: relative;
   min-width: 0;
-  padding: 17px 18px;
+  padding: var(--space-4) var(--space-4);
   border-radius: var(--radius-md);
 }
 
@@ -172,14 +172,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: 0.65rem;
   color: var(--text-soft);
 }
 
 .stat-value {
   display: block;
-  margin-top: 6px;
+  margin-top: var(--space-2);
   font-family: var(--font-display);
   font-size: 1.8rem;
   font-weight: 750;
@@ -190,7 +190,7 @@
 
 .stat-note {
   display: block;
-  margin-top: 7px;
+  margin-top: var(--space-2);
   font-size: 0.65rem;
   color: var(--muted);
 }
@@ -199,13 +199,13 @@
 .quick {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .quick .btn,
 .kid-links .btn {
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .state {
@@ -213,14 +213,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
   color: var(--muted);
 }
 
 .state-text {
   display: grid;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: 0.8rem;
 }
 
@@ -232,7 +232,7 @@
 .panels {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .panels > * {
@@ -253,14 +253,14 @@
 .kid-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .kid {
   display: grid;
-  gap: 14px;
+  gap: var(--space-4);
   min-width: 0;
-  padding: 18px 20px;
+  padding: var(--space-4) var(--space-5);
 }
 
 .kid-head {
@@ -280,7 +280,7 @@
 .kid-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 14px;
+  gap: var(--space-3) var(--space-4);
   margin: 0;
 }
 
@@ -299,7 +299,7 @@
 .kid-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* ---------- Branch summary table (scrolls sideways on phones) ---------- */
@@ -322,7 +322,7 @@
 
 .branch-table th,
 .branch-table td {
-  padding: 11px 8px;
+  padding: var(--space-3) var(--space-2);
   text-align: left;
   white-space: nowrap;
   border-bottom: 1px solid var(--border);
@@ -346,7 +346,7 @@
 @media (max-width: 1023px) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .hero h2 {
@@ -356,7 +356,7 @@
 
 @media (max-width: 760px) {
   .hero {
-    padding: 16px 18px;
+    padding: var(--space-4) var(--space-4);
   }
 
   .hero-art {
@@ -379,7 +379,7 @@
   }
 
   .stat {
-    padding: 14px 14px;
+    padding: var(--space-4) var(--space-4);
   }
 
   .stat-value {

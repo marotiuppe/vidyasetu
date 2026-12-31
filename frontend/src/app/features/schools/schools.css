@@ -1,5 +1,5 @@
 .sub {
-  margin: 18px 0 10px;
+  margin: var(--space-4) 0 var(--space-3);
 }
 
 .logo-tile {
@@ -17,7 +17,7 @@
 .logo-tile img {
   width: 100%;
   height: 100%;
-  padding: 4px;
+  padding: var(--space-1);
   object-fit: contain;
 }
 

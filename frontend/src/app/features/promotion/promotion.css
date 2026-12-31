@@ -1,5 +1,5 @@
 .sub-title {
-  margin: 12px 0 4px;
+  margin: var(--space-3) 0 var(--space-1);
   font-size: 0.8rem;
   font-weight: 650;
   color: var(--muted);
@@ -10,7 +10,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: var(--space-2) var(--space-4);
 }
 
 .save-bar .save-fields .field {
@@ -24,7 +24,7 @@
 
 .confirm {
   width: min(480px, calc(100vw - 32px));
-  padding: 20px;
+  padding: var(--space-5);
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -37,5 +37,5 @@
 }
 
 .confirm .stat-strip {
-  margin: 12px 0;
+  margin: var(--space-3) 0;
 }

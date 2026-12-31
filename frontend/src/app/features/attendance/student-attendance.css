@@ -3,8 +3,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .head .card-title {
@@ -14,7 +14,7 @@
 .month-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .month-label {
@@ -25,7 +25,7 @@
 .cal {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--space-2);
   max-width: 560px;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .legend {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 @media (max-width: 767px) {

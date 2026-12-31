@@ -9,7 +9,7 @@
 }
 
 .tab-count {
-  margin-left: 6px;
+  margin-left: var(--space-2);
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
 }

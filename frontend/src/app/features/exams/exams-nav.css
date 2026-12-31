@@ -1,5 +1,5 @@
 .exam-tabs {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 /* Anchors styled as the shared tab buttons. */

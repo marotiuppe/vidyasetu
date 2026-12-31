@@ -12,7 +12,7 @@
 }
 
 .exam-table th {
-  padding: 8px;
+  padding: var(--space-2);
   font-size: 0.7rem;
   font-weight: 600;
   text-align: left;
@@ -21,7 +21,7 @@
 }
 
 .exam-table td {
-  padding: 8px;
+  padding: var(--space-2);
   vertical-align: middle;
   border-bottom: 1px solid var(--border);
 }
@@ -68,7 +68,7 @@
 .toggle-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
   justify-content: flex-end;
 }
 
@@ -79,7 +79,7 @@
 }
 
 .sub-title {
-  margin: 12px 0 4px;
+  margin: var(--space-3) 0 var(--space-1);
   font-size: 0.8rem;
   font-weight: 650;
   color: var(--muted);
@@ -87,8 +87,8 @@
 
 .subject-picks {
   display: grid;
-  gap: 8px;
-  margin: 0 0 12px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
   padding: 0;
   border: 0;
 }

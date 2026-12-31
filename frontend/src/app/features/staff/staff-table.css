@@ -17,7 +17,7 @@
 
 .staff-table th,
 .staff-table td {
-  padding: 10px 8px;
+  padding: var(--space-3) var(--space-2);
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--border);
@@ -61,7 +61,7 @@
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px 20px;
+  gap: var(--space-4) var(--space-5);
   margin: 0;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .pad-top {
-  margin-top: 14px;
+  margin-top: var(--space-4);
 }
 
 .sr-only {
@@ -93,8 +93,8 @@
 .totals {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  margin: 12px 0 0;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-3) 0 0;
   font-size: 0.8125rem;
 }
 

@@ -4,13 +4,13 @@
 
 .ids-form {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px 20px;
+  gap: var(--space-4) var(--space-5);
   margin: 0;
 }
 

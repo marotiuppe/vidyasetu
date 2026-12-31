@@ -1,18 +1,18 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 16px;
+  gap: var(--space-4);
   align-items: start;
 }
 
 form {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 dl {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
   margin: 0;
 }
 
@@ -28,9 +28,9 @@ dd {
 
 .notice {
   margin: 0;
-  padding: 10px;
+  padding: var(--space-3);
   font-size: 0.8rem;
   color: var(--success);
   background: var(--success-bg);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }

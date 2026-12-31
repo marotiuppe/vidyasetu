@@ -3,8 +3,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .card-head .card-title {
@@ -14,8 +14,8 @@
 .identity {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .avatar.big {
@@ -27,7 +27,7 @@
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px 16px;
+  gap: var(--space-3) var(--space-4);
   margin: 0;
 }
 
@@ -46,11 +46,11 @@
 }
 
 .current {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .sub-title {
-  margin: 16px 0 4px;
+  margin: var(--space-4) 0 var(--space-1);
   font-size: 0.8rem;
   font-weight: 650;
   color: var(--muted);
@@ -58,8 +58,8 @@
 
 .panel {
   display: grid;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .hint {

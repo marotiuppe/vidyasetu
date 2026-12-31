@@ -1,5 +1,5 @@
 .chart {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
 }
 
 .chart-svg {
@@ -22,8 +22,8 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  margin: 8px 0 12px;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 var(--space-3);
   padding: 0;
   list-style: none;
   font-size: 0.8rem;
@@ -33,7 +33,7 @@
 .legend li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-height: 24px;
 }
 

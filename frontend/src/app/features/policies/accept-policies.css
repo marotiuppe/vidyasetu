@@ -3,12 +3,12 @@
   align-items: center;
   justify-content: center;
   min-height: 100dvh;
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .box {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
   max-width: 520px;
 }

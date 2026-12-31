@@ -5,7 +5,7 @@
 .head {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .message {
@@ -15,12 +15,12 @@
 .overdue {
   background: var(--danger-bg);
   border-left: 3px solid var(--danger);
-  padding-left: 10px;
+  padding-left: var(--space-3);
 }
 
 form {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 textarea.input {

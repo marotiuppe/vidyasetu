@@ -40,5 +40,5 @@ li.row {
 }
 
 .list-head {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
 }

@@ -1,7 +1,7 @@
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px 20px;
+  gap: var(--space-4) var(--space-5);
   margin: 0;
 }
 
@@ -24,13 +24,13 @@
 
 .admission-form {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .upload {
   display: grid;
-  gap: 12px;
-  margin-top: 12px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .sr-only {

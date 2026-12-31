@@ -1,10 +1,10 @@
 .options {
-  margin: 12px 0;
+  margin: var(--space-3) 0;
 }
 
 .summary,
 .result {
-  margin: 12px 0 8px;
+  margin: var(--space-3) 0 var(--space-2);
 }
 
 .table-wrap {
@@ -21,7 +21,7 @@ table {
 
 th,
 td {
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-3);
   text-align: left;
   white-space: nowrap;
   border-bottom: 1px solid var(--border);
