@@ -1,5 +1,14 @@
 /** English strings for the app shell, navigation, sign-in, password change, account and dashboard. */
 export const EN_APP: Record<string, string> = {
+  // Confirm dialog
+  'confirm.cancel': 'Go back',
+  'confirm.delete': 'Delete',
+  'confirm.remove': 'Remove',
+  'confirm.discard': 'Discard',
+  'confirm.deactivate': 'Deactivate',
+  'confirm.finalise': 'Finalise',
+  'confirm.cancelLeave': 'Cancel leave',
+
   // Navigation
   'app.nav.overview': 'Overview',
   'app.nav.students': 'Student records',

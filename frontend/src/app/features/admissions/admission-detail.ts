@@ -38,6 +38,7 @@ import {
   statusKey,
 } from './admission-labels';
 import { AdmissionForm, AdmissionFormValue } from './admission-form';
+import { Confirm } from '../../core/ui/confirm';
 
 /** One application: details, status moves, documents and conversion to a student. */
 @Component({
@@ -48,6 +49,7 @@ import { AdmissionForm, AdmissionFormValue } from './admission-form';
   styleUrl: './admission-detail.css',
 })
 export class AdmissionDetailPage {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(AdmissionsApi);
   private readonly academics = inject(AcademicsApi);
   private readonly route = inject(ActivatedRoute);
@@ -294,8 +296,14 @@ export class AdmissionDetailPage {
     });
   }
 
-  protected remove(doc: AdmissionDocument): void {
-    if (!window.confirm(this.i18n.t('admissions.docs.confirmDelete', { name: doc.name }))) return;
+  protected async remove(doc: AdmissionDocument): Promise<void> {
+    if (
+      !(await this.confirm.ask(
+        this.i18n.t('admissions.docs.confirmDelete', { name: doc.name }),
+        'confirm.delete',
+      ))
+    )
+      return;
     this.docError.set(null);
     this.api.deleteDocument(this.appId, doc.id).subscribe({
       next: () => {

@@ -15,6 +15,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { fieldError } from '../exams/exam-labels';
 import { sortPeriods } from './timetable-labels';
 import { Drawer } from '../../core/ui/drawer';
+import { Confirm } from '../../core/ui/confirm';
 
 /** Daily periods and breaks of one branch, with their start and end times. */
 @Component({
@@ -25,6 +26,7 @@ import { Drawer } from '../../core/ui/drawer';
   styleUrl: '../exams/exams-table.css',
 })
 export class PeriodsConfig {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(TimetableApi);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly scope = inject(ExamBranchService);
@@ -109,8 +111,14 @@ export class PeriodsConfig {
     });
   }
 
-  protected remove(p: Period): void {
-    if (!window.confirm(this.i18n.t('timetable.periods.confirmDelete', { name: p.name }))) return;
+  protected async remove(p: Period): Promise<void> {
+    if (
+      !(await this.confirm.ask(
+        this.i18n.t('timetable.periods.confirmDelete', { name: p.name }),
+        'confirm.delete',
+      ))
+    )
+      return;
     this.error.set(null);
     this.api.deletePeriod(p.id).subscribe({
       next: () => this.load(),

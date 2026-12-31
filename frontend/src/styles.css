@@ -183,6 +183,10 @@ svg {
 }
 
 .btn {
+  transition:
+    transform 0.1s,
+    filter 0.1s,
+    background-color 0.15s;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -223,6 +227,17 @@ svg {
   min-height: 29px;
   padding: var(--space-1) var(--space-3);
   font-size: 0.72rem;
+}
+
+.btn-danger {
+  color: var(--primary-ink);
+  background: var(--danger);
+}
+
+.btn:active:not(:disabled),
+.tab:active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(0.92);
 }
 
 .btn:disabled {

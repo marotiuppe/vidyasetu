@@ -14,6 +14,7 @@ import { safeReturnUrl } from '../../core/create/create-new';
 import { ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
 import { Drawer } from '../../core/ui/drawer';
+import { Confirm } from '../../core/ui/confirm';
 
 @Component({
   selector: 'sms-branches',
@@ -23,6 +24,7 @@ import { Drawer } from '../../core/ui/drawer';
   styleUrl: './branches.css',
 })
 export class Branches {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(AdminApi);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly auth = inject(AuthService);
@@ -134,9 +136,9 @@ export class Branches {
     this.update(branch.id, { name });
   }
 
-  protected toggleActive(branch: Branch): void {
+  protected async toggleActive(branch: Branch): Promise<void> {
     const question = this.i18n.t('admin.branches.confirmDeactivate', { name: branch.name });
-    if (branch.is_active && !window.confirm(question)) return;
+    if (branch.is_active && !(await this.confirm.ask(question, 'confirm.deactivate'))) return;
     this.update(branch.id, { is_active: !branch.is_active });
   }
 

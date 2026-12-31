@@ -14,6 +14,7 @@ export interface Homework {
   section_name: string | null;
   subject_id: number;
   subject_name: string | null;
+  teacher_id: number;
   teacher_name: string | null;
   title: string;
   description: string | null;

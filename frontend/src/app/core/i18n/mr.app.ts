@@ -1,5 +1,12 @@
 /** Marathi strings for the app shell, navigation, sign-in, password change, account and dashboard. */
 export const MR_APP: Record<string, string> = {
+  'confirm.cancel': 'मागे जा',
+  'confirm.delete': 'हटवा',
+  'confirm.remove': 'काढून टाका',
+  'confirm.discard': 'बदल सोडून द्या',
+  'confirm.deactivate': 'निष्क्रिय करा',
+  'confirm.finalise': 'अंतिम करा',
+  'confirm.cancelLeave': 'रजा रद्द करा',
   'app.nav.overview': 'आढावा',
   'app.nav.students': 'विद्यार्थी नोंदी',
   'app.nav.attendance': 'उपस्थिती',

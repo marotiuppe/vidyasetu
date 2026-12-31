@@ -213,7 +213,7 @@
                 <span>{{ hw.description }}</span>
               }
             </div>
-            @if (canWrite) {
+            @if (canChange(hw)) {
               <div class="row-actions">
                 <button
                   type="button"

@@ -11,6 +11,7 @@ import { Icon } from '../../core/ui/icon';
 import { CATEGORY_KEYS, relativeDateText, roleText, shortDate } from './notice-labels';
 import { NoticeForm } from './notice-form';
 import { Drawer } from '../../core/ui/drawer';
+import { Confirm } from '../../core/ui/confirm';
 
 const PAGE_SIZE = 20;
 /** Bodies longer than this (or with many lines) get a "Read more" toggle. */
@@ -24,6 +25,7 @@ const LONG_BODY = 280;
   styleUrl: './notices.css',
 })
 export class Notices {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(NoticesApi);
   private readonly shared = inject(NoticesService);
   private readonly auth = inject(AuthService);
@@ -215,8 +217,14 @@ export class Notices {
     this.shared.refresh();
   }
 
-  protected remove(n: Notice): void {
-    if (!window.confirm(this.i18n.t('ops.notice.deleteConfirm', { title: n.title }))) return;
+  protected async remove(n: Notice): Promise<void> {
+    if (
+      !(await this.confirm.ask(
+        this.i18n.t('ops.notice.deleteConfirm', { title: n.title }),
+        'confirm.delete',
+      ))
+    )
+      return;
     this.error.set(null);
     this.notice.set(null);
     this.api.remove(n.id).subscribe({

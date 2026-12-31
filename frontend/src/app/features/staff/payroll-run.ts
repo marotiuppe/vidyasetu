@@ -20,6 +20,7 @@ import { formatDate, todayIst } from '../../core/ui/dates';
 import { formatPaise } from '../../core/ui/money';
 import { PayslipLines } from './payslip-lines';
 import { daysText, modeKey, monthLabel, runStatusBadge, runStatusKey } from './staff-labels';
+import { Confirm } from '../../core/ui/confirm';
 
 /** One payroll run in the side panel: payslips, finalise or delete while it is a draft, pay out once finalised. */
 @Component({
@@ -30,6 +31,7 @@ import { daysText, modeKey, monthLabel, runStatusBadge, runStatusKey } from './s
   styleUrl: './staff-table.css',
 })
 export class PayrollRunPanel {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(StaffApi);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
@@ -113,13 +115,16 @@ export class PayrollRunPanel {
     this.act(() => this.api.regenerateRun(this.id()), 'staff.run.regenerated');
   }
 
-  protected finalise(): void {
-    if (!window.confirm(this.i18n.t('staff.run.confirmFinalise'))) return;
+  protected async finalise(): Promise<void> {
+    if (
+      !(await this.confirm.ask(this.i18n.t('staff.run.confirmFinalise'), 'confirm.finalise', false))
+    )
+      return;
     this.act(() => this.api.finaliseRun(this.id()), 'staff.run.finalised');
   }
 
-  protected remove(): void {
-    if (!window.confirm(this.i18n.t('staff.run.confirmDelete'))) return;
+  protected async remove(): Promise<void> {
+    if (!(await this.confirm.ask(this.i18n.t('staff.run.confirmDelete'), 'confirm.delete'))) return;
     if (this.busy()) return;
     this.busy.set(true);
     this.api.deleteRun(this.id()).subscribe({

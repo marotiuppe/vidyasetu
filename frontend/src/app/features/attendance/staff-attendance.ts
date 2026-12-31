@@ -12,6 +12,7 @@ import { ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
 import { roleText } from '../notices/notice-labels';
 import { MARK_CLASS, MARK_KEY, STAFF_MARKS, isoDate } from './attendance-labels';
+import { Confirm } from '../../core/ui/confirm';
 
 const MAX_ENTRIES = 200;
 
@@ -27,6 +28,7 @@ interface Mark {
   styleUrl: './staff-attendance.css',
 })
 export class StaffAttendance {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(AttendanceApi);
   private readonly academics = inject(AcademicsApi);
   private readonly auth = inject(AuthService);
@@ -144,9 +146,12 @@ export class StaffAttendance {
     this.returnState.openCreate('branch', { date: this.date() }, 'Attendance');
   }
 
-  protected pickBranch(event: Event): void {
+  protected async pickBranch(event: Event): Promise<void> {
     const el = event.target as HTMLSelectElement;
-    if (this.dirty() && !window.confirm(this.i18n.t('ops.att.discard'))) {
+    if (
+      this.dirty() &&
+      !(await this.confirm.ask(this.i18n.t('ops.att.discard'), 'confirm.discard'))
+    ) {
       el.value = String(this.branchId());
       return;
     }
@@ -157,18 +162,20 @@ export class StaffAttendance {
     this.branchId.set(Number(el.value));
   }
 
-  protected pickDate(event: Event): void {
+  protected async pickDate(event: Event): Promise<void> {
     const el = event.target as HTMLInputElement;
+    // Read before asking: the field may change while the dialog is open.
+    const value = el.value;
     if (
       !el.value ||
       el.value > this.today ||
       el.value === this.date() ||
-      (this.dirty() && !window.confirm(this.i18n.t('ops.att.discard')))
+      (this.dirty() && !(await this.confirm.ask(this.i18n.t('ops.att.discard'), 'confirm.discard')))
     ) {
       el.value = this.date();
       return;
     }
-    this.date.set(el.value);
+    this.date.set(value);
   }
 
   protected setStatus(userId: number, status: StaffMark): void {

@@ -50,6 +50,7 @@ import { StudentAttendance } from '../attendance/student-attendance';
 import { StudentConsent } from './student-consent';
 import { StudentIdentifiers } from './student-identifiers';
 import { PHONE_PATTERN, initials, statusKey, todayIso } from './student-labels';
+import { Confirm } from '../../core/ui/confirm';
 
 @Component({
   selector: 'sms-student-profile',
@@ -66,6 +67,7 @@ import { PHONE_PATTERN, initials, statusKey, todayIso } from './student-labels';
   styleUrl: './student-profile.css',
 })
 export class StudentProfile {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(StudentsApi);
   private readonly academics = inject(AcademicsApi);
   private readonly auth = inject(AuthService);
@@ -308,8 +310,13 @@ export class StudentProfile {
     );
   }
 
-  protected removeGuardian(g: Guardian): void {
-    if (!window.confirm(this.i18n.t('students.list.confirm.removeGuardian', { name: g.full_name })))
+  protected async removeGuardian(g: Guardian): Promise<void> {
+    if (
+      !(await this.confirm.ask(
+        this.i18n.t('students.list.confirm.removeGuardian', { name: g.full_name }),
+        'confirm.remove',
+      ))
+    )
       return;
     this.mutate(this.api.deleteGuardian(g.id), this.i18n.t('students.list.notice.guardianRemoved'));
   }
@@ -336,8 +343,13 @@ export class StudentProfile {
     );
   }
 
-  protected removeGuardianLogin(g: Guardian): void {
-    if (!window.confirm(this.i18n.t('students.list.confirm.removeLogin', { name: g.full_name })))
+  protected async removeGuardianLogin(g: Guardian): Promise<void> {
+    if (
+      !(await this.confirm.ask(
+        this.i18n.t('students.list.confirm.removeLogin', { name: g.full_name }),
+        'confirm.remove',
+      ))
+    )
       return;
     this.mutate(
       this.api.removeGuardianLogin(g.id),

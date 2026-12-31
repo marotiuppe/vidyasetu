@@ -6,6 +6,7 @@ import { LeaveRequest, StaffApi } from '../../core/api/staff.api';
 import { I18n } from '../../core/i18n/i18n';
 import { formatDate } from '../../core/ui/dates';
 import { daysText, leaveStatusBadge, leaveStatusKey, orNull } from './staff-labels';
+import { Confirm } from '../../core/ui/confirm';
 
 /** One leave request in the side panel: approve or reject (approvers), or cancel it (applicant or approver). */
 @Component({
@@ -16,6 +17,7 @@ import { daysText, leaveStatusBadge, leaveStatusKey, orNull } from './staff-labe
   styleUrl: './staff-table.css',
 })
 export class LeaveDetail {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(StaffApi);
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly i18n = inject(I18n);
@@ -45,9 +47,10 @@ export class LeaveDetail {
     this.decide((id, note) => this.api.rejectLeave(id, note));
   }
 
-  protected cancel(): void {
+  protected async cancel(): Promise<void> {
     if (this.busy()) return;
-    if (!window.confirm(this.i18n.t('staff.leave.confirmCancel'))) return;
+    if (!(await this.confirm.ask(this.i18n.t('staff.leave.confirmCancel'), 'confirm.cancelLeave')))
+      return;
     this.run(this.api.cancelLeave(this.leave().id));
   }
 

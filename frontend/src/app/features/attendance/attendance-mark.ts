@@ -24,6 +24,7 @@ import { ReturnStateService, restoreIds } from '../../core/create/return-state.s
 import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../core/ui/icon';
 import { MARK_CLASS, MARK_KEY, STUDENT_MARKS, isoDate, monthStartIso } from './attendance-labels';
+import { Confirm } from '../../core/ui/confirm';
 
 const MAX_ENTRIES = 200;
 
@@ -40,6 +41,7 @@ interface Mark {
   styleUrl: './attendance-mark.css',
 })
 export class AttendanceMark {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(AttendanceApi);
   private readonly academics = inject(AcademicsApi);
   private readonly students = inject(StudentsApi);
@@ -216,8 +218,8 @@ export class AttendanceMark {
     this.openRemarks.set({});
   }
 
-  private confirmLeave(): boolean {
-    return !this.dirty() || window.confirm(this.i18n.t('ops.att.discard'));
+  private async confirmLeave(): Promise<boolean> {
+    return !this.dirty() || this.confirm.ask(this.i18n.t('ops.att.discard'), 'confirm.discard');
   }
 
   /** Open a create screen for a missing branch, class or section; this page comes back with its state kept. */
@@ -237,9 +239,9 @@ export class AttendanceMark {
     );
   }
 
-  protected pickBranch(event: Event): void {
+  protected async pickBranch(event: Event): Promise<void> {
     const el = event.target as HTMLSelectElement;
-    if (!this.confirmLeave()) {
+    if (!(await this.confirmLeave())) {
       el.value = String(this.branchId());
       return;
     }
@@ -253,9 +255,9 @@ export class AttendanceMark {
     this.applySheet(null);
   }
 
-  protected pickClass(event: Event): void {
+  protected async pickClass(event: Event): Promise<void> {
     const el = event.target as HTMLSelectElement;
-    if (!this.confirmLeave()) {
+    if (!(await this.confirmLeave())) {
       el.value = String(this.classId());
       return;
     }
@@ -268,9 +270,9 @@ export class AttendanceMark {
     this.applySheet(null);
   }
 
-  protected pickSection(event: Event): void {
+  protected async pickSection(event: Event): Promise<void> {
     const el = event.target as HTMLSelectElement;
-    if (!this.confirmLeave()) {
+    if (!(await this.confirmLeave())) {
       el.value = String(this.sectionId());
       return;
     }
@@ -282,13 +284,20 @@ export class AttendanceMark {
     if (!this.sectionId()) this.applySheet(null);
   }
 
-  protected pickDate(event: Event): void {
+  protected async pickDate(event: Event): Promise<void> {
     const el = event.target as HTMLInputElement;
-    if (!el.value || el.value > this.today || el.value === this.date() || !this.confirmLeave()) {
+    // Read before asking: the field may change while the dialog is open.
+    const value = el.value;
+    if (
+      !el.value ||
+      el.value > this.today ||
+      el.value === this.date() ||
+      !(await this.confirmLeave())
+    ) {
       el.value = this.date();
       return;
     }
-    this.date.set(el.value);
+    this.date.set(value);
   }
 
   protected setStatus(studentId: number, status: StudentMark): void {

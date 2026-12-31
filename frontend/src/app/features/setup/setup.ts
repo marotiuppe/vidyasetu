@@ -18,6 +18,7 @@ import { ReturnStateService } from '../../core/create/return-state.service';
 import { I18n } from '../../core/i18n/i18n';
 import { formatDate } from '../../core/ui/dates';
 import { Drawer } from '../../core/ui/drawer';
+import { Confirm } from '../../core/ui/confirm';
 
 /** Record kinds this screen can create (branches are created on the Branches screen). */
 const SETUP_KINDS: CreateKind[] = ['academic_year', 'class', 'section'];
@@ -30,6 +31,7 @@ const SETUP_KINDS: CreateKind[] = ['academic_year', 'class', 'section'];
   styleUrl: './setup.css',
 })
 export class Setup {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(AcademicsApi);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly auth = inject(AuthService);
@@ -142,9 +144,13 @@ export class Setup {
     this.sectionForm.setValue({ class_id: s.class_id, name: s.name });
   }
 
-  protected remove(kind: CreateKind): void {
+  protected async remove(kind: CreateKind): Promise<void> {
     const id = this.editingId();
-    if (id === null || !window.confirm(this.i18n.t('admin.setup.confirmDelete'))) return;
+    if (
+      id === null ||
+      !(await this.confirm.ask(this.i18n.t('admin.setup.confirmDelete'), 'confirm.delete'))
+    )
+      return;
     const path =
       kind === 'academic_year' ? 'academic-years' : kind === 'class' ? 'classes' : 'sections';
     this.error.set(null);

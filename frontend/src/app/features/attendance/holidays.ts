@@ -11,6 +11,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { localeOf } from '../../core/ui/dates';
 import { Icon } from '../../core/ui/icon';
 import { formatDate, isoDate, parseIso } from './attendance-labels';
+import { Confirm } from '../../core/ui/confirm';
 
 @Component({
   selector: 'sms-holidays',
@@ -20,6 +21,7 @@ import { formatDate, isoDate, parseIso } from './attendance-labels';
   styleUrl: './holidays.css',
 })
 export class Holidays {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(AttendanceApi);
   private readonly academics = inject(AcademicsApi);
   private readonly auth = inject(AuthService);
@@ -161,12 +163,12 @@ export class Holidays {
     return formatDate(value, this.i18n.lang());
   }
 
-  protected remove(h: Holiday): void {
+  protected async remove(h: Holiday): Promise<void> {
     const prompt = this.i18n.t('ops.hol.deleteConfirm', {
       name: h.name,
       date: this.dateText(h.date),
     });
-    if (!window.confirm(prompt)) return;
+    if (!(await this.confirm.ask(prompt, 'confirm.delete'))) return;
     this.error.set(null);
     this.notice.set(null);
     this.api.deleteHoliday(h.id).subscribe({

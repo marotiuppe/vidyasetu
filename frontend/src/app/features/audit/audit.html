@@ -50,7 +50,9 @@
       <p class="field-error" role="alert">{{ i18n.t('audit.dateError') }}</p>
     }
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary btn-sm">{{ i18n.t('audit.apply') }}</button>
+      <button type="submit" class="btn btn-primary btn-sm" [disabled]="loading()">
+        {{ i18n.t('audit.apply') }}
+      </button>
       <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">
         {{ i18n.t('audit.clear') }}
       </button>

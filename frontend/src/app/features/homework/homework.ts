@@ -22,6 +22,7 @@ import { ExamBranchPicker } from '../exams/exam-branch-picker';
 import { fieldError, fieldValue } from '../exams/exam-labels';
 import { FeeLookups } from '../fees/fee-lookups';
 import { Drawer } from '../../core/ui/drawer';
+import { Confirm } from '../../core/ui/confirm';
 
 const PAGE_SIZE = 25;
 
@@ -46,6 +47,7 @@ function todayIso(): string {
   templateUrl: './homework.html',
 })
 export class HomeworkPage {
+  private readonly confirm = inject(Confirm);
   private readonly api = inject(HomeworkApi);
   private readonly exams = inject(ExamsApi);
   private readonly students = inject(StudentsApi);
@@ -59,6 +61,12 @@ export class HomeworkPage {
   protected readonly isStudent = this.auth.hasRole('student');
   protected readonly canWrite = this.auth.hasRole(...HOMEWORK_WRITE_ROLES);
   protected readonly today = todayIso();
+
+  /** A teacher changes only their own homework (the server enforces it). */
+  protected canChange(hw: Homework): boolean {
+    const user = this.auth.user();
+    return this.canWrite && (user?.role !== 'teacher' || hw.teacher_id === user.id);
+  }
   protected readonly fieldError = (c: Parameters<typeof fieldError>[0]) =>
     fieldError(c, this.i18n.t);
 
@@ -295,8 +303,14 @@ export class HomeworkPage {
     });
   }
 
-  protected remove(hw: Homework): void {
-    if (!window.confirm(this.i18n.t('homework.confirmDelete', { title: hw.title }))) return;
+  protected async remove(hw: Homework): Promise<void> {
+    if (
+      !(await this.confirm.ask(
+        this.i18n.t('homework.confirmDelete', { title: hw.title }),
+        'confirm.delete',
+      ))
+    )
+      return;
     this.error.set(null);
     this.api.remove(hw.id).subscribe({
       next: () => this.load(),
