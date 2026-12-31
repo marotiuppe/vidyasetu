@@ -73,7 +73,7 @@ interface Module {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './side-menu.html',
   styleUrl: './side-menu.css',
-  host: { '[class.collapsed]': 'collapsed()' },
+  host: { '[class.collapsed]': 'collapsed()', '[class.solo]': 'solo()' },
 })
 export class SideMenu {
   private readonly auth = inject(AuthService);
@@ -131,6 +131,14 @@ export class SideMenu {
 
   /** Folders the user opened or closed by hand; otherwise the one with the open screen is open. */
   private readonly folded = signal<Record<string, boolean>>({});
+
+  /** Nothing to choose between: a module list holding only the home screen. */
+  protected readonly solo = computed(
+    () =>
+      this.current().key === 'top' &&
+      this.current().all.length === 1 &&
+      this.favourites().length === 0,
+  );
 
   protected icon(key: ModuleKey): IconName {
     return MODULE_ICONS[key];

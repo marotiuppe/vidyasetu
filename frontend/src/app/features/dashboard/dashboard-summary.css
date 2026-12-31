@@ -111,7 +111,7 @@
 /* A role with one card gets its figures side by side, not as very long lines. */
 .stat-group:only-child ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: var(--space-2);
 }
 
@@ -184,14 +184,8 @@
 
 .choice {
   display: grid;
-  gap: var(--space-2);
   min-width: 0;
   max-width: 100%;
-}
-
-.viewing-label {
-  font-size: 0.75rem;
-  color: var(--muted);
 }
 
 /* A long list scrolls instead of pushing the figures away. */
@@ -241,4 +235,24 @@
 
 .kid-name a {
   color: inherit;
+}
+
+/* Nothing left to mark: the card shrinks to one line. */
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+.done .card-head,
+.done .empty {
+  margin: 0;
+  padding: 0;
+}
+
+.row.current {
+  background: var(--surface-tint);
 }

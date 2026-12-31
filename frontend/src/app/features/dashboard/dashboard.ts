@@ -44,6 +44,9 @@ import {
   canOpen,
 } from './dashboard-links';
 
+/** The server sends the classes with the lowest attendance first. */
+const CLASS_LIMIT = 5;
+
 /** One figure of the summary strip, ready to show. `link` is null when the role cannot open that screen. */
 interface StatView {
   key: string;
@@ -144,11 +147,38 @@ export class Dashboard {
         role !== undefined &&
         role !== 'parent' &&
         role !== 'student' &&
+        (a.only === undefined || a.only === role) &&
+        // An accountant does not take class attendance.
+        (a.path !== '/attendance' || role !== 'accountant') &&
         (a.path !== '/notices' || posts.includes(role)) &&
         (a.path !== '/fees' || collects.includes(role)) &&
         this.can(a.path),
     );
   });
+  /** The same action by the same person, several times in a row, is one line with a count. */
+  protected readonly activity = computed(() => {
+    const items = this.data()?.activity;
+    if (!items) return null;
+    const lines: ((typeof items)[number] & { count: number })[] = [];
+    for (const item of items) {
+      const last = lines.at(-1);
+      if (last?.action === item.action && last.actor_name === item.actor_name) last.count++;
+      else lines.push({ ...item, count: 1 });
+    }
+    return lines;
+  });
+  /** Today's lessons, with the one running now (or the next one) marked. */
+  protected readonly periods = computed(() => {
+    const periods = this.data()?.periods;
+    if (!periods) return null;
+    const now = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' });
+    const ahead = periods.findIndex((p) => p.end > now);
+    return periods.map((p, i) => ({
+      ...p,
+      mark: i === ahead ? (p.start <= now ? 'app.dash.period.now' : 'app.dash.period.next') : null,
+    }));
+  });
+  protected readonly classLimit = CLASS_LIMIT;
   protected readonly classes = computed(() =>
     (this.data()?.class_attendance ?? []).map((c) => ({
       ...c,

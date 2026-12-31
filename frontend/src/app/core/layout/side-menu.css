@@ -403,11 +403,14 @@ button {
 
 /* The rail alone, on wide screens. Below 1024px the menu is a drawer and stays full. */
 @media (min-width: 1024px) {
-  :host(.collapsed) {
+  :host(.collapsed),
+  :host(.solo) {
     grid-template-columns: var(--rail-width);
   }
 
-  :host(.collapsed) .panel {
+  :host(.collapsed) .panel,
+  :host(.solo) .panel,
+  :host(.solo) .collapse {
     display: none;
   }
 }

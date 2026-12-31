@@ -147,6 +147,11 @@ circle {
   text-align: end;
 }
 
+.scale span {
+  /* Each label is centred on its grid line. */
+  line-height: 0;
+}
+
 .plot-wrap {
   flex: 1;
   min-width: 0;

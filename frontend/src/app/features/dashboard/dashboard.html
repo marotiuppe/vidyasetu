@@ -10,7 +10,7 @@
       <div class="viewing">
         @if (branches().length > 1) {
           <div class="choice" role="group" aria-labelledby="branch-label">
-            <span class="viewing-label" id="branch-label">{{ i18n.t('app.view.branch') }}</span>
+            <span class="sr-only" id="branch-label">{{ i18n.t('app.view.branch') }}</span>
             <div class="tabs">
               @for (name of branches(); track name) {
                 <button
@@ -26,7 +26,7 @@
           </div>
         }
         <div class="choice" role="group" aria-labelledby="viewing-label">
-          <span class="viewing-label" id="viewing-label">{{ i18n.t('app.view.person') }}</span>
+          <span class="sr-only" id="viewing-label">{{ i18n.t('app.view.person') }}</span>
           <div class="tabs">
             @for (p of branchPeople(); track p.id) {
               <button
@@ -164,7 +164,7 @@
     </div>
   }
 
-  <div class="layout" [class.has-side]="showNotices() || d.holidays">
+  <div class="layout" [class.has-side]="showNotices() || d.holidays || d.activity">
     <div class="column">
       @if (d.attendance_trend; as days) {
         <section class="card tap" aria-labelledby="trend-title">
@@ -287,9 +287,19 @@
 
       @if (d.class_attendance && classes().length) {
         <section class="card" aria-labelledby="classes-title">
-          <h2 class="card-title" id="classes-title">{{ i18n.t('app.dash.byClass') }}</h2>
+          <div class="card-head">
+            <h2 class="card-title" id="classes-title">{{ i18n.t('app.dash.byClass') }}</h2>
+            @if (classes().length > classLimit && can('/attendance')) {
+              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
+                i18n.t('app.dash.viewAll')
+              }}</a>
+            }
+          </div>
+          @if (classes().length > classLimit) {
+            <p class="row-sub">{{ i18n.t('app.dash.lowestShown', { count: classLimit }) }}</p>
+          }
           <ul class="branches">
-            @for (c of classes(); track c.section_id) {
+            @for (c of classes().slice(0, classLimit); track c.section_id) {
               <li class="tap">
                 <ng-container
                   [ngTemplateOutlet]="cover"
@@ -408,7 +418,7 @@
       }
 
       @if (d.sections_to_mark; as sections) {
-        <section class="card" aria-labelledby="mark-title">
+        <section class="card" [class.done]="!sections.length" aria-labelledby="mark-title">
           <div class="card-head">
             <h2 class="card-title" id="mark-title">{{ i18n.t('app.dash.toMark') }}</h2>
             @if (can('/attendance')) {
@@ -443,13 +453,13 @@
         </section>
       }
 
-      @if (d.periods; as periods) {
+      @if (periods(); as periods) {
         <section class="card" aria-labelledby="periods-title">
           <h2 class="card-title" id="periods-title">{{ i18n.t('app.dash.periods') }}</h2>
           @if (periods.length) {
             <ul class="rows">
               @for (p of periods; track p.id) {
-                <li class="row tap">
+                <li class="row tap" [class.current]="p.mark">
                   <ng-container
                     [ngTemplateOutlet]="cover"
                     [ngTemplateOutletContext]="{ to: '/timetable/my', label: p.subject }"
@@ -458,6 +468,9 @@
                     <strong>{{ p.subject }}</strong>
                     <span class="row-sub">{{ p.section }}</span>
                   </div>
+                  @if (p.mark) {
+                    <span class="badge badge-success">{{ i18n.t(p.mark) }}</span>
+                  }
                   <span class="amount">{{ times(p.start, p.end) }}</span>
                 </li>
               }
@@ -532,49 +545,9 @@
           }
         </section>
       }
-
-      @if (d.activity; as items) {
-        <section class="card" aria-labelledby="activity-title">
-          <div class="card-head">
-            <h2 class="card-title" id="activity-title">{{ i18n.t('app.dash.activity') }}</h2>
-            @if (can('/audit')) {
-              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/audit">{{
-                i18n.t('app.dash.viewAll')
-              }}</a>
-            }
-          </div>
-          @if (items.length) {
-            <ul class="rows">
-              @for (item of items; track item.id) {
-                <li class="row tap">
-                  <ng-container
-                    [ngTemplateOutlet]="cover"
-                    [ngTemplateOutletContext]="{
-                      to: activityPath(item.action),
-                      label: i18n.server('audit.act', item.action, item.action),
-                    }"
-                  />
-
-                  <div class="row-main">
-                    <strong>{{ i18n.server('audit.act', item.action, item.action) }}</strong>
-                    <span class="row-sub">
-                      @if (item.actor_name) {
-                        {{ item.actor_name }} ·
-                      }
-                      {{ dateTime(item.at) }}
-                    </span>
-                  </div>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="empty">{{ i18n.t('app.dash.noActivity') }}</p>
-          }
-        </section>
-      }
     </div>
 
-    @if (showNotices() || d.holidays) {
+    @if (showNotices() || d.holidays || d.activity) {
       <aside class="column">
         @if (d.holidays; as holidays) {
           <section class="card" aria-labelledby="holidays-title">
@@ -639,6 +612,50 @@
               }
             } @else {
               <p class="empty" role="status">{{ i18n.t('app.dash.loadingNotices') }}</p>
+            }
+          </section>
+        }
+        @if (activity(); as items) {
+          <section class="card" aria-labelledby="activity-title">
+            <div class="card-head">
+              <h2 class="card-title" id="activity-title">{{ i18n.t('app.dash.activity') }}</h2>
+              @if (can('/audit')) {
+                <a class="btn btn-ghost btn-sm btn-touch" routerLink="/audit">{{
+                  i18n.t('app.dash.viewAll')
+                }}</a>
+              }
+            </div>
+            @if (items.length) {
+              <ul class="rows">
+                @for (item of items; track item.id) {
+                  <li class="row tap">
+                    <ng-container
+                      [ngTemplateOutlet]="cover"
+                      [ngTemplateOutletContext]="{
+                        to: activityPath(item.action),
+                        label: i18n.server('audit.act', item.action, item.action),
+                      }"
+                    />
+
+                    <div class="row-main">
+                      <strong
+                        >{{ i18n.server('audit.act', item.action, item.action) }}
+                        @if (item.count > 1) {
+                          × {{ num(item.count) }}
+                        }
+                      </strong>
+                      <span class="row-sub">
+                        @if (item.actor_name) {
+                          {{ item.actor_name }} ·
+                        }
+                        {{ dateTime(item.at) }}
+                      </span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.noActivity') }}</p>
             }
           </section>
         }

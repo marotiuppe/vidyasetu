@@ -13,7 +13,8 @@
 }
 
 @media (min-width: 1024px) {
-  .collapsed .sidebar {
+  .collapsed .sidebar,
+  .sidebar:has(sms-side-menu.solo) {
     width: var(--rail-width);
   }
 }

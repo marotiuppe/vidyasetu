@@ -5,6 +5,8 @@ import {
   CERTIFICATE_VIEW_ROLES,
   EXAM_RESULT_ROLES,
   EXAM_VIEW_ROLES,
+  FEE_MANAGER_ROLES,
+  FEE_VIEW_ROLES,
   HOMEWORK_ROLES,
   PROMOTION_ROLES,
   SETUP_ROLES,
@@ -55,6 +57,8 @@ const TARGETS: Record<string, Target> = {
   '/attendance': { roles: [...STAFF, ...FAMILY], feature: 'attendance' },
   '/notices': { roles: [...STAFF, ...FAMILY], feature: 'notices' },
   '/fees': { roles: FEE_USERS, feature: 'fees' },
+  '/fees/reminders': { roles: FEE_VIEW_ROLES, feature: 'fees' },
+  '/fees/late-fees': { roles: FEE_MANAGER_ROLES, feature: 'fees' },
   '/exams': { roles: EXAM_VIEW_ROLES, feature: 'exams' },
   '/results': { roles: EXAM_RESULT_ROLES, feature: 'exams' },
   '/timetable': { roles: TIMETABLE_CONFIG_ROLES, feature: 'timetable' },
@@ -159,7 +163,7 @@ export const ATTENDANCE_STATS: ReadonlySet<string> = new Set([
 ]);
 
 /** Buttons that start a daily task. `path` decides who sees each one (`canOpen`). */
-export const ACTIONS: (PageLink & { query?: Record<string, string> })[] = [
+export const ACTIONS: (PageLink & { query?: Record<string, string>; only?: Role })[] = [
   { path: '/attendance', labelKey: 'app.dash.action.attendance', icon: 'calendar' },
   { path: '/students/new', labelKey: 'app.dash.action.student', icon: 'plus' },
   { path: '/fees', labelKey: 'app.dash.action.fee', icon: 'wallet', query: { tab: 'dues' } },
@@ -168,6 +172,25 @@ export const ACTIONS: (PageLink & { query?: Record<string, string> })[] = [
   { path: '/exams/marks', labelKey: 'app.dash.action.marks', icon: 'book' },
   { path: '/timetable', labelKey: 'app.dash.action.timetable', icon: 'calendar' },
   { path: '/certificates/new', labelKey: 'app.dash.action.certificate', icon: 'cap' },
+  { path: '/homework', labelKey: 'app.dash.action.homework', icon: 'book', only: 'teacher' },
+  {
+    path: '/timetable/my',
+    labelKey: 'app.dash.action.myTimetable',
+    icon: 'calendar',
+    only: 'teacher',
+  },
+  {
+    path: '/fees/reminders',
+    labelKey: 'app.dash.action.reminders',
+    icon: 'bell',
+    only: 'accountant',
+  },
+  {
+    path: '/fees/late-fees',
+    labelKey: 'app.dash.action.lateFees',
+    icon: 'history',
+    only: 'accountant',
+  },
 ];
 
 /** Links on each child card for a parent or student. */
