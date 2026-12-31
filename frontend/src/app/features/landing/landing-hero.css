@@ -36,6 +36,12 @@ h1 {
   line-height: 1.6;
 }
 
+.stats {
+  display: block;
+  max-width: 360px;
+  margin-top: var(--space-5);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

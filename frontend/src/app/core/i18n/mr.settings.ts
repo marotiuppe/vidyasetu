@@ -26,6 +26,9 @@ export const MR_SETTINGS: Record<string, string> = {
     'प्लॅटफॉर्म प्रशासकांनी ॲप वापरण्यापूर्वी द्वि-घटक प्रवेश सुरू करणे आवश्यक.',
   'settings.platform.name': 'प्लॅटफॉर्मचे नाव',
   'settings.help.platform.name': 'भेट देणाऱ्यांना दिसणारे नाव.',
+  'settings.platform.public_stats': 'भेट देणाऱ्यांना एकूण संख्या दाखवा',
+  'settings.help.platform.public_stats':
+    'साइन इन आणि मुख्य पानावर शाळा, शाखा आणि विद्यार्थ्यांची संख्या दाखवा. ही कोणालाही दिसते.',
   'settings.platform.support_contact': 'मदत संपर्क',
   'settings.help.platform.support_contact': 'शाळांना मदतीसाठी ईमेल किंवा फोन.',
   'settings.platform.announcement_banner': 'घोषणा पट्टी',

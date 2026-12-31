@@ -32,6 +32,7 @@ A responsive, installable (PWA) web application to run the daily work of a schoo
 - Staff records, leave, monthly payroll and payslips (PDF). Statutory deductions such as PF, ESI and tax are not calculated; schools enter them as deduction lines
 - Student certificates: bonafide, transfer and leaving (PDF, in English), with a numbered register
 - Library: book catalogue with numbered copies, issue and return, due dates and fines
+- Platform totals (schools, branches, students) on the sign-in and landing pages; the platform admin can switch them off in Settings
 - Optional daily encrypted database backups, off by default and controlled by the platform admin ([setup and restore](docs/compliance/backup-restore.md))
 
 **Next**

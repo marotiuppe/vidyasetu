@@ -1,6 +1,21 @@
 from pydantic import BaseModel
 
 
+class MonthCount(BaseModel):
+    month: str  # YYYY-MM
+    students: int
+
+
+class SiteStats(BaseModel):
+    """Totals across the whole platform. Never per school or branch."""
+
+    schools: int
+    branches: int
+    students: int
+    # Current students who had joined by the end of each of the last 12 months.
+    growth: list[MonthCount]
+
+
 class SiteInfo(BaseModel):
     """Platform-wide text shown to every visitor (set by the platform admin in Settings)."""
 
@@ -8,6 +23,8 @@ class SiteInfo(BaseModel):
     support_contact: str | None
     announcement_banner: str | None
     maintenance_message: str | None
+    # Null when the platform admin turned totals off.
+    stats: SiteStats | None
 
 
 class LegalInfo(BaseModel):

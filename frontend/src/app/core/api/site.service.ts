@@ -7,6 +7,13 @@ export interface SiteNotices {
   support_contact?: string | null;
   maintenance_message?: string | null;
   announcement_banner?: string | null;
+  /** Platform totals; absent when the platform admin hides them. */
+  stats?: {
+    schools: number;
+    branches: number;
+    students: number;
+    growth: { month: string; students: number }[];
+  } | null;
 }
 
 const SITE_URL = '/api/v1/public/site';

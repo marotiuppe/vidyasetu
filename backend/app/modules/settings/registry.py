@@ -121,6 +121,9 @@ _platform("security.mfa_required_super_admin", "bool", G, "Two-factor for platfo
 G = "Platform"
 _platform("platform.name", "string", G, "Platform name", "Product name shown to visitors.",
           max_len=100)
+_platform("platform.public_stats", "bool", G, "Show totals to visitors",
+          "Show the number of schools, branches and students on the sign-in and landing pages. "
+          "Anyone can see them.", True)
 _platform("platform.support_contact", "string", G, "Support contact",
           "Email or phone that schools can use for help.", max_len=200)
 _platform("platform.announcement_banner", "text", G, "Announcement banner",

@@ -1,11 +1,15 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.public.schemas import LegalInfo, SiteInfo
+from app.modules.branches.models import Branch
+from app.modules.public.schemas import LegalInfo, MonthCount, SiteInfo, SiteStats
 from app.modules.schools.models import School
 from app.modules.settings import service as settings_service
+from app.modules.students.models import Student, StudentStatus
+
+IST = timezone(timedelta(hours=5, minutes=30))  # no DST, so a fixed offset is exact
 
 
 async def legal_info(db: AsyncSession, school_code: str | None = None) -> LegalInfo:
@@ -38,13 +42,55 @@ async def legal_info(db: AsyncSession, school_code: str | None = None) -> LegalI
     )
 
 
+async def _stats(db: AsyncSession) -> SiteStats:
+    """Counts of active records in active schools."""
+    schools = await db.scalar(select(func.count(School.id)).where(School.is_active.is_(True))) or 0
+    branches = await db.scalar(
+        select(func.count(Branch.id))
+        .join(School, School.id == Branch.school_id)
+        .where(School.is_active.is_(True), Branch.is_active.is_(True))
+    )
+    students = await db.scalar(
+        select(func.count(Student.id))
+        .join(School, School.id == Student.school_id)
+        .where(School.is_active.is_(True), Student.status == StudentStatus.ACTIVE)
+    )
+    return SiteStats(
+        schools=schools,
+        branches=branches or 0,
+        students=students or 0,
+        growth=await _growth(db),
+    )
+
+
+async def _growth(db: AsyncSession) -> list[MonthCount]:
+    """Running total of current students by joining month, for the last 12 months."""
+    rows = await db.execute(
+        select(Student.admission_date, func.count(Student.id))
+        .join(School, School.id == Student.school_id)
+        .where(School.is_active.is_(True), Student.status == StudentStatus.ACTIVE)
+        .group_by(Student.admission_date)
+    )
+    joined = [(day.year * 12 + day.month - 1, count) for day, count in rows.all()]
+    today = datetime.now(IST)
+    last = today.year * 12 + today.month - 1
+    return [
+        MonthCount(
+            month=f"{m // 12}-{m % 12 + 1:02d}",
+            students=sum(count for index, count in joined if index <= m),
+        )
+        for m in range(last - 11, last + 1)
+    ]
+
+
 async def site_info(db: AsyncSession) -> SiteInfo:
-    """Platform name, support contact, banner and maintenance text (platform settings)."""
+    """Platform name, support contact, banner, maintenance text and optional totals."""
     keys = [
         "platform.name",
         "platform.support_contact",
         "platform.announcement_banner",
         "platform.maintenance_message",
+        "platform.public_stats",
     ]
     v = await settings_service.resolve_many(db, keys, settings_service.ctx_for())
     return SiteInfo(
@@ -52,6 +98,7 @@ async def site_info(db: AsyncSession) -> SiteInfo:
         support_contact=v["platform.support_contact"],
         announcement_banner=v["platform.announcement_banner"],
         maintenance_message=v["platform.maintenance_message"],
+        stats=await _stats(db) if v["platform.public_stats"] else None,
     )
 
 

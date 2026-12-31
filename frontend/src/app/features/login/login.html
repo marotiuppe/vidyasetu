@@ -1,171 +1,187 @@
 <main class="login">
-  <sms-site-notice />
-  <sms-lang-switch />
-  @if (step() === 'password') {
-    <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="brand">
-        <img class="brand-mark" src="brand/logo-mark.svg" alt="" width="48" height="48" />
-        <div>
-          <h1>Vidyasetu</h1>
-          <p>{{ i18n.t('app.login.workspace') }}</p>
-        </div>
+  <sms-login-art class="scene" />
+  <sms-lang-switch class="lang" />
+
+  <div class="hero">
+    <div class="brand">
+      <img class="brand-mark" src="brand/logo-mark.svg" alt="" width="56" height="56" />
+      <div>
+        <p class="brand-name">Vidyasetu</p>
+        <p class="brand-sub">{{ i18n.t('app.login.system') }}</p>
       </div>
+    </div>
+    <p class="headline">{{ i18n.t('app.login.headline') }}</p>
+    <p class="about">{{ i18n.t('app.login.about') }}</p>
+  </div>
 
-      <label class="field" for="identifier">
-        {{ i18n.t('app.login.identifier') }}
-        <input
-          class="input"
-          id="identifier"
-          type="text"
-          formControlName="identifier"
-          autocomplete="username"
-          autocapitalize="none"
-          spellcheck="false"
-          required
-        />
-      </label>
-      @if (form.controls.identifier.touched && form.controls.identifier.invalid) {
-        <p class="field-error" role="alert">{{ i18n.t('app.login.identifierRequired') }}</p>
-      }
-
-      <div class="field">
-        <label for="password">{{ i18n.t('app.login.password') }}</label>
-        <div class="password-wrap">
-          <input
-            class="input"
-            id="password"
-            [type]="showPassword() ? 'text' : 'password'"
-            formControlName="password"
-            autocomplete="current-password"
-            required
-          />
-          <button
-            type="button"
-            class="eye-btn"
-            [attr.aria-label]="
-              showPassword() ? i18n.t('app.login.hidePassword') : i18n.t('app.login.showPassword')
-            "
-            [attr.aria-pressed]="showPassword()"
-            (click)="togglePassword()"
-          >
-            <sms-icon [name]="showPassword() ? 'eyeOff' : 'eye'" [size]="18" />
-          </button>
+  <div class="main">
+    <sms-site-notice />
+    @if (step() === 'password') {
+      <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="intro">
+          <h1>{{ i18n.t('app.login.welcome') }} <span aria-hidden="true">👋</span></h1>
+          <p>{{ i18n.t('app.login.welcomeSub') }}</p>
         </div>
-      </div>
-      @if (form.controls.password.touched && form.controls.password.invalid) {
-        <p class="field-error" role="alert">{{ i18n.t('app.login.passwordRequired') }}</p>
-      }
 
-      <div class="row-between">
-        <div class="remember">
-          <label class="check" for="remember-me">
+        <label class="field" for="identifier">
+          <span class="sr-only">{{ i18n.t('app.login.identifier') }}</span>
+          <span class="input-wrap">
+            <sms-icon class="lead" name="user" [size]="18" />
             <input
-              id="remember-me"
-              type="checkbox"
-              formControlName="rememberMe"
-              aria-describedby="remember-help"
+              class="input"
+              id="identifier"
+              [placeholder]="i18n.t('app.login.identifier')"
+              type="text"
+              formControlName="identifier"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
             />
-            {{ i18n.t('app.login.remember') }}
-          </label>
-          <p class="hint" id="remember-help">
+          </span>
+        </label>
+        @if (form.controls.identifier.touched && form.controls.identifier.invalid) {
+          <p class="field-error" role="alert">{{ i18n.t('app.login.identifierRequired') }}</p>
+        }
+
+        <div class="field">
+          <label class="sr-only" for="password">{{ i18n.t('app.login.password') }}</label>
+          <div class="input-wrap password-wrap">
+            <sms-icon class="lead" name="lock" [size]="18" />
+            <input
+              class="input"
+              id="password"
+              [placeholder]="i18n.t('app.login.password')"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="eye-btn"
+              [attr.aria-label]="
+                showPassword() ? i18n.t('app.login.hidePassword') : i18n.t('app.login.showPassword')
+              "
+              [attr.aria-pressed]="showPassword()"
+              (click)="togglePassword()"
+            >
+              <sms-icon [name]="showPassword() ? 'eyeOff' : 'eye'" [size]="18" />
+            </button>
+          </div>
+        </div>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p class="field-error" role="alert">{{ i18n.t('app.login.passwordRequired') }}</p>
+        }
+
+        <div class="remember">
+          <div class="options-row">
+            <label class="check" for="remember-me">
+              <input
+                id="remember-me"
+                type="checkbox"
+                formControlName="rememberMe"
+                aria-describedby="remember-help"
+              />
+              {{ i18n.t('app.login.remember') }}
+            </label>
+            <button
+              type="button"
+              class="link-btn"
+              [attr.aria-expanded]="resetInfo()"
+              (click)="forgotPassword()"
+            >
+              {{ i18n.t('app.login.forgot') }}
+            </button>
+          </div>
+          <p class="sr-only" id="remember-help">
             {{ i18n.t('app.login.rememberHelp') }}
           </p>
         </div>
-        <button
-          type="button"
-          class="btn btn-ghost btn-sm"
-          [attr.aria-expanded]="resetInfo()"
-          (click)="forgotPassword()"
-        >
-          {{ i18n.t('app.login.forgot') }}
-        </button>
-      </div>
-      @if (resetInfo()) {
-        <p class="info-note" role="status">
-          {{ i18n.t('app.login.resetInfo') }}
-        </p>
-      }
+        @if (resetInfo()) {
+          <p class="info-note" role="status">
+            {{ i18n.t('app.login.resetInfo') }}
+          </p>
+        }
 
-      @if (passwordChanged) {
-        <p class="hint" role="status">{{ i18n.t('app.login.changed') }}</p>
-      }
-      @if (error(); as message) {
-        <p class="form-error" role="alert">{{ message }}</p>
-      }
-      @if (blocked()) {
-        <p class="form-error" role="status">
-          {{ i18n.t('app.login.tooMany', { seconds: retryIn() }) }}
-        </p>
-      }
-
-      <button class="btn btn-primary" type="submit" [disabled]="loading() || blocked()">
-        {{ loading() ? i18n.t('app.login.signingIn') : i18n.t('app.login.signIn') }}
-      </button>
-    </form>
-  } @else {
-    <form class="card form" [formGroup]="codeForm" (ngSubmit)="submitCode()" novalidate>
-      <div class="brand">
-        <img class="brand-mark" src="brand/logo-mark.svg" alt="" width="48" height="48" />
-        <div>
-          <h1 id="mfa-heading" tabindex="-1">{{ i18n.t('mfa.login.title') }}</h1>
-          <p>{{ i18n.t(useRecovery() ? 'mfa.login.recoveryHelp' : 'mfa.login.help') }}</p>
-        </div>
-      </div>
-
-      <label class="field" for="mfa-code">
-        {{ i18n.t(useRecovery() ? 'mfa.login.recoveryLabel' : 'mfa.login.codeLabel') }}
-        <input
-          class="input"
-          id="mfa-code"
-          type="text"
-          formControlName="code"
-          [attr.inputmode]="useRecovery() ? 'text' : 'numeric'"
-          [attr.maxlength]="useRecovery() ? 32 : 7"
-          [attr.pattern]="useRecovery() ? null : '[0-9 ]*'"
-          autocomplete="one-time-code"
-          autocapitalize="none"
-          spellcheck="false"
-          required
-          aria-describedby="mfa-code-help"
-        />
-      </label>
-      <p class="hint" id="mfa-code-help">
-        {{ i18n.t(useRecovery() ? 'mfa.login.recoveryHint' : 'mfa.login.codeHint') }}
-      </p>
-      @if (codeForm.controls.code.touched && codeForm.controls.code.invalid) {
-        <p class="field-error" role="alert">{{ i18n.t('mfa.login.required') }}</p>
-      }
-
-      <div aria-live="assertive">
+        @if (passwordChanged) {
+          <p class="hint" role="status">{{ i18n.t('app.login.changed') }}</p>
+        }
         @if (error(); as message) {
           <p class="form-error" role="alert">{{ message }}</p>
-          @if (restartNeeded()) {
-            <button type="button" class="btn btn-ghost btn-sm" (click)="backToPassword()">
-              {{ i18n.t('mfa.login.startAgain') }}
-            </button>
-          }
         }
         @if (blocked()) {
           <p class="form-error" role="status">
             {{ i18n.t('app.login.tooMany', { seconds: retryIn() }) }}
           </p>
         }
-      </div>
 
-      <button class="btn btn-primary" type="submit" [disabled]="loading() || blocked()">
-        {{ loading() ? i18n.t('mfa.login.verifying') : i18n.t('mfa.login.verify') }}
-      </button>
-      <div class="row-between">
-        <button type="button" class="btn btn-ghost btn-sm" (click)="toggleRecovery()">
-          {{ i18n.t(useRecovery() ? 'mfa.login.useCode' : 'mfa.login.useRecovery') }}
+        <button class="btn btn-primary" type="submit" [disabled]="loading() || blocked()">
+          {{ loading() ? i18n.t('app.login.signingIn') : i18n.t('app.login.signIn') }}
         </button>
-        <button type="button" class="btn btn-ghost btn-sm" (click)="backToPassword()">
-          {{ i18n.t('mfa.login.back') }}
+        <sms-legal-links class="card-links" variant="disclosure" />
+      </form>
+    } @else {
+      <form class="card form" [formGroup]="codeForm" (ngSubmit)="submitCode()" novalidate>
+        <div class="intro">
+          <h1 id="mfa-heading" tabindex="-1">{{ i18n.t('mfa.login.title') }}</h1>
+          <p>{{ i18n.t(useRecovery() ? 'mfa.login.recoveryHelp' : 'mfa.login.help') }}</p>
+        </div>
+
+        <label class="field" for="mfa-code">
+          {{ i18n.t(useRecovery() ? 'mfa.login.recoveryLabel' : 'mfa.login.codeLabel') }}
+          <input
+            class="input"
+            id="mfa-code"
+            type="text"
+            formControlName="code"
+            [attr.inputmode]="useRecovery() ? 'text' : 'numeric'"
+            [attr.maxlength]="useRecovery() ? 32 : 7"
+            [attr.pattern]="useRecovery() ? null : '[0-9 ]*'"
+            autocomplete="one-time-code"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+            aria-describedby="mfa-code-help"
+          />
+        </label>
+        <p class="hint" id="mfa-code-help">
+          {{ i18n.t(useRecovery() ? 'mfa.login.recoveryHint' : 'mfa.login.codeHint') }}
+        </p>
+        @if (codeForm.controls.code.touched && codeForm.controls.code.invalid) {
+          <p class="field-error" role="alert">{{ i18n.t('mfa.login.required') }}</p>
+        }
+
+        <div aria-live="assertive">
+          @if (error(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+            @if (restartNeeded()) {
+              <button type="button" class="btn btn-ghost btn-sm" (click)="backToPassword()">
+                {{ i18n.t('mfa.login.startAgain') }}
+              </button>
+            }
+          }
+          @if (blocked()) {
+            <p class="form-error" role="status">
+              {{ i18n.t('app.login.tooMany', { seconds: retryIn() }) }}
+            </p>
+          }
+        </div>
+
+        <button class="btn btn-primary" type="submit" [disabled]="loading() || blocked()">
+          {{ loading() ? i18n.t('mfa.login.verifying') : i18n.t('mfa.login.verify') }}
         </button>
-      </div>
-    </form>
-  }
-  <footer class="login-foot">
-    <sms-legal-links />
-  </footer>
+        <div class="row-between">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="toggleRecovery()">
+            {{ i18n.t(useRecovery() ? 'mfa.login.useCode' : 'mfa.login.useRecovery') }}
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="backToPassword()">
+            {{ i18n.t('mfa.login.back') }}
+          </button>
+        </div>
+        <sms-legal-links class="card-links" variant="disclosure" />
+      </form>
+    }
+    <sms-site-stats class="float-stats" />
+  </div>
 </main>

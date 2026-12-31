@@ -19,12 +19,14 @@ import { LegalLinks } from '../../core/legal/legal-links';
 import { LangSwitch } from '../../core/ui/lang-switch';
 import { Icon } from '../../core/ui/icon';
 import { SiteNotice } from '../../core/layout/site-notice';
+import { LoginArt } from './login-art';
+import { SiteStats } from '../../core/layout/site-stats';
 
 const DEFAULT_RETRY_SECONDS = 60;
 
 @Component({
   selector: 'sms-login',
-  imports: [ReactiveFormsModule, Icon, LegalLinks, SiteNotice, LangSwitch],
+  imports: [ReactiveFormsModule, Icon, LegalLinks, SiteNotice, LangSwitch, LoginArt, SiteStats],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
   styleUrl: './login.css',

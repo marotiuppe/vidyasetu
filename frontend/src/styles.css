@@ -89,6 +89,21 @@
   --tone-sky-bg: #edf3f5;
   --tone-sky-fg: #46707c;
 
+  /* Sign-in illustration */
+  --art-sky: #a9dcf7;
+  --art-sky-low: #e6f6fd;
+  --art-sun: #ffd45a;
+  --art-orange: #f6a23c;
+  --art-red: #d9604c;
+  --art-grass: #7cbf52;
+  --art-grass-light: #b4dc7a;
+  --art-wall: #ffefc9;
+  --art-glass: #4c93c4;
+  --art-path: #f3dfb4;
+  --art-wood: #8a5a36;
+  --art-ink: #173c35;
+  --shadow-float: 0 18px 48px rgb(23 60 53 / 18%);
+
   --font: 'DM Sans Variable', 'DM Sans', 'Noto Sans Devanagari', Arial, sans-serif;
   --font-display: 'Manrope Variable', 'Manrope', 'Noto Sans Devanagari', Arial, sans-serif;
 
