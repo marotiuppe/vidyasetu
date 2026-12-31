@@ -1,0 +1,142 @@
+<sms-kpi-cards [items]="kpis()" />
+
+<div class="first">
+  @if (data().overdue_students; as list) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.acc.overdueStudents') }}</h3>
+        @if (list.length && can()('/fees/reminders')) {
+          <a class="btn btn-primary btn-sm btn-touch" routerLink="/fees/reminders">{{
+            i18n.t('app.dash.action.reminders')
+          }}</a>
+        }
+      </div>
+      @if (list.length) {
+        <ul class="lines">
+          @for (s of list; track s.student_id) {
+            <li>
+              <span class="row-main"
+                >{{ s.name
+                }}<small
+                  >{{ s.class_label ? s.class_label + ' · ' : ''
+                  }}{{ i18n.t('app.dash.kid.overdueSince', { date: date(s.since) }) }}</small
+                ></span
+              >
+              <strong>{{ money(s.amount_paise) }}</strong>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.acc.noOverdue') }}</p>
+      }
+    </section>
+  }
+
+  @if (data().recent_payments; as list) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.payments') }}</h3>
+        @if (can()('/fees')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/fees">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        }
+      </div>
+      @if (list.length) {
+        <ul class="lines">
+          @for (p of list; track p.id) {
+            <li>
+              <span class="row-main"
+                >{{ p.label }}<small>{{ date(p.date) }}</small></span
+              >
+              <strong>{{ money(p.amount_paise) }}</strong>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.noPayments') }}</p>
+      }
+    </section>
+  }
+
+  @if (data().month_methods) {
+    <section class="card board">
+      <h3>{{ i18n.t('app.dash.acc.methods') }}</h3>
+      @if (methods().length) {
+        <ul class="bars-h">
+          @for (m of methods(); track m.method) {
+            <li>
+              <span class="bar-label">{{ i18n.t('fees.daily.method.' + m.method) }}</span>
+              <span class="bar-figure">{{ money(m.amount_paise) }}</span>
+              <span class="meter-h" aria-hidden="true"
+                ><span [style.width.%]="m.width"></span
+              ></span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.acc.noneThisMonth') }}</p>
+      }
+    </section>
+  }
+</div>
+
+<div class="boards">
+  @if (data().fee_months) {
+    <section class="card board">
+      <h3>{{ i18n.t('app.dash.feeMonths') }}</h3>
+      @if (hasMonths()) {
+        <ul class="columns">
+          @for (m of months(); track m.month) {
+            <li [title]="m.label">
+              <span class="sr-only">{{ m.label }}</span>
+              <strong aria-hidden="true">{{ m.short }}</strong>
+              <span class="column-track" aria-hidden="true">
+                <span [style.height.%]="m.height"></span>
+              </span>
+              <span aria-hidden="true">{{ m.name }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.feeMonthsEmpty') }}</p>
+      }
+    </section>
+  }
+
+  @if (data().fee_summary; as fees) {
+    <section class="card board">
+      <h3>{{ i18n.t('app.dash.feesYear') }}</h3>
+      @if (collectedShare() !== null) {
+        <p class="paid-line">
+          {{
+            i18n.t('app.dash.kid.paidOf', {
+              paid: money(fees.collected_paise),
+              total: money(fees.billed_paise),
+            })
+          }}
+          <strong>{{ num(collectedShare() ?? 0) }}%</strong>
+        </p>
+        <span class="meter-h is-big" aria-hidden="true">
+          <span [style.width.%]="collectedShare()"></span>
+        </span>
+      }
+      @if (classDues().length) {
+        <h4>{{ i18n.t('app.dash.acc.classDues') }}</h4>
+        <ul class="bars-h">
+          @for (c of classDues(); track c.label) {
+            <li>
+              <span class="bar-label">{{ c.label }}</span>
+              <span class="bar-figure">{{ money(c.amount_paise) }}</span>
+              <span class="meter-h" aria-hidden="true"
+                ><span [style.width.%]="c.width"></span
+              ></span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <sms-news-boards [notices]="notices()" [holidays]="data().holidays" />
+</div>

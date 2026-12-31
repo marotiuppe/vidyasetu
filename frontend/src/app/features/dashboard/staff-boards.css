@@ -1,0 +1,39 @@
+/* Teacher and clerk: three equal columns for the day's work, rows that open a screen. */
+.first {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+.lines a.row-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 38px;
+  font-weight: 400;
+}
+
+.lines a.row-link:hover {
+  color: var(--primary);
+}
+
+.lines li > .row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.lines strong {
+  white-space: nowrap;
+}
+
+/* A button in a list keeps its own text colour, not the list link's. */
+.lines a.btn-primary {
+  color: var(--primary-ink);
+}
+
+@media (max-width: 1023px) {
+  .lines a.row-link {
+    min-height: 44px;
+  }
+}

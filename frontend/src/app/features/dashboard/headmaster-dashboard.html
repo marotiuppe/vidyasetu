@@ -1,0 +1,174 @@
+<sms-kpi-cards [items]="kpis()" />
+
+<div class="first">
+  @if (data().registers) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.head.classes') }}</h3>
+        @if (can()('/attendance')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
+            i18n.t('app.nav.attendance')
+          }}</a>
+        }
+      </div>
+      @if (registers().length) {
+        <ul class="lines scroll">
+          @for (r of registers(); track r.section_id) {
+            <li>
+              <span class="row-main">
+                {{ r.label }}
+                @if (r.marked) {
+                  <small>{{
+                    i18n.t('app.dash.teach.presentOf', {
+                      present: num(r.present),
+                      total: num(r.marked),
+                    })
+                  }}</small>
+                  <span class="meter-h" aria-hidden="true">
+                    <span [style.width.%]="r.percent"></span>
+                  </span>
+                } @else {
+                  <small>{{ i18n.t('app.dash.teach.students', { count: num(r.students) }) }}</small>
+                }
+              </span>
+              @if (r.marked) {
+                <strong>{{ num(r.percent) }}%</strong>
+              } @else {
+                <span class="badge badge-warn">{{ i18n.t('app.dash.status.notMarked') }}</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">
+          {{ i18n.t(data().working_day ? 'app.dash.teach.noSections' : 'app.dash.teach.noSchool') }}
+        </p>
+      }
+    </section>
+  }
+
+  @if (data().leave_waiting; as list) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.head.leave') }}</h3>
+        @if (can()('/staff/leave')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/staff/leave">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        }
+      </div>
+      @if (list.length) {
+        <ul class="lines">
+          @for (l of list; track l.id) {
+            <li>
+              <span class="row-main"
+                >{{ l.name }}<small>{{ l.leave_type }} · {{ days(l) }}</small></span
+              >
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.office.noneWaiting') }}</p>
+      }
+    </section>
+  }
+
+  @if (data().staff_away; as list) {
+    <section class="card board">
+      <h3>{{ i18n.t('app.dash.head.away') }}</h3>
+      @if (list.length) {
+        <ul class="lines scroll">
+          @for (p of list; track p.id) {
+            <li>
+              <span class="row-main"
+                >{{ p.name }}<small>{{ i18n.t('app.role.' + p.role) }}</small></span
+              >
+              <span class="badge" [class.badge-danger]="p.status === 'absent'">{{
+                i18n.t('app.dash.head.status.' + p.status)
+              }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">
+          {{ i18n.t(staffMarked() ? 'app.dash.head.allIn' : 'app.dash.notMarkedYet') }}
+        </p>
+      }
+    </section>
+  }
+</div>
+
+<div class="boards">
+  @if (data().attendance_trend) {
+    <section class="card board">
+      <h3>{{ i18n.t('app.dash.trend') }}</h3>
+      @if (trend().length) {
+        <ul class="columns">
+          @for (d of trend(); track d.date) {
+            <li [title]="d.label">
+              <span class="sr-only">{{ d.label }}</span>
+              <strong aria-hidden="true">{{ num(d.percent) }}</strong>
+              <span class="column-track" aria-hidden="true">
+                <span [style.height.%]="d.percent"></span>
+              </span>
+              <span aria-hidden="true">{{ d.short }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.trendEmpty') }}</p>
+      }
+    </section>
+  }
+
+  <section class="card board">
+    <h3>{{ i18n.t('app.dash.head.glance') }}</h3>
+    <ul class="lines glance">
+      @for (s of glance(); track s.key) {
+        <li>
+          @if (statPath(s.key); as path) {
+            <a class="row-link" [routerLink]="path">
+              <span>{{ i18n.t('app.dash.stat.' + s.key) }}</span>
+              <strong>{{ num(s.value) }}</strong>
+            </a>
+          } @else {
+            <span>{{ i18n.t('app.dash.stat.' + s.key) }}</span>
+            <strong>{{ num(s.value) }}</strong>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (data().enquiries; as list) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.office.waiting') }}</h3>
+        @if (can()('/admissions')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/admissions">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        }
+      </div>
+      @if (list.length) {
+        <ul class="lines">
+          @for (e of list; track e.id) {
+            <li>
+              <span class="row-main"
+                >{{ e.name
+                }}<small
+                  >{{ e.class_name ? e.class_name + ' · ' : '' }}{{ date(e.date) }}</small
+                ></span
+              >
+              <span class="badge badge-muted">{{ i18n.t('admissions.status.' + e.status) }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.office.noneWaiting') }}</p>
+      }
+    </section>
+  }
+
+  <sms-news-boards [notices]="notices()" [holidays]="data().holidays" />
+</div>

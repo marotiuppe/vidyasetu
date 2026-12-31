@@ -206,7 +206,7 @@
         </div>
         @if (k.latest_result?.subjects?.length) {
           <ul class="bars-h">
-            @for (s of k.latest_result?.subjects; track s.name) {
+            @for (s of k.latest_result.subjects; track s.name) {
               <li>
                 <span class="bar-label">{{ s.name }}</span>
                 <span class="bar-figure">{{ num(s.percent) }}% {{ s.grade }}</span>

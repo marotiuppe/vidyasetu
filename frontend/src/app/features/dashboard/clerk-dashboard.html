@@ -1,0 +1,113 @@
+<sms-kpi-cards [items]="kpis()" />
+
+<div class="first">
+  @if (data().enquiries; as list) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.office.waiting') }}</h3>
+        @if (can()('/admissions')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/admissions">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        }
+      </div>
+      @if (list.length) {
+        <ul class="lines">
+          @for (e of list; track e.id) {
+            <li>
+              @if (can()('/admissions')) {
+                <a class="row-link" [routerLink]="['/admissions', e.id]">
+                  <span
+                    >{{ e.name
+                    }}<small
+                      >{{ e.class_name ? e.class_name + ' · ' : '' }}{{ date(e.date) }}</small
+                    ></span
+                  >
+                  <span class="badge badge-muted">{{
+                    i18n.t('admissions.status.' + e.status)
+                  }}</span>
+                </a>
+              } @else {
+                <span class="row-main"
+                  >{{ e.name
+                  }}<small
+                    >{{ e.class_name ? e.class_name + ' · ' : '' }}{{ date(e.date) }}</small
+                  ></span
+                >
+                <span class="badge badge-muted">{{ i18n.t('admissions.status.' + e.status) }}</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.office.noneWaiting') }}</p>
+      }
+    </section>
+  }
+
+  @if (data().pipeline) {
+    <section class="card board">
+      <h3>{{ i18n.t('app.dash.office.pipeline') }}</h3>
+      <ul class="bars-h">
+        @for (s of pipeline(); track s.key) {
+          <li>
+            <span class="bar-label">{{ i18n.t('admissions.status.' + s.key) }}</span>
+            <span class="bar-figure">{{ num(s.value) }}</span>
+            <span class="meter-h" aria-hidden="true"><span [style.width.%]="s.width"></span></span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (data().certificates; as list) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.office.certificates') }}</h3>
+        @if (can()('/certificates')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/certificates">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        }
+      </div>
+      @if (list.length) {
+        <ul class="lines">
+          @for (c of list; track c.id) {
+            <li>
+              <span class="row-main"
+                >{{ c.name }}<small>{{ i18n.t('certificates.type.' + c.type) }}</small></span
+              >
+              <span class="when">{{ date(c.date) }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.office.noCertificates') }}</p>
+      }
+    </section>
+  }
+</div>
+
+<div class="boards">
+  @if (data().class_strength) {
+    <section class="card board">
+      <h3>{{ i18n.t('app.dash.office.strength') }}</h3>
+      @if (strength().length) {
+        <ul class="bars-h">
+          @for (c of strength(); track c.label) {
+            <li>
+              <span class="bar-label">{{ c.label }}</span>
+              <span class="bar-figure">{{ num(c.students) }}</span>
+              <span class="meter-h" aria-hidden="true"
+                ><span [style.width.%]="c.width"></span
+              ></span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.office.noStrength') }}</p>
+      }
+    </section>
+  }
+  <sms-news-boards [notices]="notices()" [holidays]="data().holidays" />
+</div>

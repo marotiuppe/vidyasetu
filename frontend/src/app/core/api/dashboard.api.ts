@@ -51,11 +51,6 @@ export interface DashboardChild {
   } | null;
 }
 
-export interface DashboardSection {
-  id: number;
-  label: string;
-}
-
 export interface DashboardPayment {
   id: number;
   label: string;
@@ -71,13 +66,6 @@ export interface DashboardBranch {
   present_today: number;
   marked_today: number;
   due_paise: number;
-}
-
-export interface DashboardAdmission {
-  id: number;
-  label: string;
-  /** ISO date */
-  date: string;
 }
 
 export interface DashboardAttendanceDay {
@@ -139,6 +127,57 @@ export interface DashboardHomework {
   due: string;
 }
 
+export interface DashboardRegister {
+  section_id: number;
+  label: string;
+  students: number;
+  present: number;
+  marked: number;
+}
+
+export interface DashboardEnquiry {
+  id: number;
+  name: string;
+  class_name: string | null;
+  status: string;
+  /** ISO date */
+  date: string;
+}
+
+export interface DashboardCertificate {
+  id: number;
+  type: string;
+  name: string;
+  /** ISO date */
+  date: string;
+}
+
+export interface DashboardLeave {
+  id: number;
+  name: string;
+  leave_type: string;
+  from_date: string;
+  to_date: string;
+  half_day: boolean;
+}
+
+export interface DashboardAway {
+  id: number;
+  name: string;
+  role: string;
+  status: 'absent' | 'leave' | 'half_day';
+}
+
+export interface DashboardOverdue {
+  student_id: number;
+  name: string;
+  class_label: string | null;
+  amount_paise: number;
+  /** Oldest unpaid due date. */
+  since: string;
+  invoices: number;
+}
+
 export interface ViewablePerson {
   id: number;
   name: string;
@@ -150,10 +189,8 @@ export interface DashboardData {
   role: string;
   stats: DashboardStat[];
   children: DashboardChild[] | null;
-  sections_to_mark: DashboardSection[] | null;
   recent_payments: DashboardPayment[] | null;
   branches: DashboardBranch[] | null;
-  recent_admissions: DashboardAdmission[] | null;
   attendance_trend: DashboardAttendanceDay[] | null;
   fee_summary: DashboardFees | null;
   attention: DashboardStat[] | null;
@@ -163,6 +200,20 @@ export interface DashboardData {
   activity: DashboardActivity[] | null;
   periods: DashboardPeriod[] | null;
   homework: DashboardHomework[] | null;
+  /** Teacher and headmaster: today's attendance per section; empty when `working_day` is false. */
+  registers: DashboardRegister[] | null;
+  working_day: boolean;
+  /** 1 is Monday. */
+  week_load: { weekday: number; periods: number }[] | null;
+  pipeline: DashboardStat[] | null;
+  enquiries: DashboardEnquiry[] | null;
+  class_strength: { label: string; students: number }[] | null;
+  certificates: DashboardCertificate[] | null;
+  leave_waiting: DashboardLeave[] | null;
+  staff_away: DashboardAway[] | null;
+  overdue_students: DashboardOverdue[] | null;
+  month_methods: { method: string; amount_paise: number; receipts: number }[] | null;
+  class_dues: { label: string; amount_paise: number }[] | null;
 }
 
 @Injectable({ providedIn: 'root' })

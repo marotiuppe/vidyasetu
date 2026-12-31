@@ -110,6 +110,7 @@ export const STAT_LINKS: Record<string, string> = {
   my_homework: '/homework',
   not_enrolled: '/students',
   pending_leave: '/staff/leave',
+  certificates_month: '/certificates',
 };
 
 export const STAT_ICONS: Record<string, IconName> = {
@@ -135,6 +136,7 @@ export const STAT_ICONS: Record<string, IconName> = {
   my_homework: 'book',
   not_enrolled: 'users',
   pending_leave: 'idcard',
+  certificates_month: 'cap',
 };
 
 export const STAT_GROUPS = ['people', 'academics', 'finance'] as const;

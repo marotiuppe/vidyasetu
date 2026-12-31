@@ -62,7 +62,6 @@
 .stat-group {
   --tone: var(--module-people);
   padding: var(--space-4);
-  border-top: 3px solid var(--tone);
 }
 
 .stat-group.is-academics {

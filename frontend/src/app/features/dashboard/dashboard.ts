@@ -44,7 +44,10 @@ import {
   canOpen,
 } from './dashboard-links';
 import { FamilyDashboard } from './family-dashboard';
-import { markCurrent } from './lessons';
+import { HeadmasterDashboard } from './headmaster-dashboard';
+import { AccountantDashboard } from './accountant-dashboard';
+import { ClerkDashboard } from './clerk-dashboard';
+import { TeacherDashboard } from './teacher-dashboard';
 
 /** The server sends the classes with the lowest attendance first. */
 const CLASS_LIMIT = 5;
@@ -71,7 +74,16 @@ interface RingCard {
 
 @Component({
   selector: 'sms-dashboard',
-  imports: [FamilyDashboard, Icon, NgTemplateOutlet, RouterLink],
+  imports: [
+    AccountantDashboard,
+    ClerkDashboard,
+    FamilyDashboard,
+    HeadmasterDashboard,
+    Icon,
+    NgTemplateOutlet,
+    RouterLink,
+    TeacherDashboard,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.html',
   styleUrls: [
@@ -180,11 +192,6 @@ export class Dashboard {
     }
     return lines;
   });
-  /** Today's lessons, with the one running now (or the next one) marked. */
-  protected readonly periods = computed(() => {
-    const periods = this.data()?.periods;
-    return periods ? markCurrent(periods) : null;
-  });
   protected readonly classLimit = CLASS_LIMIT;
   protected readonly classes = computed(() =>
     (this.data()?.class_attendance ?? []).map((c) => ({
@@ -245,7 +252,7 @@ export class Dashboard {
     shown.add('attendance_today').add('staff_attendance_today');
     // A count of nothing to fix is not worth a card.
     if (!this.data()?.stats.some((s) => s.key === 'not_enrolled' && s.value > 0)) {
-      if (this.role() !== 'clerk') shown.add('not_enrolled');
+      shown.add('not_enrolled');
     }
     return this.allStats().filter((s) => !shown.has(s.key));
   });
@@ -393,6 +400,9 @@ export class Dashboard {
     // Always the signed-in user's own rights, also on another person's dashboard.
     return canOpen(path, this.auth.user()?.role, (feature) => this.settings.isModuleOn(feature));
   }
+
+  /** `can` as a value, for the role dashboards. */
+  protected readonly canOpenPath = (path: string): boolean => this.can(path);
 
   /** The address a card opens, or null when the viewer has no screen for it. */
   protected go(path: string | undefined, id?: number): string | null {

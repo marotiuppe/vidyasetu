@@ -1,0 +1,129 @@
+<sms-kpi-cards [items]="kpis()" />
+
+<div class="first">
+  @if (periods(); as list) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.periods') }}</h3>
+        @if (can()('/timetable/my')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/timetable/my">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        }
+      </div>
+      @if (list.length) {
+        <ul class="lines">
+          @for (p of list; track p.id) {
+            <li [class.current]="p.mark">
+              <span class="row-main"
+                >{{ p.subject }} · {{ p.section }}<small>{{ times(p.start, p.end) }}</small></span
+              >
+              @if (p.mark) {
+                <span class="badge badge-success">{{ i18n.t(p.mark) }}</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.noPeriods') }}</p>
+      }
+    </section>
+  }
+
+  @if (data().registers) {
+    <section class="card board registers">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.teach.registers') }}</h3>
+        @if (can()('/attendance')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
+            i18n.t('app.nav.attendance')
+          }}</a>
+        }
+      </div>
+      @if (registers().length) {
+        <ul class="lines">
+          @for (r of registers(); track r.section_id) {
+            <li>
+              <span class="row-main">
+                {{ r.label }}
+                @if (r.marked) {
+                  <small>{{
+                    i18n.t('app.dash.teach.presentOf', {
+                      present: num(r.present),
+                      total: num(r.marked),
+                    })
+                  }}</small>
+                  <span class="meter-h" aria-hidden="true">
+                    <span [style.width.%]="r.percent"></span>
+                  </span>
+                } @else {
+                  <small>{{ i18n.t('app.dash.teach.students', { count: num(r.students) }) }}</small>
+                }
+              </span>
+              @if (r.marked) {
+                <strong>{{ num(r.percent) }}%</strong>
+              } @else if (can()('/attendance')) {
+                <a class="btn btn-primary btn-sm btn-touch" routerLink="/attendance">{{
+                  i18n.t('app.dash.markNow')
+                }}</a>
+              } @else {
+                <span class="badge badge-warn">{{ i18n.t('app.dash.status.notMarked') }}</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">
+          {{ i18n.t(data().working_day ? 'app.dash.teach.noSections' : 'app.dash.teach.noSchool') }}
+        </p>
+      }
+    </section>
+  }
+
+  @if (data().homework; as tasks) {
+    <section class="card board">
+      <div class="board-head">
+        <h3>{{ i18n.t('app.dash.homeworkDue') }}</h3>
+        @if (can()('/homework')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/homework">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        }
+      </div>
+      @if (tasks.length) {
+        <ul class="lines">
+          @for (task of tasks; track task.id) {
+            <li>
+              <span class="row-main"
+                >{{ task.title }}<small>{{ task.subject }} · {{ task.section }}</small></span
+              >
+              <span class="when">{{ date(task.due) }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.noHomework') }}</p>
+      }
+    </section>
+  }
+</div>
+
+<div class="boards">
+  @if (week().length) {
+    <section class="card board">
+      <h3>{{ i18n.t('app.dash.teach.week') }}</h3>
+      <ul class="week">
+        @for (d of week(); track d.weekday) {
+          <li [class.is-today]="d.today">
+            <strong>{{ num(d.periods) }}</strong>
+            <span class="column-track" aria-hidden="true">
+              <span [style.height.%]="d.height"></span>
+            </span>
+            <span>{{ d.name }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <sms-news-boards [notices]="notices()" [holidays]="data().holidays" />
+</div>

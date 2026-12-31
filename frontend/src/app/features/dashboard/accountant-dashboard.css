@@ -1,0 +1,32 @@
+.columns {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.columns li {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: var(--space-1);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.columns strong {
+  color: var(--text);
+}
+
+.column-track {
+  display: flex;
+  align-items: flex-end;
+  width: min(36px, 100%);
+  height: 110px;
+  background: var(--surface-tint);
+  border-radius: 4px;
+}
+
+.column-track span {
+  width: 100%;
+  background: var(--green);
+  border-radius: 4px;
+}

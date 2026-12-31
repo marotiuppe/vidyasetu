@@ -103,11 +103,6 @@ class ChildOut(BaseModel):
     fees: ChildFeesOut | None = None
 
 
-class SectionToMarkOut(BaseModel):
-    id: int
-    label: str
-
-
 class RecentPaymentOut(BaseModel):
     id: int
     label: str
@@ -122,12 +117,6 @@ class DashboardBranchOut(BaseModel):
     present_today: int
     marked_today: int
     due_paise: int
-
-
-class RecentAdmissionOut(BaseModel):
-    id: int
-    label: str
-    date: date
 
 
 class AttendanceDayOut(BaseModel):
@@ -192,14 +181,85 @@ class ViewablePersonOut(BaseModel):
     branch_name: str | None
 
 
+class RegisterOut(BaseModel):
+    """Today's attendance of one of a teacher's sections."""
+
+    section_id: int
+    label: str
+    students: int
+    present: int
+    marked: int
+
+
+class WeekdayLoadOut(BaseModel):
+    weekday: int  # 1 = Monday
+    periods: int
+
+
+class EnquiryOut(BaseModel):
+    """An admission application still waiting for a decision."""
+
+    id: int
+    name: str
+    class_name: str | None
+    status: str
+    date: date
+
+
+class ClassStrengthOut(BaseModel):
+    label: str
+    students: int
+
+
+class IssuedCertificateOut(BaseModel):
+    id: int
+    type: str
+    name: str
+    date: date
+
+
+class LeaveWaitingOut(BaseModel):
+    id: int
+    name: str
+    leave_type: str
+    from_date: date
+    to_date: date
+    half_day: bool
+
+
+class StaffAwayOut(BaseModel):
+    id: int
+    name: str
+    role: str
+    status: str
+
+
+class OverdueStudentOut(BaseModel):
+    student_id: int
+    name: str
+    class_label: str | None
+    amount_paise: int
+    since: date  # the oldest unpaid due date
+    invoices: int
+
+
+class MethodTotalOut(BaseModel):
+    method: str
+    amount_paise: int
+    receipts: int
+
+
+class ClassDueOut(BaseModel):
+    label: str
+    amount_paise: int
+
+
 class DashboardOut(BaseModel):
     role: str
     stats: list[StatOut] = Field(default_factory=list)
     children: list[ChildOut] | None = None
-    sections_to_mark: list[SectionToMarkOut] | None = None
     recent_payments: list[RecentPaymentOut] | None = None
     branches: list[DashboardBranchOut] | None = None
-    recent_admissions: list[RecentAdmissionOut] | None = None
     attendance_trend: list[AttendanceDayOut] | None = None
     fee_summary: FeeSummaryOut | None = None
     attention: list[StatOut] | None = None
@@ -209,3 +269,19 @@ class DashboardOut(BaseModel):
     activity: list[ActivityOut] | None = None
     periods: list[PeriodOut] | None = None
     homework: list[HomeworkDueOut] | None = None
+    # Teacher and headmaster: `registers` is empty on a day without school (`working_day` false).
+    registers: list[RegisterOut] | None = None
+    working_day: bool = True
+    week_load: list[WeekdayLoadOut] | None = None
+    # Clerk
+    pipeline: list[StatOut] | None = None
+    enquiries: list[EnquiryOut] | None = None
+    class_strength: list[ClassStrengthOut] | None = None
+    certificates: list[IssuedCertificateOut] | None = None
+    # Headmaster
+    leave_waiting: list[LeaveWaitingOut] | None = None
+    staff_away: list[StaffAwayOut] | None = None
+    # Accountant
+    overdue_students: list[OverdueStudentOut] | None = None
+    month_methods: list[MethodTotalOut] | None = None
+    class_dues: list[ClassDueOut] | None = None

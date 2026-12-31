@@ -1,0 +1,53 @@
+/* A long list scrolls inside its card, so the first row stays on one screen. */
+.scroll {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.meter-h {
+  margin-top: var(--space-1);
+}
+
+.columns {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.columns li {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: var(--space-1);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.columns strong {
+  color: var(--text);
+}
+
+.column-track {
+  display: flex;
+  align-items: flex-end;
+  width: min(20px, 100%);
+  height: 110px;
+  background: var(--surface-tint);
+  border-radius: 4px;
+}
+
+.column-track span {
+  width: 100%;
+  background: var(--green);
+  border-radius: 4px;
+}
+
+.boards {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+/* The head counts sit two to a row, so the card is no taller than the chart beside it. */
+.glance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-3);
+}

@@ -17,7 +17,7 @@ import { markCurrent } from './lessons';
   imports: [FamilyAttendance, Icon, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './family-dashboard.html',
-  styleUrls: ['./family-dashboard.css', './family-charts.css'],
+  styleUrls: ['./dashboard-boards.css', './dashboard-charts.css'],
 })
 export class FamilyDashboard {
   protected readonly i18n = inject(I18n);
