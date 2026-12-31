@@ -151,17 +151,21 @@ import { Icon } from '../ui/icon';
     /* Side by side, for places that are wide but not tall. */
     :host(.wide-row) {
       display: flex;
-      flex-wrap: wrap;
       align-items: flex-end;
-      gap: var(--space-5);
+      gap: var(--space-3);
+      max-width: 27rem;
     }
 
     :host(.wide-row) .main-card {
-      width: 232px;
+      flex: 4 1 0;
+      width: auto;
+      min-width: 0;
     }
 
     :host(.wide-row) .side-card {
-      width: 172px;
+      flex: 3 1 0;
+      width: auto;
+      min-width: 0;
       margin: 0;
     }
 

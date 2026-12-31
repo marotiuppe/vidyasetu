@@ -14,7 +14,7 @@ const FIELDS = [
 
 /**
  * Enquiry band. Nothing is stored or sent by this app: the button opens the visitor's own email
- * program, addressed to the support contact set by the platform admin.
+ * program, or WhatsApp when the support contact set by the platform admin is a mobile number.
  */
 @Component({
   selector: 'sms-landing-contact',
@@ -46,15 +46,23 @@ export class LandingContact {
       this.form.markAllAsTouched();
       return;
     }
-    if (!this.email()) {
+    const digits = this.phone().replace(/\D/g, '');
+    if (!this.email() && digits.length < 10) {
       this.unavailable.set(true);
       return;
     }
     const v = this.form.getRawValue();
     const body = [v.details, '', v.name, v.school, v.email, v.phone].join('\n');
     const subject = this.i18n.t('public.lp.contact.subject');
-    window.location.href =
-      `mailto:${this.email()}?subject=${encodeURIComponent(subject)}` +
-      `&body=${encodeURIComponent(body)}`;
+    if (this.email()) {
+      window.location.href =
+        `mailto:${this.email()}?subject=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+      return;
+    }
+    // A ten digit number is taken as Indian.
+    const number = digits.length === 10 ? `91${digits}` : digits;
+    const text = encodeURIComponent(`${subject}\n\n${body}`);
+    window.open(`https://wa.me/${number}?text=${text}`, '_blank', 'noopener');
   }
 }

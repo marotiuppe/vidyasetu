@@ -158,7 +158,36 @@
 }
 
 @media (max-width: 479px) {
-  .brand span {
+  .navbar {
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+  }
+
+  .navbar .brand {
+    gap: var(--space-2);
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 379px) {
+  .navbar .brand span {
+    display: none;
+  }
+}
+
+@media (max-width: 339px) {
+  .navbar {
+    gap: var(--space-1);
+  }
+
+  .navbar .btn {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* The Marathi buttons are wider, so the name makes way for the menu button. */
+@media (max-width: 429px) {
+  :host-context(:lang(mr)) .navbar .brand span {
     display: none;
   }
 }

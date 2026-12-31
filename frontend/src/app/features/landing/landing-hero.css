@@ -2,29 +2,29 @@
   display: block;
 }
 
-/* Wide screens: the picture fills the section and the words sit on its open sky. */
+/* Phones: the picture leads and fades into the words. Wide screens: it fills the section
+   and the words sit on its open sky. */
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
 }
 
+.scene {
+  height: 340px;
+  --scene-position: 85% bottom;
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+
 .hero-copy {
   position: relative;
   z-index: 1;
-  padding-top: 96px;
   padding-bottom: var(--space-5);
 }
 
 .stats {
   display: block;
-  margin-top: var(--space-4);
-}
-
-.scene {
-  order: 1;
-  aspect-ratio: 4 / 3;
-  --scene-position: 85% bottom;
+  margin-top: var(--space-5);
 }
 
 @media (min-width: 900px) {
@@ -33,10 +33,15 @@
     min-height: max(56.25vw, 780px);
   }
 
+  .hero-copy {
+    padding-top: 96px;
+  }
+
   .scene {
     position: absolute;
     inset: 0;
-    aspect-ratio: auto;
+    height: auto;
+    mask-image: none;
     --scene-position: right bottom;
   }
 
