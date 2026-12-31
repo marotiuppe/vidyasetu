@@ -36,7 +36,7 @@ export const MR_ADMIN: Record<string, string> = {
 
   // School profile
   'admin.profile.title': 'शाळेची माहिती',
-  'admin.profile.subtitle': "नाव, मंडळ आणि लोगो. लोगो सर्वांच्या साइडबारमध्ये दिसतो.",
+  'admin.profile.subtitle': 'नाव, मंडळ आणि लोगो. लोगो सर्वांच्या साइडबारमध्ये दिसतो.',
   'admin.profile.loading': 'शाळेची माहिती लोड होत आहे…',
   'admin.profile.details': 'तपशील',
   'admin.profile.schoolName': 'शाळेचे नाव',

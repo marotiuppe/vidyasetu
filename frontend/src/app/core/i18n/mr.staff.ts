@@ -58,7 +58,7 @@ export const MR_STAFF: Record<string, string> = {
   'staff.profile.address': 'पत्ता',
 
   'staff.salary.title': 'वेतन',
-  'staff.salary.hint': "मासिक रकमा रुपयांत. PF, ESI इ. कपातीत जोडा. जतन केल्यावर सर्व ओळी बदलतात.",
+  'staff.salary.hint': 'मासिक रकमा रुपयांत. PF, ESI इ. कपातीत जोडा. जतन केल्यावर सर्व ओळी बदलतात.',
   'staff.salary.ownHint': 'तुमचे स्वतःचे वेतन. ते फक्त वेतन विभाग बदलू शकतो.',
   'staff.salary.loading': 'वेतन लोड होत आहे…',
   'staff.salary.empty': 'अद्याप वेतनाच्या ओळी नाहीत.',

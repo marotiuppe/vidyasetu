@@ -12,7 +12,7 @@ export const EN_FEES_TOOLS: Record<string, string> = {
   'fees.tools.generate.allBranches': 'All branches (whole school)',
   'fees.tools.generate.yourBranch': 'Invoices are made for every active student in your branch.',
   'fees.tools.generate.wholeBranchHint':
-    "Invoices every active student in the year from their class fee structure, with concessions and sibling discounts.",
+    'Invoices every active student in the year from their class fee structure, with concessions and sibling discounts.',
   'fees.tools.generate.discounts': 'Discounts applied to {count} invoices.',
 
   // Concessions
@@ -63,7 +63,7 @@ export const EN_FEES_TOOLS: Record<string, string> = {
   // Late fees
   'fees.tools.late.title': 'Late fees',
   'fees.tools.late.subtitle':
-    "Raise late fees for overdue invoices. Originals stay unchanged, and running it again never charges twice.",
+    'Raise late fees for overdue invoices. Originals stay unchanged, and running it again never charges twice.',
   'fees.tools.late.offTitle': 'Late fees are off',
   'fees.tools.late.offBody':
     'The school has not chosen a late-fee type yet. Set the late-fee rule in Settings, then come back here.',

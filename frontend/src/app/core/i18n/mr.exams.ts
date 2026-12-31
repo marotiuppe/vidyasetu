@@ -80,7 +80,7 @@ export const MR_EXAMS: Record<string, string> = {
 
   'exams.examList.title': 'परीक्षा',
   'exams.examList.help':
-    "प्रत्येक परीक्षा एका सत्रात असते. निकाल पालक व विद्यार्थ्यांना दाखवण्यासाठी प्रसिद्ध करा; गुण अंतिम झाल्यावर बंद करा.",
+    'प्रत्येक परीक्षा एका सत्रात असते. निकाल पालक व विद्यार्थ्यांना दाखवण्यासाठी प्रसिद्ध करा; गुण अंतिम झाल्यावर बंद करा.',
   'exams.examList.name': 'परीक्षेचे नाव',
   'exams.examList.term': 'सत्र',
   'exams.examList.max': 'कमाल गुण',
@@ -102,7 +102,7 @@ export const MR_EXAMS: Record<string, string> = {
 
   'exams.grading.title': 'श्रेणी पद्धत',
   'exams.grading.help':
-    "टक्केवारीचे टप्पे, कमी ते जास्त. प्रत्येकाला श्रेणी, श्रेणी-गुण आणि ऐच्छिक शेरा. एक टप्पा 0% पासून हवा.",
+    'टक्केवारीचे टप्पे, कमी ते जास्त. प्रत्येकाला श्रेणी, श्रेणी-गुण आणि ऐच्छिक शेरा. एक टप्पा 0% पासून हवा.',
   'exams.grading.name': 'पद्धतीचे नाव',
   'exams.grading.pass': 'उत्तीर्ण गुण (%)',
   'exams.grading.passHelp': 'या टक्केवारीखालील विषय अनुत्तीर्ण मानला जातो.',
@@ -122,7 +122,7 @@ export const MR_EXAMS: Record<string, string> = {
   'exams.grading.saved': 'पद्धत जतन झाली.',
 
   'exams.aspects.title': 'पैलू',
-  'exams.aspects.help': "प्रगतीपत्रकातील अभ्यासेतर श्रेणी विभाग, जसे उपक्रम किंवा वर्तन.",
+  'exams.aspects.help': 'प्रगतीपत्रकातील अभ्यासेतर श्रेणी विभाग, जसे उपक्रम किंवा वर्तन.',
   'exams.aspects.section': 'विभाग',
   'exams.aspects.name': 'पैलूचे नाव',
   'exams.aspects.sequence': 'क्रम',
