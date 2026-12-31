@@ -90,51 +90,6 @@
   background: var(--tone);
 }
 
-/* ---------- Figures: one panel, a colour mark for each kind ---------- */
-.stats {
-  gap: 0;
-  background: var(--surface);
-}
-
-.stat {
-  --tone: var(--module-people);
-  padding: var(--space-4) var(--space-4) var(--space-3);
-  box-shadow: 1px 0 0 color-mix(in srgb, var(--forest) 8%, transparent);
-}
-
-.stat[data-key='classes'],
-.stat[data-key='sections'],
-.stat[data-key='my_sections'],
-.stat[data-key='my_periods_today'],
-.stat[data-key='my_homework'] {
-  --tone: var(--module-academics);
-}
-
-.stat[data-key='absent_today'],
-.stat[data-key='sections_unmarked'] {
-  --tone: var(--module-communication);
-}
-
-.stat[data-key$='_paise'],
-.stat[data-key='overdue_invoices'] {
-  --tone: var(--module-finance);
-}
-
-.stat-label::before {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-inline-end: var(--space-2);
-  background: var(--tone);
-  border-radius: 50%;
-  content: '';
-}
-
-.stat-value {
-  font-size: 1.35rem;
-  font-weight: 800;
-}
-
 /* ---------- Rings ---------- */
 .ring-card,
 .ring-card.is-staff,
@@ -267,18 +222,4 @@
   border: 2px solid var(--green);
   border-radius: 50%;
   content: '';
-}
-
-.attention strong {
-  color: var(--amber);
-}
-
-@media (max-width: 639px) {
-  .stat {
-    padding: var(--space-3);
-  }
-
-  .stat-value {
-    font-size: 1.15rem;
-  }
 }

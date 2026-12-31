@@ -113,7 +113,6 @@ export const EN_APP: Record<string, string> = {
   'app.dash.today': 'Attendance today',
   'app.dash.notPresent': 'Not present',
   'app.dash.attention': 'Needs attention today',
-  'app.dash.allClear': 'All clear. Nothing is waiting.',
   'app.dash.feesYear': 'Fees this year',
   'app.dash.collected': 'Collected',
   'app.dash.overdue': 'Overdue',

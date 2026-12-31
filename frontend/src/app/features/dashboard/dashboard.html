@@ -84,24 +84,35 @@
     </nav>
   }
 
-  @if (stats().length) {
-    <section class="stats card rise" [attr.aria-label]="i18n.t('app.dash.summaryAria')">
-      @for (stat of stats(); track stat.key) {
-        <article class="stat" [attr.data-key]="stat.key" [class.is-linked]="stat.link !== null">
-          <span class="stat-label">
-            @if (stat.link; as link) {
-              <a class="stat-link" [routerLink]="link">{{ stat.label }}</a>
-            } @else {
-              {{ stat.label }}
+  @if (statGroups().length) {
+    <div class="stats" role="group" [attr.aria-label]="i18n.t('app.dash.summaryAria')">
+      @for (group of statGroups(); track group.key) {
+        <section
+          [class]="'card stat-group rise is-' + group.key"
+          [attr.aria-labelledby]="'stats-' + group.key"
+        >
+          <h2 class="stat-group-title" [id]="'stats-' + group.key">{{ group.title }}</h2>
+          <ul>
+            @for (stat of group.stats; track stat.key) {
+              <li class="stat" [attr.data-key]="stat.key" [class.is-linked]="stat.link !== null">
+                <span class="stat-icon"><sms-icon [name]="stat.icon" [size]="16" /></span>
+                <span class="stat-text">
+                  @if (stat.link; as link) {
+                    <a class="stat-link" [routerLink]="link">{{ stat.label }}</a>
+                  } @else {
+                    <span>{{ stat.label }}</span>
+                  }
+                  @if (stat.note; as note) {
+                    <span class="stat-note">{{ note }}</span>
+                  }
+                </span>
+                <strong class="stat-value">{{ stat.value }}</strong>
+              </li>
             }
-          </span>
-          <strong class="stat-value">{{ stat.value }}</strong>
-          @if (stat.note; as note) {
-            <span class="stat-note">{{ note }}</span>
-          }
-        </article>
+          </ul>
+        </section>
       }
-    </section>
+    </div>
   }
 
   @if (rings().length) {
@@ -153,7 +164,7 @@
     </div>
   }
 
-  <div class="layout" [class.has-side]="showNotices() || d.attention || d.holidays">
+  <div class="layout" [class.has-side]="showNotices() || d.holidays">
     <div class="column">
       @if (d.attendance_trend; as days) {
         <section class="card tap" aria-labelledby="trend-title">
@@ -563,30 +574,8 @@
       }
     </div>
 
-    @if (showNotices() || d.attention || d.holidays) {
+    @if (showNotices() || d.holidays) {
       <aside class="column">
-        @if (d.attention) {
-          <section class="card attention" aria-labelledby="attention-title">
-            <h2 class="card-title" id="attention-title">{{ i18n.t('app.dash.attention') }}</h2>
-            @if (attention().length) {
-              <ul>
-                @for (item of attention(); track item.key) {
-                  <li>
-                    <a [routerLink]="item.link">
-                      <span class="attention-icon"
-                        ><sms-icon [name]="item.icon" [size]="18"
-                      /></span>
-                      <span>{{ item.label }}</span>
-                      <strong>{{ item.value }}</strong>
-                    </a>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p class="empty">{{ i18n.t('app.dash.allClear') }}</p>
-            }
-          </section>
-        }
         @if (d.holidays; as holidays) {
           <section class="card" aria-labelledby="holidays-title">
             <h2 class="card-title" id="holidays-title">{{ i18n.t('app.dash.holidays') }}</h2>

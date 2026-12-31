@@ -37,8 +37,10 @@ import {
   CHILD_LINKS,
   LINK_FALLBACKS,
   PageLink,
+  STAT_GROUPS,
   STAT_ICONS,
   STAT_LINKS,
+  statGroup,
   canOpen,
 } from './dashboard-links';
 
@@ -194,9 +196,12 @@ export class Dashboard {
     return cards;
   });
   /** Work waiting today, only what is above zero. */
-  protected readonly attention = computed(() =>
-    (this.data()?.attention ?? []).filter((s) => s.value > 0).map((s) => this.statView(s)),
-  );
+  /** Work waiting for this person. Counts of nothing are left out while anything else waits. */
+  protected readonly attention = computed(() => {
+    const all = this.data()?.attention ?? [];
+    const waiting = all.filter((s) => s.value > 0);
+    return (waiting.length ? waiting : all).map((s) => this.statView(s));
+  });
   /** The remaining figures; the ring cards and waiting work have their own panels. */
   protected readonly stats = computed(() => {
     const shown = new Set((this.data()?.attention ?? []).map((s) => s.key));
@@ -207,6 +212,17 @@ export class Dashboard {
     }
     return this.allStats().filter((s) => !shown.has(s.key));
   });
+  /** The figures sorted into one card per area, so like is read with like. */
+  protected readonly statGroups = computed(() =>
+    [
+      ...STAT_GROUPS.map((key) => ({
+        key: key as string,
+        title: this.i18n.t(`app.nav.group.${key}`),
+        stats: this.stats().filter((s) => statGroup(s.key) === key),
+      })),
+      { key: 'attention', title: this.i18n.t('app.dash.attention'), stats: this.attention() },
+    ].filter((group) => group.stats.length > 0),
+  );
   /** Points of the trend line in a 100 x 100 box. */
   protected readonly line = computed(() => {
     const days = this.trend();

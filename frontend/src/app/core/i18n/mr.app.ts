@@ -105,7 +105,6 @@ export const MR_APP: Record<string, string> = {
   'app.dash.today': 'आजची उपस्थिती',
   'app.dash.notPresent': 'उपस्थित नाही',
   'app.dash.attention': 'आज लक्ष देण्यासारखे',
-  'app.dash.allClear': 'सर्व कामे पूर्ण. काही बाकी नाही.',
   'app.dash.feesYear': 'या वर्षाचे शुल्क',
   'app.dash.collected': 'जमा',
   'app.dash.overdue': 'थकीत',

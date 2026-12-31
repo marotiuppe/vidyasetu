@@ -133,6 +133,24 @@ export const STAT_ICONS: Record<string, IconName> = {
   pending_leave: 'idcard',
 };
 
+export const STAT_GROUPS = ['people', 'academics', 'finance'] as const;
+
+const ACADEMIC_STATS: ReadonlySet<string> = new Set([
+  'classes',
+  'sections',
+  'absent_today',
+  'my_sections',
+  'sections_unmarked',
+  'my_periods_today',
+  'my_homework',
+]);
+
+/** The card a figure belongs on. */
+export function statGroup(key: string): (typeof STAT_GROUPS)[number] {
+  if (key.endsWith('_paise') || key === 'overdue_invoices') return 'finance';
+  return ACADEMIC_STATS.has(key) ? 'academics' : 'people';
+}
+
 /** Stats where the value is "marked of total" and a total of 0 means nothing is marked yet. */
 export const ATTENDANCE_STATS: ReadonlySet<string> = new Set([
   'attendance_today',

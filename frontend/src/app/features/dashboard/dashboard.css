@@ -130,48 +130,6 @@ circle {
   outline-color: var(--primary-ink);
 }
 
-.attention ul,
-.branches {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.attention a {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 56px;
-  font-size: 0.85rem;
-  color: var(--text);
-  text-decoration: none;
-  border-top: 1px solid var(--border);
-}
-
-.attention li:first-child a {
-  border-top: 0;
-}
-
-.attention-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius);
-}
-
-.attention-icon {
-  color: var(--amber);
-  background: var(--amber-bg);
-}
-
-.attention strong {
-  margin-inline-start: auto;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-}
-
 /* ---------- Attendance trend ---------- */
 .chart {
   display: flex;
@@ -474,10 +432,6 @@ circle {
 
   .column > * {
     min-width: 0;
-  }
-
-  .attention {
-    order: -1;
   }
 }
 
