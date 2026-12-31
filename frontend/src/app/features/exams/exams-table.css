@@ -2,7 +2,6 @@
 .table-wrap {
   /* Keeps the visually hidden column label inside the scroll box. */
   position: relative;
-  overflow-x: auto;
 }
 
 .exam-table {
@@ -15,7 +14,7 @@
   padding: var(--space-2);
   font-size: 0.7rem;
   font-weight: 600;
-  text-align: left;
+  text-align: start;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
 }
@@ -27,13 +26,13 @@
 }
 
 .exam-table .num {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .exam-table .actions {
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
 }
 

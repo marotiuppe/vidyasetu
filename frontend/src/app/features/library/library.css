@@ -14,12 +14,6 @@
   background: var(--accent);
 }
 
-.table-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
 .lib-table {
   width: 100%;
   min-width: 560px;
@@ -30,7 +24,7 @@
 .lib-table th,
 .lib-table td {
   padding: var(--space-3) var(--space-2);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   border-bottom: 1px solid var(--border);
 }
@@ -43,13 +37,13 @@
 }
 
 .lib-table .num {
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .lib-table .actions {
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
 }
 
@@ -63,7 +57,7 @@
 .row-link {
   font-weight: 650;
   color: var(--text);
-  text-align: left;
+  text-align: start;
   font: inherit;
   background: none;
   border: 0;
@@ -145,7 +139,7 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-1);
   font: inherit;
-  text-align: left;
+  text-align: start;
   color: var(--text);
   background: none;
   border: 0;

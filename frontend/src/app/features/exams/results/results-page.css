@@ -75,7 +75,7 @@
 .exam-table th,
 .exam-table td {
   padding: var(--space-2);
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid var(--border);
 }
 
@@ -86,17 +86,13 @@
 }
 
 .exam-table .num {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .exam-table .wide {
   min-width: 180px;
-}
-
-.table-wrap {
-  overflow-x: auto;
 }
 
 .card + .card {

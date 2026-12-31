@@ -23,6 +23,7 @@ import {
 } from '../../core/api/settings.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18n } from '../../core/i18n/i18n';
+import { Icon } from '../../core/ui/icon';
 import { BackupStatusCard } from './backup-status';
 import { SettingItemView } from './setting-item';
 
@@ -44,7 +45,7 @@ function integrationOf(group: string): IntegrationName | null {
 
 @Component({
   selector: 'sms-settings',
-  imports: [RouterLink, SettingItemView, BackupStatusCard],
+  imports: [RouterLink, SettingItemView, BackupStatusCard, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.html',
   styleUrl: './settings.css',

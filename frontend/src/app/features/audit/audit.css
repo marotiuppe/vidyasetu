@@ -17,7 +17,7 @@
   padding: var(--space-2);
   font-size: 0.7rem;
   font-weight: 600;
-  text-align: left;
+  text-align: start;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
 }

@@ -79,7 +79,7 @@ export class Confirm {
     }
 
     dialog::backdrop {
-      background: rgb(10 30 26 / 40%);
+      background: var(--backdrop);
     }
 
     p {

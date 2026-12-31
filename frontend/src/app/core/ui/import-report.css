@@ -27,7 +27,7 @@ table {
 th,
 td {
   padding: var(--space-2) var(--space-3);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   border-bottom: 1px solid var(--border);
 }

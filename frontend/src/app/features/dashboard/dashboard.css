@@ -303,11 +303,6 @@
 }
 
 /* ---------- Branch summary table (scrolls sideways on phones) ---------- */
-.table-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
 .table-wrap:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -323,7 +318,7 @@
 .branch-table th,
 .branch-table td {
   padding: var(--space-3) var(--space-2);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   border-bottom: 1px solid var(--border);
 }
@@ -339,7 +334,7 @@
 }
 
 .branch-table .num {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 

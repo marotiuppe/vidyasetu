@@ -1,9 +1,3 @@
-.table-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
 .cert-table {
   width: 100%;
   min-width: 620px;
@@ -14,7 +8,7 @@
 .cert-table th,
 .cert-table td {
   padding: var(--space-3) var(--space-2);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   border-bottom: 1px solid var(--border);
 }
@@ -88,7 +82,7 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-1);
   font: inherit;
-  text-align: left;
+  text-align: start;
   color: var(--text);
   background: none;
   border: 0;

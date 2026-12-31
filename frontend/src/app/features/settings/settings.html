@@ -119,9 +119,11 @@
                     [attr.aria-label]="groupTitle(g.name) + ': ' + i18n.t('settings.group.toggle')"
                     (click)="toggleGroup(g.name)"
                   >
-                    <span class="chev" aria-hidden="true">{{
-                      collapsed().has(g.name) ? '+' : '−'
-                    }}</span>
+                    <sms-icon
+                      class="chev"
+                      [name]="collapsed().has(g.name) ? 'chevronRight' : 'chevronDown'"
+                      [size]="16"
+                    />
                     {{ groupTitle(g.name) }}
                   </button>
                 </h2>

@@ -8,7 +8,6 @@
 }
 
 .table-wrap {
-  overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
@@ -22,7 +21,7 @@ table {
 th,
 td {
   padding: var(--space-2) var(--space-3);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   border-bottom: 1px solid var(--border);
 }

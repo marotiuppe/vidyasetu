@@ -290,7 +290,7 @@
   gap: var(--space-3);
   padding: 0;
   color: var(--text);
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   background: transparent;
   border: 0;
@@ -358,7 +358,7 @@
   padding: var(--space-3);
   font-size: 0.75rem;
   color: var(--text);
-  text-align: left;
+  text-align: start;
   background: transparent;
   border: 0;
   border-radius: var(--radius);

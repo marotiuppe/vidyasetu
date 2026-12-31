@@ -54,6 +54,8 @@
 
   /* Shape and depth */
   --radius-xs: 4px;
+  --shadow-panel: -12px 0 32px rgb(0 0 0 / 18%);
+  --backdrop: rgb(10 30 26 / 40%);
   --radius-sm: 7px;
   --radius: 9px;
   --radius-md: 12px;
@@ -197,6 +199,14 @@ sms-drawer .card ~ * > .card:first-child {
 /* The section line already closes the list. */
 sms-drawer .card .rows > .row:last-child {
   border-bottom: 0;
+}
+
+/* Wide tables scroll inside their own box, never the page. */
+.table-wrap {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .card-title {
