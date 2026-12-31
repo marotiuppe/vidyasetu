@@ -1,0 +1,34 @@
+<section id="modules" class="lp-section lp-tint" aria-labelledby="modules-title">
+  <div class="lp-wrap">
+    <div class="lp-head">
+      <p class="lp-eyebrow">{{ i18n.t('public.lp.modules.eyebrow') }}</p>
+      <h2 class="lp-title" id="modules-title">
+        {{ i18n.t('public.lp.modules.one') }}
+        <strong>{{ i18n.t('public.lp.modules.whole') }}</strong>
+      </h2>
+      <p class="lp-text">{{ i18n.t('public.lp.modules.lead') }}</p>
+    </div>
+    <ul class="grid" data-stagger>
+      @for (m of modules; track m.key) {
+        <li>
+          <span class="icon"><sms-icon [name]="m.icon" [size]="22" /></span>
+          <h3>{{ i18n.t('public.lp.mod.' + m.key + '.title') }}</h3>
+          <ul class="points">
+            @for (p of points; track p) {
+              <li>
+                <sms-icon name="check" [size]="14" />{{
+                  i18n.t('public.lp.mod.' + m.key + '.' + p)
+                }}
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+    <p class="watch">
+      <button type="button" class="btn btn-primary btn-lg" (click)="playTour()">
+        <sms-icon name="play" [size]="18" />{{ i18n.t('public.lp.viewer.tour') }}
+      </button>
+    </p>
+  </div>
+</section>

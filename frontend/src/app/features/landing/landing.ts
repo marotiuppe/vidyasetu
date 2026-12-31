@@ -20,7 +20,9 @@ import { LangSwitch } from '../../core/ui/lang-switch';
 import { LandingContact } from './landing-contact';
 import { LandingCta } from './landing-cta';
 import { LandingFeatures } from './landing-features';
+import { LandingFaq } from './landing-faq';
 import { LandingHero } from './landing-hero';
+import { LandingModules } from './landing-modules';
 import { startLandingMotion } from './landing-motion';
 import { LandingSteps } from './landing-steps';
 import { LandingStory } from './landing-story';
@@ -32,6 +34,7 @@ const SECTIONS = [
   { id: 'about', key: 'public.lp.nav.about' },
   { id: 'features', key: 'public.nav.features' },
   { id: 'how', key: 'public.nav.how' },
+  { id: 'faq', key: 'public.lp.nav.faq' },
   { id: 'contact', key: 'public.lp.nav.contact' },
 ];
 
@@ -47,6 +50,8 @@ const SECTIONS = [
     LandingSteps,
     LandingCta,
     LandingContact,
+    LandingFaq,
+    LandingModules,
     LandingViewer,
     LegalLinks,
     LangSwitch,

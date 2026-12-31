@@ -2,14 +2,47 @@
   display: block;
 }
 
+/* Wide screens: the picture fills the section and the words sit on its open sky. */
 .hero {
-  padding: 120px 0 64px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-.grid {
-  display: grid;
-  gap: var(--space-6);
-  align-items: center;
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding-top: 96px;
+  padding-bottom: var(--space-5);
+}
+
+.stats {
+  display: block;
+  margin-top: var(--space-4);
+}
+
+.scene {
+  order: 1;
+  aspect-ratio: 4 / 3;
+  --scene-position: 85% bottom;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    display: block;
+    min-height: max(56.25vw, 780px);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    --scene-position: right bottom;
+  }
+
+  .words {
+    max-width: 31rem;
+  }
 }
 
 .script {
@@ -53,46 +86,4 @@ h1 span {
   font-weight: 700;
   color: var(--text);
   text-underline-offset: 4px;
-}
-
-.visual {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-}
-
-.blob {
-  position: absolute;
-  inset: 4% 0 0 6%;
-  background: var(--primary);
-  border-radius: 58% 42% 46% 54% / 52% 44% 56% 48%;
-}
-
-.student {
-  position: relative;
-  width: 82%;
-  margin: 0 auto;
-}
-
-.stats {
-  position: relative;
-  display: block;
-  max-width: 280px;
-  margin: var(--space-5) auto 0;
-}
-
-@media (min-width: 900px) {
-  .grid {
-    grid-template-columns: 1.1fr 1fr;
-    min-height: 520px;
-  }
-
-  .stats {
-    position: absolute;
-    bottom: -20px;
-    left: -8px;
-    width: 220px;
-    margin: 0;
-  }
 }

@@ -148,6 +148,27 @@ import { Icon } from '../ui/icon';
       right: calc(-1 * var(--space-4));
     }
 
+    /* Side by side, for places that are wide but not tall. */
+    :host(.wide-row) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-5);
+    }
+
+    :host(.wide-row) .main-card {
+      width: 232px;
+    }
+
+    :host(.wide-row) .side-card {
+      width: 172px;
+      margin: 0;
+    }
+
+    :host(.wide-row) .columns {
+      height: 32px;
+    }
+
     .side-head {
       display: flex;
       align-items: center;

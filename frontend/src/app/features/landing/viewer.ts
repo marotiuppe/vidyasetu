@@ -28,6 +28,11 @@ export class Viewer {
     );
   }
 
+  playTour(lang: string, label: string): void {
+    const src = `landing/tour-${lang}`;
+    this.show({ kind: 'video', src: `${src}.mp4`, label, captions: { lang, src: `${src}.vtt` } });
+  }
+
   /** Moves to the next or previous picture, going round at the ends. */
   step(by: 1 | -1): void {
     const count = this.list().length;

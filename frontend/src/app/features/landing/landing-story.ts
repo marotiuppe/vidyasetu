@@ -17,13 +17,7 @@ export class LandingStory {
   private readonly viewer = inject(Viewer);
 
   protected playTour(): void {
-    const lang = this.i18n.lang();
-    this.viewer.show({
-      kind: 'video',
-      src: `landing/tour-${lang}.mp4`,
-      label: this.i18n.t('public.lp.viewer.tour'),
-      captions: { lang, src: `landing/tour-${lang}.vtt` },
-    });
+    this.viewer.playTour(this.i18n.lang(), this.i18n.t('public.lp.viewer.tour'));
   }
 
   protected goTo(event: Event, id: string): void {

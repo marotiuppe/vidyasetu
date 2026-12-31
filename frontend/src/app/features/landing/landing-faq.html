@@ -1,0 +1,23 @@
+<section id="faq" class="lp-section" aria-labelledby="faq-title">
+  <div class="lp-wrap cols">
+    <div class="safe" data-slide="left">
+      <p class="lp-eyebrow">{{ i18n.t('public.lp.safe.eyebrow') }}</p>
+      <h2>{{ i18n.t('public.lp.safe.title') }}</h2>
+      <ul>
+        @for (s of safety; track s) {
+          <li><sms-icon name="shield" [size]="20" />{{ i18n.t('public.lp.safe.' + s) }}</li>
+        }
+      </ul>
+    </div>
+    <div>
+      <p class="lp-eyebrow">{{ i18n.t('public.lp.faq.eyebrow') }}</p>
+      <h2 class="lp-title" id="faq-title">{{ i18n.t('public.lp.faq.title') }}</h2>
+      @for (q of questions; track q) {
+        <details name="faq">
+          <summary>{{ i18n.t('public.lp.faq.' + q + '.q') }}</summary>
+          <p>{{ i18n.t('public.lp.faq.' + q + '.a') }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>

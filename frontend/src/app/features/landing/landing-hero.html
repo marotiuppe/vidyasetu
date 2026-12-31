@@ -1,6 +1,7 @@
 <section class="hero" aria-labelledby="hero-title">
-  <div class="lp-wrap grid">
-    <div>
+  <sms-school-scene class="scene" />
+  <div class="lp-wrap hero-copy">
+    <div class="words">
       <p class="script" data-hero>{{ i18n.t('public.lp.hero.script') }}</p>
       <h1 id="hero-title" data-hero>
         ERP <span>{{ i18n.t('public.lp.hero.portal') }}</span>
@@ -19,10 +20,6 @@
         }}</a>
       </div>
     </div>
-    <div class="visual">
-      <div class="blob" data-blob></div>
-      <sms-hero-student class="student" data-float />
-      <sms-site-stats class="stats" />
-    </div>
+    <sms-site-stats class="stats wide-row" />
   </div>
 </section>
