@@ -12,6 +12,8 @@ dialog {
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  /* Keeps a focused field clear of the sticky close bar. */
+  scroll-padding-top: 68px;
   overscroll-behavior: contain;
   color: var(--text);
   background: var(--bg);
