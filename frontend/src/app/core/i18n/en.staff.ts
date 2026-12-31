@@ -59,7 +59,7 @@ export const EN_STAFF: Record<string, string> = {
 
   'staff.salary.title': 'Salary',
   'staff.salary.hint':
-    'Monthly earnings and deductions in rupees. Enter statutory deductions such as PF or ESI as deduction lines. Saving replaces every line.',
+    'Monthly amounts in rupees. Add PF, ESI and similar as deductions. Saving replaces all lines.',
   'staff.salary.ownHint': 'Your own salary. Only the payroll team can change it.',
   'staff.salary.loading': 'Loading salary…',
   'staff.salary.empty': 'No salary lines yet.',

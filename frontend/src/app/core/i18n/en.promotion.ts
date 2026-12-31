@@ -3,7 +3,7 @@ export const EN_PROMOTION: Record<string, string> = {
   'promotion.nav': 'Year-end promotion',
   'promotion.title': 'Year-end promotion',
   'promotion.subtitle':
-    'Move students up a class at the end of the year, hold some back, or mark them as left, transferred or passed out. Unpaid dues can be carried into the new year.',
+    'At year end, move students up, hold them back or mark them as leaving. Unpaid dues can be carried forward.',
 
   'promotion.setup.title': 'Choose the class to promote',
   'promotion.setup.fromYear': 'From academic year',

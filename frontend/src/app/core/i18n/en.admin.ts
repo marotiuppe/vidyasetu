@@ -36,8 +36,7 @@ export const EN_ADMIN: Record<string, string> = {
 
   // School profile
   'admin.profile.title': 'School profile',
-  'admin.profile.subtitle':
-    'Your school name, board and logo. The logo appears in the sidebar for everyone at your school.',
+  'admin.profile.subtitle': "Name, board and logo. The logo shows in everyone's sidebar.",
   'admin.profile.loading': 'Loading school profile…',
   'admin.profile.details': 'Details',
   'admin.profile.schoolName': 'School name',
