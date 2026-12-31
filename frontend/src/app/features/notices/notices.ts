@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { apiErrorMessage } from '../../core/api/api-error';
@@ -7,7 +8,8 @@ import { NOTICE_CATEGORIES, Notice, NoticeCategory, NoticesApi } from '../../cor
 import { NoticesService } from '../../core/api/notices.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18n } from '../../core/i18n/i18n';
-import { Icon } from '../../core/ui/icon';
+import { Icon, IconName } from '../../core/ui/icon';
+import { LOOK } from './notice-look';
 import { CATEGORY_KEYS, relativeDateText, roleText, shortDate } from './notice-labels';
 import { NoticeForm } from './notice-form';
 import { Drawer } from '../../core/ui/drawer';
@@ -62,6 +64,8 @@ export class Notices {
   protected readonly unread = this.shared.unread;
 
   constructor() {
+    // The dashboard's "Post notice" button opens the form straight away.
+    if (this.canPost && inject(ActivatedRoute).snapshot.queryParamMap.has('new')) this.openNew();
     toObservable(
       computed(() => ({
         q: this.q().trim(),
@@ -102,6 +106,21 @@ export class Notices {
         this.total.set(res.total);
         this.shared.unread.set(res.unread_count);
       });
+  }
+
+  protected look(category: NoticeCategory): { icon: IconName; tone: string } {
+    return LOOK[category] ?? LOOK.general;
+  }
+
+  /** A category tab; the empty value is "All". */
+  protected show(category: string): void {
+    this.setUnreadOnly(false);
+    this.setCategory(category);
+  }
+
+  protected showUnread(): void {
+    this.setCategory('');
+    this.setUnreadOnly(true);
   }
 
   protected categoryName(category: NoticeCategory): string {

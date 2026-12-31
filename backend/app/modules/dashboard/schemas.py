@@ -51,6 +51,30 @@ class RecentAdmissionOut(BaseModel):
     date: date
 
 
+class AttendanceDayOut(BaseModel):
+    date: date
+    present: int
+    marked: int
+
+
+class FeeSummaryOut(BaseModel):
+    billed_paise: int
+    collected_paise: int
+    overdue_paise: int
+
+
+class ClassAttendanceOut(BaseModel):
+    section_id: int
+    label: str
+    present: int
+    marked: int
+
+
+class HolidayOut(BaseModel):
+    date: date
+    name: str
+
+
 class DashboardOut(BaseModel):
     role: str
     stats: list[StatOut] = Field(default_factory=list)
@@ -59,3 +83,8 @@ class DashboardOut(BaseModel):
     recent_payments: list[RecentPaymentOut] | None = None
     branches: list[DashboardBranchOut] | None = None
     recent_admissions: list[RecentAdmissionOut] | None = None
+    attendance_trend: list[AttendanceDayOut] | None = None
+    fee_summary: FeeSummaryOut | None = None
+    attention: list[StatOut] | None = None
+    class_attendance: list[ClassAttendanceOut] | None = None
+    holidays: list[HolidayOut] | None = None

@@ -1,0 +1,83 @@
+<button
+  #button
+  type="button"
+  class="bell"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="
+    unread() > 0
+      ? i18n.t('app.shell.noticesUnread', { count: unread() })
+      : i18n.t('app.shell.notices')
+  "
+  (click)="toggle()"
+>
+  <sms-icon name="bell" [size]="17" />
+  @if (unread() > 0) {
+    <span class="bell-count" aria-hidden="true">{{ unread() > 9 ? '9+' : unread() }}</span>
+  }
+</button>
+
+@if (open()) {
+  <div class="panel" role="dialog" [attr.aria-label]="i18n.t('app.bell.title')">
+    <div class="head">
+      <h2>{{ i18n.t('app.bell.title') }}</h2>
+      <button
+        type="button"
+        class="close"
+        [attr.aria-label]="i18n.t('app.drawer.close')"
+        (click)="close()"
+      >
+        <sms-icon name="close" [size]="16" />
+      </button>
+    </div>
+    <div class="nb-bar">
+      <div class="nb-tabs">
+        @for (t of tabs; track t.id) {
+          <button type="button" [attr.aria-pressed]="tab() === t.id" (click)="load(t.id)">
+            {{ i18n.t(t.label) }}
+            @if (t.id === 'unread' && unread() > 0) {
+              <span class="pill">{{ unread() }}</span>
+            }
+          </button>
+        }
+      </div>
+      <button type="button" class="link" [disabled]="unread() === 0" (click)="readAll()">
+        {{ i18n.t('ops.notice.markAll') }}
+      </button>
+    </div>
+
+    @if (items(); as list) {
+      @if (list.length) {
+        <ul>
+          @for (n of list; track n.id) {
+            @if ($first || when(list[$index - 1].created_at) !== when(n.created_at)) {
+              <li class="day">{{ when(n.created_at) }}</li>
+            }
+            <li>
+              <button type="button" class="item" [class.unread]="!n.is_read" (click)="read(n)">
+                <span class="avatar" [class]="'avatar ' + look(n.category).tone">
+                  <sms-icon [name]="look(n.category).icon" [size]="18" />
+                </span>
+                <span class="text">
+                  <strong>{{ n.title }}</strong>
+                  <small
+                    >{{ n.author.full_name }} ·
+                    {{ i18n.server('notices.target', n.target_label, n.target_label) }}</small
+                  >
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.noNotices') }}</p>
+      }
+    } @else {
+      <p class="empty" role="status">{{ i18n.t('app.dash.loadingNotices') }}</p>
+    }
+
+    <a class="all" routerLink="/notices" (click)="open.set(false)">{{
+      i18n.t('app.bell.seeAll')
+    }}</a>
+  </div>
+}

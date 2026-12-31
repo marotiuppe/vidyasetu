@@ -29,7 +29,9 @@
       (input)="onInput($event)"
       (keydown)="onKeydown($event)"
       (focus)="open.set(query().trim().length > 0)"
+      aria-keyshortcuts="/ Control+K"
     />
+    <kbd class="hint" aria-hidden="true">/</kbd>
 
     @if (open() && (showPanel() || tooShort())) {
       <div class="results" (mousedown)="$event.preventDefault()">

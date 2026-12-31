@@ -17,7 +17,7 @@ Branch-level staff without a branch get zeros and empty lists (never the whole s
 """
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import case, distinct, func, select
@@ -28,6 +28,7 @@ from app.core.tenant import (
     scope_branches,
     scope_exams,
     scope_fees,
+    scope_holidays,
     scope_leave_requests,
     scope_students,
     scope_tenant,
@@ -38,15 +39,20 @@ from app.modules.admissions.models import AdmissionApplication, ApplicationStatu
 from app.modules.attendance.models import (
     AttendanceRecord,
     AttendanceStatus,
+    Holiday,
     StaffAttendance,
     StaffStatus,
 )
 from app.modules.attendance.service import IST, STAFF_ROLES, day_rules, today
 from app.modules.branches.models import Branch
 from app.modules.dashboard.schemas import (
+    AttendanceDayOut,
     ChildOut,
+    ClassAttendanceOut,
     DashboardBranchOut,
     DashboardOut,
+    FeeSummaryOut,
+    HolidayOut,
     RecentAdmissionOut,
     RecentPaymentOut,
     SectionToMarkOut,
@@ -69,6 +75,7 @@ _BRANCH_STAFF = frozenset(
 )
 _OPEN_ADMISSIONS = (ApplicationStatus.ENQUIRY, ApplicationStatus.APPLIED)
 _RECENT = 5
+_TREND_DAYS = 14
 
 
 @dataclass(frozen=True)
@@ -162,6 +169,73 @@ async def _attendance_today(db: AsyncSession, ctx: _Ctx) -> tuple[int, int]:
         return 0, 0
     marked, present = (await db.execute(_attendance_select(ctx))).one()
     return int(present), int(marked)
+
+
+async def _attendance_trend(db: AsyncSession, ctx: _Ctx) -> list[AttendanceDayOut]:
+    """Student attendance of the last two weeks, one row per day that has any record."""
+    if ctx.unscoped:
+        return []
+    rows = await db.execute(
+        scope_students(
+            select(
+                AttendanceRecord.date,
+                func.count(AttendanceRecord.id),
+                _present_sum(AttendanceRecord.status, AttendanceStatus.PRESENT),
+            )
+            .select_from(AttendanceRecord)
+            .join(Student, Student.id == AttendanceRecord.student_id),
+            ctx.user,
+        )
+        .where(
+            AttendanceRecord.date > ctx.day - timedelta(days=_TREND_DAYS),
+            AttendanceRecord.date <= ctx.day,
+            Student.status == StudentStatus.ACTIVE,
+        )
+        .group_by(AttendanceRecord.date)
+        .order_by(AttendanceRecord.date)
+    )
+    return [
+        AttendanceDayOut(date=day, present=int(present), marked=int(marked))
+        for day, marked, present in rows.all()
+    ]
+
+
+async def _class_attendance(db: AsyncSession, ctx: _Ctx) -> list[ClassAttendanceOut]:
+    """Today's attendance of each marked section, the lowest share first."""
+    if ctx.unscoped:
+        return []
+    rows = await db.execute(
+        _attendance_select(ctx, Section.id, SchoolClass.name, Section.name, Branch.name)
+        .join(Section, Section.id == AttendanceRecord.section_id)
+        .join(SchoolClass, SchoolClass.id == Section.class_id)
+        .join(Branch, Branch.id == Section.branch_id)
+        .group_by(Section.id, SchoolClass.name, Section.name, Branch.name)
+    )
+    # Only a user who sees several branches needs the branch name to tell classes apart.
+    wide = ctx.user.branch_id is None
+    out = [
+        ClassAttendanceOut(
+            section_id=sid,
+            label=f"{cls} - {sec} · {branch}" if wide else f"{cls} - {sec}",
+            present=int(present),
+            marked=int(marked),
+        )
+        for sid, cls, sec, branch, marked, present in rows.all()
+    ]
+    return sorted(out, key=lambda c: (c.present / c.marked, c.label))[:_RECENT]
+
+
+async def _holidays(db: AsyncSession, ctx: _Ctx) -> list[HolidayOut]:
+    """The next holidays the user may see."""
+    if ctx.unscoped:
+        return []
+    rows = await db.scalars(
+        scope_holidays(select(Holiday), ctx.user)
+        .where(Holiday.date >= ctx.day)
+        .order_by(Holiday.date, Holiday.id)
+        .limit(_RECENT)
+    )
+    return [HolidayOut(date=h.date, name=h.name) for h in rows]
 
 
 async def _staff_attendance_today(db: AsyncSession, ctx: _Ctx) -> tuple[int, int]:
@@ -313,6 +387,47 @@ async def _overdue_invoices(db: AsyncSession, ctx: _Ctx) -> int:
             ctx.user,
         ),
     )
+
+
+async def _fee_summary(db: AsyncSession, ctx: _Ctx) -> FeeSummaryOut:
+    """Billed, collected and overdue over the same invoices as the "fees due" figure."""
+    if ctx.unscoped:
+        return FeeSummaryOut(billed_paise=0, collected_paise=0, overdue_paise=0)
+    m = _Money()
+    overdue = case(((m.balance > 0) & (Invoice.due_date < ctx.day), m.balance), else_=0)
+    billed, due, late = (
+        await db.execute(
+            scope_fees(
+                m.base(
+                    func.coalesce(func.sum(m.billed), 0),
+                    _due_sum(m),
+                    func.coalesce(func.sum(overdue), 0),
+                ).where(Invoice.status_cancelled.is_(False)),
+                Invoice,
+                ctx.user,
+            )
+        )
+    ).one()
+    return FeeSummaryOut(
+        billed_paise=int(billed),
+        collected_paise=max(int(billed) - int(due), 0),
+        overdue_paise=int(late),
+    )
+
+
+async def _attention(db: AsyncSession, ctx: _Ctx) -> list[StatOut]:
+    """Counts of work waiting today; the frontend lists only the ones above zero."""
+    items: list[StatOut] = []
+    if ctx.on("attendance"):
+        unmarked = await _sections_to_mark(db, ctx, teacher_only=False)
+        items.append(StatOut(key="sections_unmarked", value=len(unmarked)))
+    if ctx.on("fees") and ctx.user.role in (Role.SCHOOL_OWNER, Role.MANAGEMENT):
+        items.append(StatOut(key="overdue_invoices", value=await _overdue_invoices(db, ctx)))
+    if ctx.on("admissions"):
+        items.append(StatOut(key="open_admissions", value=await _open_admissions(db, ctx)))
+    if ctx.on("staff"):
+        items.append(StatOut(key="pending_leave", value=await _pending_leave(db, ctx)))
+    return items
 
 
 async def _recent_payments(db: AsyncSession, ctx: _Ctx) -> list[RecentPaymentOut]:
@@ -595,6 +710,8 @@ async def _admin_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
     if ctx.on("attendance"):
         present, marked = await _attendance_today(db, ctx)
         stats.append(StatOut(key="attendance_today", value=present, total=marked))
+        present, marked = await _staff_attendance_today(db, ctx)
+        stats.append(StatOut(key="staff_attendance_today", value=present, total=marked))
     if ctx.on("fees"):
         stats.append(StatOut(key="collected_today_paise", value=await _collected_today(db, ctx)))
         stats.append(StatOut(key="dues_paise", value=await _dues(db, ctx)))
@@ -604,6 +721,12 @@ async def _admin_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
         role=ctx.user.role.value,
         stats=stats,
         branches=await _branches(db, ctx),
+        fee_summary=await _fee_summary(db, ctx) if ctx.on("fees") else None,
+        attention=await _attention(db, ctx),
+        recent_payments=await _recent_payments(db, ctx) if ctx.on("fees") else None,
+        class_attendance=await _class_attendance(db, ctx) if ctx.on("attendance") else None,
+        holidays=await _holidays(db, ctx) if ctx.on("attendance") else None,
+        attendance_trend=await _attendance_trend(db, ctx) if ctx.on("attendance") else None,
     )
 
 
@@ -621,7 +744,15 @@ async def _headmaster_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:
     if ctx.on("staff"):
         stats.append(StatOut(key="pending_leave", value=await _pending_leave(db, ctx)))
     to_mark = await _sections_to_mark(db, ctx, teacher_only=False) if ctx.on("attendance") else []
-    return DashboardOut(role=ctx.user.role.value, stats=stats, sections_to_mark=to_mark)
+    return DashboardOut(
+        role=ctx.user.role.value,
+        stats=stats,
+        sections_to_mark=to_mark,
+        attention=await _attention(db, ctx),
+        class_attendance=await _class_attendance(db, ctx) if ctx.on("attendance") else None,
+        holidays=await _holidays(db, ctx) if ctx.on("attendance") else None,
+        attendance_trend=await _attendance_trend(db, ctx) if ctx.on("attendance") else None,
+    )
 
 
 async def _teacher_view(db: AsyncSession, ctx: _Ctx) -> DashboardOut:

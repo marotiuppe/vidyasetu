@@ -136,6 +136,14 @@ export class GlobalSearch {
       });
   }
 
+  /** Opens and focuses the field, for the keyboard shortcut. */
+  focus(): void {
+    const el = this.input().nativeElement;
+    // Hidden below the tablet width until opened.
+    if (el.offsetParent === null) this.mobileOpen.set(true);
+    setTimeout(() => el.focus(), 0);
+  }
+
   protected onInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.query.set(value);
@@ -168,6 +176,8 @@ export class GlobalSearch {
         if (this.open()) {
           event.preventDefault();
           event.stopPropagation();
+        } else {
+          this.input().nativeElement.blur();
         }
         this.close();
         break;

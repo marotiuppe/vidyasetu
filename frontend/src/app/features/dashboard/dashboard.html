@@ -1,32 +1,10 @@
-<div class="page-header">
+<!-- Wide screens show this in the top bar. -->
+<div class="page-header home-title">
   <div>
     <h1 class="page-title">{{ i18n.t('app.dash.welcome', { name: firstName() }) }}</h1>
     <p class="page-subtitle">{{ today() }} · {{ i18n.t('app.dash.subtitle') }}</p>
   </div>
-  @if (yearName(); as year) {
-    <span class="year"
-      ><sms-icon name="calendar" [size]="16" /> {{ i18n.t('app.dash.year', { year: year }) }}</span
-    >
-  }
 </div>
-
-<section class="hero" [attr.aria-label]="i18n.t('app.dash.bannerAria')">
-  <div class="hero-text">
-    <p class="eyebrow">{{ schoolName() }}</p>
-    <h2>{{ i18n.t('app.dash.heroTitle') }}</h2>
-    <p class="hero-copy">
-      {{ i18n.t('app.dash.heroCopy') }}
-    </p>
-  </div>
-  <div class="hero-art" aria-hidden="true">
-    <span class="ring ring-outer"></span>
-    <span class="ring ring-inner"></span>
-    <span class="core"><sms-icon name="book" [size]="30" /></span>
-    <span class="spark spark-a"><sms-icon name="sparkle" [size]="18" /></span>
-    <span class="spark spark-b"><sms-icon name="sparkle" [size]="18" /></span>
-    <span class="tag">{{ i18n.t('app.dash.tag') }}</span>
-  </div>
-</section>
 
 @if (loading()) {
   <section class="card state" role="status">{{ i18n.t('app.dash.loading') }}</section>
@@ -41,261 +19,416 @@
     </button>
   </section>
 } @else if (data(); as d) {
-  <section class="stats" [attr.aria-label]="i18n.t('app.dash.summaryAria')">
-    @for (stat of stats(); track stat.key) {
-      <article class="card stat" [class.is-linked]="stat.link !== null">
-        <div class="stat-top">
-          <span class="stat-label">
-            @if (stat.link; as link) {
-              <a class="stat-link" [routerLink]="link">{{ stat.label }}</a>
-            } @else {
-              {{ stat.label }}
-            }
-          </span>
-          <span class="chip" [class]="'chip tone-' + stat.tone"
-            ><sms-icon [name]="stat.icon" [size]="20"
-          /></span>
-        </div>
-        <strong class="stat-value">{{ stat.value }}</strong>
-        @if (stat.note; as note) {
-          <span class="stat-note">{{ note }}</span>
-        }
-      </article>
-    }
-  </section>
-
-  @if (quickLinks().length) {
-    <nav class="quick" [attr.aria-label]="i18n.t('app.dash.quickLinks')">
-      @for (link of quickLinks(); track link.path) {
-        <a class="btn btn-ghost btn-touch" [routerLink]="link.path">
-          <sms-icon [name]="link.icon" [size]="16" />
-          {{ i18n.t(link.labelKey) }}
+  @if (actions().length) {
+    <nav class="actions" [attr.aria-label]="i18n.t('app.dash.quickActions')">
+      @for (action of actions(); track action.path) {
+        <a class="action rise" [routerLink]="action.path" [queryParams]="action.query ?? null">
+          <span class="action-icon"><sms-icon [name]="action.icon" [size]="20" /></span>
+          {{ i18n.t(action.labelKey) }}
         </a>
       }
     </nav>
   }
 
-  <div class="panels">
-    @if (d.children; as kids) {
-      <section class="panel-wide" aria-labelledby="kids-title">
-        <h2 class="card-title" id="kids-title">
-          {{ i18n.t(role() === 'student' ? 'app.dash.myRecord' : 'app.dash.children') }}
-        </h2>
-        @if (kids.length) {
-          <div class="kid-grid">
-            @for (kid of kids; track kid.student_id) {
-              <article class="card kid">
-                <div class="kid-head">
-                  <h3 class="kid-name">{{ kid.name }}</h3>
-                  <span class="row-sub">{{ kid.class_label ?? i18n.t('app.dash.noClass') }}</span>
+  @if (rings().length) {
+    <div class="top">
+      @for (card of rings(); track card.key) {
+        <section
+          class="ring-card rise"
+          [class]="'ring-card rise is-' + card.key"
+          [attr.aria-labelledby]="'ring-' + card.key"
+        >
+          <h2 [id]="'ring-' + card.key">{{ card.title }}</h2>
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="50" />
+              @if (card.percent) {
+                <circle
+                  class="ring-value"
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  pathLength="100"
+                  [attr.stroke-dasharray]="card.percent + ' 100'"
+                />
+              }
+            </svg>
+            <strong>{{ card.percent === null ? '—' : num(card.percent) + '%' }}</strong>
+          </div>
+          @if (card.facts.length) {
+            <dl>
+              @for (fact of card.facts; track fact.label) {
+                <div>
+                  <dt>{{ fact.label }}</dt>
+                  <dd>{{ fact.value }}</dd>
                 </div>
-                <dl class="kid-facts">
-                  <div>
-                    <dt>{{ i18n.t('app.dash.kid.attendance') }}</dt>
-                    <dd>{{ percent(kid.attendance_percent) }}</dd>
-                  </div>
-                  <div>
-                    <dt>{{ i18n.t('app.dash.kid.today') }}</dt>
-                    <dd>
-                      <span [class]="statusBadge(kid.today_status)">{{
-                        statusText(kid.today_status)
-                      }}</span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ i18n.t('app.dash.kid.feesDue') }}</dt>
-                    <dd class="amount">
-                      {{ kid.fees_due_paise === null ? '—' : money(kid.fees_due_paise) }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ i18n.t('app.dash.kid.homework') }}</dt>
-                    <dd>{{ kid.homework_count === null ? '—' : num(kid.homework_count) }}</dd>
-                  </div>
-                </dl>
-                @if (childLinks().length) {
-                  <nav
-                    class="kid-links"
-                    [attr.aria-label]="i18n.t('app.dash.kid.linksAria', { name: kid.name })"
-                  >
-                    @for (link of childLinks(); track link.path) {
-                      <a class="btn btn-ghost btn-touch" [routerLink]="link.path">{{
-                        i18n.t(link.labelKey)
-                      }}</a>
+              }
+            </dl>
+          } @else {
+            <p>{{ i18n.t('app.dash.notMarkedYet') }}</p>
+          }
+          @if (card.link) {
+            <a class="ring-link" [routerLink]="card.link">{{ card.linkLabel }} →</a>
+          }
+        </section>
+      }
+    </div>
+  }
+
+  @if (stats().length) {
+    <section class="stats" [attr.aria-label]="i18n.t('app.dash.summaryAria')">
+      @for (stat of stats(); track stat.key) {
+        <article class="card stat rise" [class.is-linked]="stat.link !== null">
+          <span class="stat-icon"><sms-icon [name]="stat.icon" [size]="20" /></span>
+          <div class="stat-body">
+            <span class="stat-label">
+              @if (stat.link; as link) {
+                <a class="stat-link" [routerLink]="link">{{ stat.label }}</a>
+              } @else {
+                {{ stat.label }}
+              }
+            </span>
+            <strong class="stat-value">{{ stat.value }}</strong>
+            @if (stat.note; as note) {
+              <span class="stat-note">{{ note }}</span>
+            }
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  <div class="layout" [class.has-side]="showNotices">
+    <div class="column">
+      @if (d.attendance_trend; as days) {
+        <section class="card" aria-labelledby="trend-title">
+          <h2 class="card-title" id="trend-title">{{ i18n.t('app.dash.trend') }}</h2>
+          @if (days.length) {
+            <div class="chart">
+              <div class="scale" aria-hidden="true">
+                <span>{{ num(100) }}%</span><span>{{ num(50) }}%</span><span>{{ num(0) }}</span>
+              </div>
+              <div class="plot-wrap">
+                <div class="plot">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="area" [attr.d]="line().area" />
+                    <path class="stroke" [attr.d]="line().path" />
+                  </svg>
+                  <ul>
+                    @for (p of line().points; track p.date) {
+                      <li [style.left.%]="p.x" [style.top.%]="p.y" [title]="p.label">
+                        <span class="sr-only">{{ p.label }}</span>
+                      </li>
                     }
-                  </nav>
-                }
-              </article>
+                  </ul>
+                </div>
+                <div class="days" aria-hidden="true">
+                  @for (p of line().points; track p.date) {
+                    <span>{{ p.short }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          } @else {
+            <p class="empty">{{ i18n.t('app.dash.trendEmpty') }}</p>
+          }
+        </section>
+      }
+      @if (d.branches; as branches) {
+        <section class="card panel-wide" aria-labelledby="branches-title">
+          <div class="card-head">
+            <h2 class="card-title" id="branches-title">{{ i18n.t('app.dash.branchSummary') }}</h2>
+            @if (can('/branches')) {
+              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/branches">{{
+                i18n.t('app.nav.branches')
+              }}</a>
             }
           </div>
-        } @else {
-          <div class="card">
-            <p class="empty">{{ i18n.t('app.dash.noChildren') }}</p>
-          </div>
-        }
-      </section>
-    }
-
-    @if (d.sections_to_mark; as sections) {
-      <section class="card" aria-labelledby="mark-title">
-        <div class="card-head">
-          <h2 class="card-title" id="mark-title">{{ i18n.t('app.dash.toMark') }}</h2>
-          @if (can('/attendance')) {
-            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
-              i18n.t('app.nav.attendance')
-            }}</a>
-          }
-        </div>
-        @if (sections.length) {
-          <ul class="rows">
-            @for (section of sections; track section.id) {
-              <li class="row">
-                <div class="row-main">
-                  <strong>{{ section.label }}</strong>
-                </div>
-                @if (can('/attendance')) {
-                  <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
-                    i18n.t('app.dash.markNow')
-                  }}</a>
-                }
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="empty">{{ i18n.t('app.dash.allMarked') }}</p>
-        }
-      </section>
-    }
-
-    @if (d.recent_payments; as payments) {
-      <section class="card" aria-labelledby="payments-title">
-        <div class="card-head">
-          <h2 class="card-title" id="payments-title">{{ i18n.t('app.dash.payments') }}</h2>
-          @if (can('/fees')) {
-            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/fees">{{
-              i18n.t('app.dash.viewAll')
-            }}</a>
-          }
-        </div>
-        @if (payments.length) {
-          <ul class="rows">
-            @for (payment of payments; track payment.id) {
-              <li class="row">
-                <div class="row-main">
-                  <strong>{{ payment.label }}</strong>
-                  <span class="row-sub">{{ date(payment.date) }}</span>
-                </div>
-                <span class="amount">{{ money(payment.amount_paise) }}</span>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="empty">{{ i18n.t('app.dash.noPayments') }}</p>
-        }
-      </section>
-    }
-
-    @if (d.recent_admissions; as admissions) {
-      <section class="card" aria-labelledby="admissions-title">
-        <div class="card-head">
-          <h2 class="card-title" id="admissions-title">{{ i18n.t('app.dash.admissions') }}</h2>
-          @if (can('/admissions')) {
-            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/admissions">{{
-              i18n.t('app.dash.viewAll')
-            }}</a>
-          }
-        </div>
-        @if (admissions.length) {
-          <ul class="rows">
-            @for (item of admissions; track item.id) {
-              <li class="row">
-                <div class="row-main">
-                  <strong>{{ item.label }}</strong>
-                  <span class="row-sub">{{ date(item.date) }}</span>
-                </div>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="empty">{{ i18n.t('app.dash.noAdmissions') }}</p>
-        }
-      </section>
-    }
-
-    @if (d.branches; as branches) {
-      <section class="card panel-wide" aria-labelledby="branches-title">
-        <div class="card-head">
-          <h2 class="card-title" id="branches-title">{{ i18n.t('app.dash.branchSummary') }}</h2>
-          @if (can('/branches')) {
-            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/branches">{{
-              i18n.t('app.nav.branches')
-            }}</a>
-          }
-        </div>
-        @if (branches.length) {
-          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="branches-title">
-            <table class="branch-table">
-              <thead>
-                <tr>
-                  <th scope="col">{{ i18n.t('app.dash.col.branch') }}</th>
-                  <th scope="col" class="num">{{ i18n.t('app.dash.col.students') }}</th>
-                  <th scope="col" class="num">{{ i18n.t('app.dash.col.presentToday') }}</th>
-                  <th scope="col" class="num">{{ i18n.t('app.dash.col.markedToday') }}</th>
-                  <th scope="col" class="num">{{ i18n.t('app.dash.col.due') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (branch of branches; track branch.id) {
-                  <tr>
-                    <th scope="row">{{ branch.name }}</th>
-                    <td class="num">{{ num(branch.students) }}</td>
-                    <td class="num">{{ num(branch.present_today) }}</td>
-                    <td class="num">{{ num(branch.marked_today) }}</td>
-                    <td class="num amount">{{ money(branch.due_paise) }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        } @else {
-          <p class="empty">{{ i18n.t('app.dash.noBranches') }}</p>
-        }
-      </section>
-    }
-
-    @if (showNotices) {
-      <section class="card latest" aria-labelledby="latest-notices-title">
-        <div class="card-head">
-          <h2 class="card-title" id="latest-notices-title">{{ i18n.t('app.dash.latest') }}</h2>
-          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/notices">{{
-            i18n.t('app.dash.viewAll')
-          }}</a>
-        </div>
-        @if (latest(); as list) {
-          @if (list.length) {
-            <ul class="rows">
-              @for (n of list; track n.id) {
-                <li class="row">
-                  <div class="row-main">
-                    <strong>{{ n.title }}</strong>
-                    <span class="row-sub"
-                      >{{ i18n.server('notices.target', n.target_label, n.target_label) }} ·
-                      {{ relativeDate(n.created_at) }}</span
+          @if (branches.length) {
+            <ul class="branches">
+              @for (branch of branches; track branch.id) {
+                <li>
+                  <div class="branch-head">
+                    <strong>{{ branch.name }}</strong>
+                    <span>{{ i18n.t('app.dash.col.students') }}: {{ num(branch.students) }}</span>
+                  </div>
+                  <div class="meter" aria-hidden="true">
+                    <span
+                      [style.width.%]="
+                        branch.marked_today ? (branch.present_today * 100) / branch.marked_today : 0
+                      "
+                    ></span>
+                  </div>
+                  <div class="branch-foot">
+                    <span
+                      >{{ i18n.t('app.dash.col.presentToday') }}: {{ num(branch.present_today) }} /
+                      {{ num(branch.marked_today) }}</span
+                    >
+                    <span
+                      >{{ i18n.t('app.dash.col.due') }}:
+                      <b class="amount">{{ money(branch.due_paise) }}</b></span
                     >
                   </div>
-                  @if (!n.is_read) {
-                    <span class="badge badge-success">{{ i18n.t('app.dash.new') }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="empty">{{ i18n.t('app.dash.noBranches') }}</p>
+          }
+        </section>
+      }
+
+      @if (d.class_attendance && classes().length) {
+        <section class="card" aria-labelledby="classes-title">
+          <h2 class="card-title" id="classes-title">{{ i18n.t('app.dash.byClass') }}</h2>
+          <ul class="branches">
+            @for (c of classes(); track c.section_id) {
+              <li>
+                <div class="branch-head">
+                  <strong>{{ c.label }}</strong>
+                  <span>{{ num(c.present) }} / {{ num(c.marked) }} · {{ num(c.percent) }}%</span>
+                </div>
+                <div class="meter" [class.is-low]="c.percent < 75" aria-hidden="true">
+                  <span [style.width.%]="c.percent"></span>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (d.children; as kids) {
+        <section class="panel-wide" aria-labelledby="kids-title">
+          <h2 class="card-title" id="kids-title">
+            {{ i18n.t(role() === 'student' ? 'app.dash.myRecord' : 'app.dash.children') }}
+          </h2>
+          @if (kids.length) {
+            <div class="kid-grid">
+              @for (kid of kids; track kid.student_id) {
+                <article class="card kid">
+                  <div class="kid-head">
+                    <h3 class="kid-name">{{ kid.name }}</h3>
+                    <span class="row-sub">{{ kid.class_label ?? i18n.t('app.dash.noClass') }}</span>
+                  </div>
+                  <dl class="kid-facts">
+                    <div>
+                      <dt>{{ i18n.t('app.dash.kid.attendance') }}</dt>
+                      <dd>{{ percent(kid.attendance_percent) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ i18n.t('app.dash.kid.today') }}</dt>
+                      <dd>
+                        <span [class]="statusBadge(kid.today_status)">{{
+                          statusText(kid.today_status)
+                        }}</span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ i18n.t('app.dash.kid.feesDue') }}</dt>
+                      <dd class="amount">
+                        {{ kid.fees_due_paise === null ? '—' : money(kid.fees_due_paise) }}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ i18n.t('app.dash.kid.homework') }}</dt>
+                      <dd>{{ kid.homework_count === null ? '—' : num(kid.homework_count) }}</dd>
+                    </div>
+                  </dl>
+                  @if (childLinks().length) {
+                    <nav
+                      class="kid-links"
+                      [attr.aria-label]="i18n.t('app.dash.kid.linksAria', { name: kid.name })"
+                    >
+                      @for (link of childLinks(); track link.path) {
+                        <a class="btn btn-ghost btn-touch" [routerLink]="link.path">{{
+                          i18n.t(link.labelKey)
+                        }}</a>
+                      }
+                    </nav>
+                  }
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="card">
+              <p class="empty">{{ i18n.t('app.dash.noChildren') }}</p>
+            </div>
+          }
+        </section>
+      }
+
+      @if (d.sections_to_mark; as sections) {
+        <section class="card" aria-labelledby="mark-title">
+          <div class="card-head">
+            <h2 class="card-title" id="mark-title">{{ i18n.t('app.dash.toMark') }}</h2>
+            @if (can('/attendance')) {
+              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
+                i18n.t('app.nav.attendance')
+              }}</a>
+            }
+          </div>
+          @if (sections.length) {
+            <ul class="rows">
+              @for (section of sections; track section.id) {
+                <li class="row">
+                  <div class="row-main">
+                    <strong>{{ section.label }}</strong>
+                  </div>
+                  @if (can('/attendance')) {
+                    <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
+                      i18n.t('app.dash.markNow')
+                    }}</a>
                   }
                 </li>
               }
             </ul>
           } @else {
-            <p class="empty">{{ i18n.t('app.dash.noNotices') }}</p>
+            <p class="empty">{{ i18n.t('app.dash.allMarked') }}</p>
           }
-        } @else {
-          <p class="empty" role="status">{{ i18n.t('app.dash.loadingNotices') }}</p>
+        </section>
+      }
+
+      @if (!d.branches) {
+        <ng-container [ngTemplateOutlet]="payments" />
+      }
+
+      @if (d.recent_admissions; as admissions) {
+        <section class="card" aria-labelledby="admissions-title">
+          <div class="card-head">
+            <h2 class="card-title" id="admissions-title">{{ i18n.t('app.dash.admissions') }}</h2>
+            @if (can('/admissions')) {
+              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/admissions">{{
+                i18n.t('app.dash.viewAll')
+              }}</a>
+            }
+          </div>
+          @if (admissions.length) {
+            <ul class="rows">
+              @for (item of admissions; track item.id) {
+                <li class="row">
+                  <div class="row-main">
+                    <strong>{{ item.label }}</strong>
+                    <span class="row-sub">{{ date(item.date) }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="empty">{{ i18n.t('app.dash.noAdmissions') }}</p>
+          }
+        </section>
+      }
+    </div>
+
+    @if (showNotices) {
+      <aside class="column">
+        @if (d.attention) {
+          <section class="card attention" aria-labelledby="attention-title">
+            <h2 class="card-title" id="attention-title">{{ i18n.t('app.dash.attention') }}</h2>
+            @if (attention().length) {
+              <ul>
+                @for (item of attention(); track item.key) {
+                  <li>
+                    <a [routerLink]="item.link">
+                      <span class="attention-icon"
+                        ><sms-icon [name]="item.icon" [size]="18"
+                      /></span>
+                      <span>{{ item.label }}</span>
+                      <strong>{{ item.value }}</strong>
+                    </a>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.allClear') }}</p>
+            }
+          </section>
         }
-      </section>
+        @if (d.holidays; as holidays) {
+          <section class="card" aria-labelledby="holidays-title">
+            <h2 class="card-title" id="holidays-title">{{ i18n.t('app.dash.holidays') }}</h2>
+            @if (holidays.length) {
+              <ul class="rows">
+                @for (h of holidays; track h.date + h.name) {
+                  <li class="row">
+                    <div class="row-main">
+                      <strong>{{ h.name }}</strong>
+                      <span class="row-sub">{{ date(h.date) }}</span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.noHolidays') }}</p>
+            }
+          </section>
+        }
+        @if (d.branches) {
+          <ng-container [ngTemplateOutlet]="payments" />
+        }
+        <section class="card latest" aria-labelledby="latest-notices-title">
+          <div class="card-head">
+            <h2 class="card-title" id="latest-notices-title">{{ i18n.t('app.dash.latest') }}</h2>
+            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/notices">{{
+              i18n.t('app.dash.viewAll')
+            }}</a>
+          </div>
+          @if (latest(); as list) {
+            @if (list.length) {
+              <ul class="rows">
+                @for (n of list; track n.id) {
+                  <li class="row">
+                    <div class="row-main">
+                      <strong>{{ n.title }}</strong>
+                      <span class="row-sub"
+                        >{{ i18n.server('notices.target', n.target_label, n.target_label) }} ·
+                        {{ relativeDate(n.created_at) }}</span
+                      >
+                    </div>
+                    @if (!n.is_read) {
+                      <span class="badge badge-success">{{ i18n.t('app.dash.new') }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.noNotices') }}</p>
+            }
+          } @else {
+            <p class="empty" role="status">{{ i18n.t('app.dash.loadingNotices') }}</p>
+          }
+        </section>
+      </aside>
     }
   </div>
 }
+
+<ng-template #payments>
+  @if (data()?.recent_payments; as list) {
+    <section class="card" aria-labelledby="payments-title">
+      <div class="card-head">
+        <h2 class="card-title" id="payments-title">{{ i18n.t('app.dash.payments') }}</h2>
+        @if (can('/fees')) {
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/fees">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        }
+      </div>
+      @if (list.length) {
+        <ul class="rows">
+          @for (payment of list; track payment.id) {
+            <li class="row">
+              <div class="row-main">
+                <strong>{{ payment.label }}</strong>
+                <span class="row-sub">{{ date(payment.date) }}</span>
+              </div>
+              <span class="amount">{{ money(payment.amount_paise) }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">{{ i18n.t('app.dash.noPayments') }}</p>
+      }
+    </section>
+  }
+</ng-template>

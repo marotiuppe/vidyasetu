@@ -86,6 +86,9 @@
 
 * {
   box-sizing: border-box;
+  /* Every scrollbar is thin; the sidebar overrides the colour for its dark background. */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--faint) 45%, transparent) transparent;
 }
 
 /* A field scrolled into view must not end up under the sticky top bar. */
@@ -1007,5 +1010,65 @@ sms-drawer .card .rows > .row:last-child {
     place-items: center;
     min-width: 44px;
     min-height: 44px;
+  }
+}
+
+/* ---------- Keyboard shortcuts panel ---------- */
+.keys > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.keys dt {
+  flex: none;
+  width: 110px;
+}
+
+.keys dd {
+  margin: 0;
+}
+
+.keys kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px var(--space-2);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.keys-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin-top: var(--space-4);
+}
+
+/* Wide screens: the top bar shows each screen's title and subtitle, so the page keeps only its
+   actions. Side panels keep their own headings. */
+@media (min-width: 1024px) {
+  .page .page-header:not(sms-drawer *) > :has(> .page-title) {
+    display: none;
+  }
+
+  /* The page's buttons sit at the right end of the breadcrumb row above. */
+  .page .page-header:not(sms-drawer *) {
+    justify-content: flex-end;
+    width: fit-content;
+    min-height: 44px;
+    margin-top: calc(-44px - var(--space-3));
+    margin-inline-start: auto;
+  }
+
+  .page .page-header:not(sms-drawer *):not(:has(> :nth-child(2))) {
+    display: none;
   }
 }

@@ -9,34 +9,50 @@ import {
   untracked,
   ElementRef,
   viewChild,
+  afterNextRender,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
 import { NoticesService } from '../api/notices.service';
+import { NoticeBell } from './notice-bell';
 import { SchoolService } from '../api/school.service';
 import { SettingsService } from '../api/settings.service';
 import { AuthService } from '../auth/auth.service';
 import { I18n } from '../i18n/i18n';
+import { localeOf } from '../ui/dates';
 import { LegalLinks } from '../legal/legal-links';
 import { SiteNotice } from './site-notice';
 import { Icon } from '../ui/icon';
 import { GlobalSearch } from './global-search';
 import { NAV_ITEMS, ROLE_LABEL_KEYS } from './nav';
+import { GO_KEYS, isBusy, setSingleKeys, singleKeysOn } from './shortcuts';
+import { Drawer } from '../ui/drawer';
 
 const PRODUCT_NAME = 'Vidyasetu';
 const NOTICE_POLL_MS = 120_000;
 
 @Component({
   selector: 'sms-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, LegalLinks, SiteNotice, GlobalSearch],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    Icon,
+    LegalLinks,
+    SiteNotice,
+    GlobalSearch,
+    Drawer,
+    NoticeBell,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
   styleUrl: './shell.css',
   host: {
     '(document:click)': 'userMenuOpen.set(false)',
     '(document:keydown.escape)': 'closeOverlays()',
+    '(document:keydown)': 'onShortcut($event)',
   },
 })
 export class Shell {
@@ -101,7 +117,131 @@ export class Shell {
     return crumb.key !== undefined ? this.i18n.t(crumb.key) : (crumb.title ?? '');
   });
 
+  private readonly path = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.routeTrail()),
+      startWith(this.routeTrail()),
+    ),
+    { initialValue: [] as TrailStep[] },
+  );
+
+  /** School portal, then every titled route down to this screen; all but the last are links. */
+  protected readonly trail = computed(() => {
+    const steps = this.path().map((s) => ({
+      link: s.link,
+      label: s.key !== undefined ? this.i18n.t(s.key) : s.title,
+    }));
+    // A flat route such as /fees/concessions still sits under its menu entry.
+    const first = steps[0];
+    const parent = first && this.navItems().find((i) => first.link.startsWith(`${i.path}/`));
+    if (parent && parent.path !== '/') {
+      const label = parent.labelKey ? this.i18n.t(parent.labelKey) : parent.label;
+      steps.unshift({ link: parent.path, label });
+    }
+    return [{ link: '/', label: this.i18n.t('app.shell.portal') }, ...steps];
+  });
+
+  /** The dashboard's greeting is its page heading. */
+  protected readonly isHome = computed(() => this.crumb().key === 'app.nav.overview');
+  protected readonly firstName = computed(() => this.auth.user()?.full_name.split(' ')[0] ?? '');
+  protected readonly today = computed(() => {
+    this.crumb(); // a new day shows on the next visit
+    return new Date().toLocaleDateString(localeOf(this.i18n.lang()), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  });
+
+  private readonly search = viewChild(GlobalSearch);
+  protected readonly helpOpen = signal(false);
+  protected readonly singleKeys = signal(singleKeysOn());
+  private goPressedAt = 0;
+
+  /** The "go to" shortcuts this user has, with the menu's own labels. */
+  protected readonly goKeys = computed(() =>
+    GO_KEYS.flatMap(({ key, path }) => {
+      const item = this.navItems().find((i) => i.path === path && !i.soon);
+      return item
+        ? [{ key, path, label: item.labelKey ? this.i18n.t(item.labelKey) : item.label }]
+        : [];
+    }),
+  );
+
+  protected toggleSingleKeys(on: boolean): void {
+    this.singleKeys.set(on);
+    setSingleKeys(on);
+  }
+
+  protected onShortcut(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.repeat || event.altKey || isBusy(event.target)) return;
+    if (event.ctrlKey || event.metaKey) {
+      if (event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      this.search()?.focus();
+      return;
+    }
+    if (event.key === '?') {
+      event.preventDefault();
+      this.helpOpen.set(true);
+      return;
+    }
+    if (!this.singleKeys()) return;
+    const key = event.key.toLowerCase();
+    if (Date.now() - this.goPressedAt < 1500) {
+      this.goPressedAt = 0;
+      const target = this.goKeys().find((g) => g.key === key);
+      if (target) {
+        event.preventDefault();
+        void this.router.navigateByUrl(target.path);
+      }
+      return;
+    }
+    if (key === '/') {
+      event.preventDefault();
+      this.search()?.focus();
+    } else if (key === 'g') {
+      this.goPressedAt = Date.now();
+    } else if (key === 'n') {
+      // The screen's main "new" button, where it has one.
+      const add = document.querySelector<HTMLElement>('#main-content .page-header .btn-primary');
+      if (add) {
+        event.preventDefault();
+        add.click();
+      }
+    }
+  }
+
+  /** The open screen's own title and subtitle, shown in the top bar on wide screens. */
+  protected readonly heading = signal<{ title: string; subtitle: string } | null>(null);
+
+  /** Copies the page header of the screen (not of a side panel) whenever the page changes. */
+  private watchHeading(destroyRef: DestroyRef): void {
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    const read = () => {
+      const header = [...main.querySelectorAll('.page-header')].find(
+        (el) => !el.closest('sms-drawer'),
+      );
+      const text = (selector: string) => header?.querySelector(selector)?.textContent?.trim() ?? '';
+      const title = text('.page-title');
+      const subtitle = text('.page-subtitle');
+      const now = this.heading();
+      if (now?.title !== title || now.subtitle !== subtitle) {
+        this.heading.set(title ? { title, subtitle } : null);
+      }
+    };
+    const observer = new MutationObserver(read);
+    observer.observe(main, { childList: true, subtree: true, characterData: true });
+    read();
+    destroyRef.onDestroy(() => observer.disconnect());
+  }
+
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => this.watchHeading(destroyRef));
     effect(() => {
       this.logoUrl();
       this.logoFailed.set(false);
@@ -124,7 +264,7 @@ export class Shell {
     const timer = setInterval(() => {
       if (started) this.notices.refresh();
     }, NOTICE_POLL_MS);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    destroyRef.onDestroy(() => clearInterval(timer));
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => this.closeOverlays());
@@ -155,6 +295,27 @@ export class Shell {
     this.userMenuOpen.set(false);
   }
 
+  private routeTrail(): TrailStep[] {
+    const steps: TrailStep[] = [];
+    const segments: string[] = [];
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) {
+      route = route.firstChild;
+      segments.push(...route.url.map((u) => u.path));
+      // The route's own data: inherited data would repeat the parent's title.
+      const data = route.routeConfig?.data;
+      const title: unknown = data?.['title'];
+      const key: unknown = data?.['titleKey'];
+      if (typeof title !== 'string' || steps.at(-1)?.title === title) continue;
+      steps.push({
+        link: `/${segments.join('/')}`,
+        title,
+        key: typeof key === 'string' ? key : undefined,
+      });
+    }
+    return steps;
+  }
+
   private currentCrumb(): Crumb {
     let route = this.router.routerState.snapshot.root;
     while (route.firstChild) {
@@ -167,6 +328,12 @@ export class Shell {
     }
     return { title: typeof title === 'string' ? title : 'Overview' };
   }
+}
+
+interface TrailStep {
+  link: string;
+  title: string;
+  key?: string;
 }
 
 interface Crumb {

@@ -28,22 +28,36 @@ h2 {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Small items: icon beside the text, no box, so only the two main tasks read as cards. */
 .item {
-  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.lead-item {
+  flex-direction: column;
+  padding: var(--space-5);
   background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
 .big {
+  flex: none;
   width: 44px;
   height: 44px;
-  margin-bottom: 16px;
   border-radius: var(--radius-md);
 }
 
@@ -54,7 +68,74 @@ h3 {
   letter-spacing: -0.3px;
 }
 
+.lead-item h3 {
+  font-size: 1.3rem;
+}
+
 .item p {
   font-size: 0.92rem;
   line-height: 1.55;
+}
+
+.preview {
+  align-self: stretch;
+  margin-top: auto;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.pv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 40px;
+  font-size: 0.82rem;
+}
+
+.pv-row + .pv-row {
+  border-top: 1px solid var(--border);
+}
+
+.pv-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: var(--surface-tint);
+  border-radius: 50%;
+}
+
+.pv-bar {
+  width: 45%;
+  height: 8px;
+  margin-right: auto;
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+.pv-bar.pv-short {
+  width: 32%;
+}
+
+.pv-bar.pv-amount {
+  width: 18%;
+  margin-right: 0;
+}
+
+.pv-bar.pv-strong {
+  background: var(--forest);
+}
+
+.absent {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+@media (min-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-5);
+  }
 }

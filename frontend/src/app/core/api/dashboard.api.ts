@@ -53,6 +53,32 @@ export interface DashboardAdmission {
   date: string;
 }
 
+export interface DashboardAttendanceDay {
+  /** ISO date */
+  date: string;
+  present: number;
+  marked: number;
+}
+
+export interface DashboardFees {
+  billed_paise: number;
+  collected_paise: number;
+  overdue_paise: number;
+}
+
+export interface DashboardClass {
+  section_id: number;
+  label: string;
+  present: number;
+  marked: number;
+}
+
+export interface DashboardHoliday {
+  /** ISO date */
+  date: string;
+  name: string;
+}
+
 /** Home page data for the signed-in role. A list that is `null` does not apply to the role; `[]` means empty. */
 export interface DashboardData {
   role: string;
@@ -62,6 +88,11 @@ export interface DashboardData {
   recent_payments: DashboardPayment[] | null;
   branches: DashboardBranch[] | null;
   recent_admissions: DashboardAdmission[] | null;
+  attendance_trend: DashboardAttendanceDay[] | null;
+  fee_summary: DashboardFees | null;
+  attention: DashboardStat[] | null;
+  class_attendance: DashboardClass[] | null;
+  holidays: DashboardHoliday[] | null;
 }
 
 @Injectable({ providedIn: 'root' })

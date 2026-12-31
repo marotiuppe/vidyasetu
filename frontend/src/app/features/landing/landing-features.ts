@@ -10,9 +10,25 @@ interface Feature {
   tone: string;
   title: string;
   text: string;
+  /** The two daily tasks get a large card with a sketch of the screen. */
+  preview?: 'attendance' | 'receipt';
 }
 
 const FEATURES: Feature[] = [
+  {
+    icon: 'calendar',
+    tone: 'tone-sky',
+    title: 'public.features.attendance.title',
+    text: 'public.features.attendance.text',
+    preview: 'attendance',
+  },
+  {
+    icon: 'receipt',
+    tone: 'tone-peach',
+    title: 'public.features.fees.title',
+    text: 'public.features.fees.text',
+    preview: 'receipt',
+  },
   {
     icon: 'users',
     tone: 'tone-green',
@@ -20,22 +36,10 @@ const FEATURES: Feature[] = [
     text: 'public.features.students.text',
   },
   {
-    icon: 'calendar',
-    tone: 'tone-sky',
-    title: 'public.features.attendance.title',
-    text: 'public.features.attendance.text',
-  },
-  {
     icon: 'megaphone',
     tone: 'tone-lavender',
     title: 'public.features.notices.title',
     text: 'public.features.notices.text',
-  },
-  {
-    icon: 'receipt',
-    tone: 'tone-peach',
-    title: 'public.features.fees.title',
-    text: 'public.features.fees.text',
   },
   {
     icon: 'user',
@@ -61,4 +65,9 @@ const FEATURES: Feature[] = [
 export class LandingFeatures {
   protected readonly i18n = inject(I18n);
   protected readonly features = FEATURES;
+  protected readonly marks = [
+    { label: 'app.dash.status.present', badge: 'badge-success' },
+    { label: 'app.dash.status.present', badge: 'badge-success' },
+    { label: 'app.dash.status.absent', badge: 'absent' },
+  ];
 }

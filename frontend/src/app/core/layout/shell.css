@@ -11,8 +11,10 @@
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  padding: var(--space-6) var(--space-4) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
   overflow-y: auto;
+  /* The page-wide thin bar, in the sidebar's own greens. */
+  scrollbar-color: var(--sidebar-bg-soft) transparent;
   color: var(--sidebar-text);
   background: var(--sidebar-bg);
 }
@@ -21,7 +23,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 var(--space-3) var(--space-6);
+  padding: 0 var(--space-3) var(--space-2);
   color: var(--primary-ink);
 }
 
@@ -72,7 +74,7 @@
 }
 
 .nav-label {
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 1.7px;
@@ -83,7 +85,7 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -93,8 +95,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 44px;
-  padding: var(--space-3) var(--space-4);
+  min-height: 34px;
+  padding: var(--space-1) var(--space-4);
   font-size: 0.8rem;
   color: var(--sidebar-text);
   text-decoration: none;
@@ -232,22 +234,108 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Dashboard greeting: wide screens only; narrower ones keep it in the page. */
+.greeting {
+  display: none;
+  min-width: 0;
+}
+
+.greeting h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+
+.greeting p {
+  overflow: hidden;
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 1024px) {
+  .greeting {
+    display: block;
+  }
+
+  .short-title {
+    display: none;
+  }
+}
+
 .spacer {
   flex: 1;
 }
 
-.crumbs {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: 0.7rem;
-  color: var(--faint);
+.short-title {
+  font-size: 0.8rem;
+  font-weight: 500;
   white-space: nowrap;
 }
 
-.crumbs strong {
-  font-weight: 500;
+/* Breadcrumb and academic year, on every screen. */
+.page-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  min-height: 44px;
+  margin-bottom: var(--space-3);
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  font-size: 0.72rem;
+  color: var(--faint);
+  list-style: none;
+}
+
+.crumbs li + li::before {
+  margin-inline: var(--space-3);
+  content: '/';
+}
+
+.crumbs li {
+  display: flex;
+  align-items: center;
+}
+
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.crumbs a:hover {
   color: var(--text);
+  text-decoration: underline;
+}
+
+.crumbs strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.year {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 34px;
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .icon-btn {
@@ -374,7 +462,7 @@
   width: 100%;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: var(--space-6) var(--page-pad-x) var(--space-5);
+  padding: var(--space-3) var(--page-pad-x) var(--space-5);
 }
 
 .backdrop {
@@ -456,4 +544,17 @@
 
 .skip-link:focus-visible {
   transform: none;
+}
+
+/* Fingers need the full 44px; a mouse does not. */
+@media (pointer: coarse), (max-width: 1023px) {
+  .nav-item {
+    min-height: 44px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 1023px) {
+  .crumbs a {
+    min-height: 44px;
+  }
 }

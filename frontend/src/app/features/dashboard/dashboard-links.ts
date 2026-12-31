@@ -120,50 +120,13 @@ export const ATTENDANCE_STATS: ReadonlySet<string> = new Set([
   'staff_attendance_today',
 ]);
 
-/** Quick links per role. Each one is still checked with `canOpen` before it is shown. */
-export const QUICK_LINKS: Partial<Record<Role, PageLink[]>> = {
-  super_admin: [
-    { path: '/schools', labelKey: 'app.nav.schools', icon: 'building' },
-    { path: '/users', labelKey: 'app.nav.users', icon: 'user' },
-  ],
-  school_owner: [
-    { path: '/branches', labelKey: 'app.nav.branches', icon: 'building' },
-    { path: '/users', labelKey: 'app.nav.users', icon: 'user' },
-    { path: '/setup', labelKey: 'app.nav.setup', icon: 'settings' },
-    { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
-  ],
-  management: [
-    { path: '/setup', labelKey: 'app.nav.setup', icon: 'settings' },
-    { path: '/attendance', labelKey: 'app.nav.attendance', icon: 'calendar' },
-    { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
-    { path: '/users', labelKey: 'app.nav.users', icon: 'user' },
-  ],
-  headmaster: [
-    { path: '/attendance', labelKey: 'app.nav.attendance', icon: 'calendar' },
-    { path: '/timetable', labelKey: 'timetable.nav', icon: 'calendar' },
-    { path: '/exams', labelKey: 'exams.nav', icon: 'book' },
-    { path: '/setup', labelKey: 'app.nav.setup', icon: 'settings' },
-  ],
-  teacher: [
-    { path: '/attendance', labelKey: 'app.nav.attendance', icon: 'calendar' },
-    { path: '/homework', labelKey: 'homework.nav', icon: 'book' },
-    { path: '/timetable/my', labelKey: 'timetable.my.nav', icon: 'calendar' },
-  ],
-  accountant: [{ path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' }],
-  clerk: [
-    { path: '/students/new', labelKey: 'app.crumb.newAdmission', icon: 'plus' },
-    { path: '/admissions', labelKey: 'admissions.nav', icon: 'idcard' },
-    { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
-  ],
-  parent: [
-    { path: '/notices', labelKey: 'app.nav.notices', icon: 'megaphone' },
-    { path: '/results', labelKey: 'exams.results.nav', icon: 'chart' },
-  ],
-  student: [
-    { path: '/notices', labelKey: 'app.nav.notices', icon: 'megaphone' },
-    { path: '/results', labelKey: 'exams.results.nav', icon: 'chart' },
-  ],
-};
+/** Buttons that start a daily task. `path` decides who sees each one (`canOpen`). */
+export const ACTIONS: (PageLink & { query?: Record<string, string> })[] = [
+  { path: '/attendance', labelKey: 'app.dash.action.attendance', icon: 'calendar' },
+  { path: '/students/new', labelKey: 'app.dash.action.student', icon: 'plus' },
+  { path: '/fees', labelKey: 'app.dash.action.fee', icon: 'wallet', query: { tab: 'dues' } },
+  { path: '/notices', labelKey: 'app.dash.action.notice', icon: 'megaphone', query: { new: '1' } },
+];
 
 /** Links on each child card for a parent or student. */
 export const CHILD_LINKS: PageLink[] = [

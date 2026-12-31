@@ -25,6 +25,7 @@ A responsive, installable (PWA) web application to run the daily work of a schoo
 - Notices and circulars
 - Fee structures, invoices, receipts and dues
 - A separate home page (Overview) for each role
+- A notification panel on the bell, and keyboard shortcuts: `/` to search, `n` for the screen's main action, `g` then a letter to open a screen, and `?` for the full list (single-key shortcuts can be turned off)
 - Exams, marks entry, grading and report cards (PDF)
 - Timetable per branch and homework
 - Staff records, leave, monthly payroll and payslips (PDF). Statutory deductions such as PF, ESI and tax are not calculated; schools enter them as deduction lines

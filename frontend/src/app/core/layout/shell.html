@@ -102,11 +102,19 @@
         <sms-icon [name]="menuOpen() ? 'close' : 'menu'" />
       </button>
 
-      <nav class="crumbs" [attr.aria-label]="i18n.t('app.shell.breadcrumb')">
-        <span class="crumb-root">{{ i18n.t('app.shell.portal') }}</span>
-        <span class="crumb-root" aria-hidden="true">/</span>
-        <strong aria-current="page">{{ title() }}</strong>
-      </nav>
+      <div class="greeting">
+        @if (isHome()) {
+          <h1>{{ i18n.t('app.dash.welcome', { name: firstName() }) }}</h1>
+          <p>{{ today() }} · {{ i18n.t('app.dash.subtitle') }}</p>
+        } @else {
+          <h1>{{ heading()?.title ?? title() }}</h1>
+          @if (heading()?.subtitle; as subtitle) {
+            <p>{{ subtitle }}</p>
+          }
+        }
+      </div>
+
+      <strong class="short-title">{{ title() }}</strong>
 
       <div class="spacer"></div>
 
@@ -115,20 +123,7 @@
       <span class="divider"></span>
 
       @if (noticesEnabled()) {
-        <a
-          class="icon-btn bell"
-          routerLink="/notices"
-          [attr.aria-label]="
-            unread() > 0
-              ? i18n.t('app.shell.noticesUnread', { count: unread() })
-              : i18n.t('app.shell.notices')
-          "
-        >
-          <sms-icon name="bell" [size]="17" />
-          @if (unread() > 0) {
-            <span class="bell-count" aria-hidden="true">{{ unread() > 9 ? '9+' : unread() }}</span>
-          }
-        </a>
+        <sms-notice-bell />
       } @else {
         <button
           type="button"
@@ -174,7 +169,68 @@
     </header>
 
     <main class="page" id="main-content" tabindex="-1">
+      <div class="page-trail">
+        <nav class="crumbs" [attr.aria-label]="i18n.t('app.shell.breadcrumb')">
+          <ol>
+            @for (c of trail(); track $index; let last = $last) {
+              <li>
+                @if (last) {
+                  <strong aria-current="page">{{ c.label }}</strong>
+                } @else {
+                  <a [routerLink]="c.link">{{ c.label }}</a>
+                }
+              </li>
+            }
+          </ol>
+        </nav>
+        @if (year(); as y) {
+          <span class="year"
+            ><sms-icon name="calendar" [size]="16" />
+            {{ i18n.t('app.dash.year', { year: y }) }}</span
+          >
+        }
+      </div>
       <router-outlet />
     </main>
   </div>
+
+  @if (helpOpen()) {
+    <sms-drawer [label]="i18n.t('app.keys.title')" (closed)="helpOpen.set(false)">
+      <h2 class="card-title">{{ i18n.t('app.keys.title') }}</h2>
+      <dl class="keys">
+        <div>
+          <dt><kbd>/</kbd> <kbd>Ctrl</kbd> <kbd>K</kbd></dt>
+          <dd>{{ i18n.t('app.keys.search') }}</dd>
+        </div>
+        <div>
+          <dt><kbd>n</kbd></dt>
+          <dd>{{ i18n.t('app.keys.new') }}</dd>
+        </div>
+        @for (g of goKeys(); track g.key) {
+          <div>
+            <dt>
+              <kbd>g</kbd> <kbd>{{ g.key }}</kbd>
+            </dt>
+            <dd>{{ i18n.t('app.keys.go', { screen: g.label }) }}</dd>
+          </div>
+        }
+        <div>
+          <dt><kbd>?</kbd></dt>
+          <dd>{{ i18n.t('app.keys.title') }}</dd>
+        </div>
+        <div>
+          <dt><kbd>Esc</kbd></dt>
+          <dd>{{ i18n.t('app.keys.close') }}</dd>
+        </div>
+      </dl>
+      <label class="keys-toggle">
+        <input
+          type="checkbox"
+          [checked]="singleKeys()"
+          (change)="toggleSingleKeys($any($event.target).checked)"
+        />
+        {{ i18n.t('app.keys.single') }}
+      </label>
+    </sms-drawer>
+  }
 </div>

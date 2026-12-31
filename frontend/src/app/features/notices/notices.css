@@ -1,36 +1,101 @@
+.nb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.nb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.nb-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.nb-tabs button[aria-pressed='true'] {
+  font-weight: 700;
+  color: var(--text);
+  border-bottom-color: var(--forest);
+}
+
+.pill {
+  padding: 0 6px;
+  font-size: 0.68rem;
+  line-height: 18px;
+  color: var(--primary-ink);
+  background: var(--forest);
+  border-radius: var(--radius-xs);
+}
+
+.search {
+  width: min(100%, 240px);
+  margin-bottom: var(--space-2);
+}
+
 .list {
-  display: grid;
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .item {
-  min-width: 0;
-  padding: var(--space-4) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--border);
 }
 
 .item.unread {
   background: var(--bg);
-  border-color: var(--border-strong);
-  border-left: 4px solid var(--green);
 }
 
-.meta {
+.item article {
+  flex: 1;
+  min-width: 0;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  background: var(--green);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+}
+
+.head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-}
-
-.dot {
-  width: 9px;
-  height: 9px;
-  background: var(--green);
-  border-radius: 50%;
 }
 
 .pin {
@@ -38,37 +103,15 @@
   background: var(--amber-bg);
 }
 
-.cat-academic {
-  color: var(--tone-sky-fg);
-  background: var(--tone-sky-bg);
-}
-
-.cat-event {
-  color: var(--tone-lavender-fg);
-  background: var(--tone-lavender-bg);
-}
-
-.cat-holiday {
-  color: var(--success);
-  background: var(--success-bg);
-}
-
-.cat-urgent {
-  color: var(--danger);
-  background: var(--danger-bg);
-}
-
 .title {
-  margin-top: var(--space-2);
-  font-size: 1rem;
-  font-weight: 750;
-  letter-spacing: -0.3px;
+  font-size: 0.95rem;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .byline {
   margin-top: 2px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--muted);
 }
 
@@ -100,10 +143,74 @@
 
 @media (max-width: 767px) {
   .item {
-    padding: var(--space-3);
+    gap: var(--space-3);
   }
 
   .end {
     margin-left: 0;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.day {
+  padding: var(--space-4) var(--space-2) var(--space-2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.results {
+  min-width: 0;
+}
+
+/* Wide screens: filters down the side, notices beside them. */
+@media (min-width: 900px) {
+  .board {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .nb-bar {
+    position: sticky;
+    top: calc(var(--topbar-height) + var(--space-3));
+    flex-direction: column-reverse;
+    align-items: stretch;
+    justify-content: flex-end;
+    padding-inline-end: var(--space-4);
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--border);
+  }
+
+  .nb-tabs {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nb-tabs button {
+    justify-content: space-between;
+    padding: 0 var(--space-3);
+    text-align: start;
+    border: 0;
+    border-radius: var(--radius);
+  }
+
+  .nb-tabs button[aria-pressed='true'] {
+    color: var(--forest);
+    background: var(--lime);
+  }
+
+  .search {
+    width: 100%;
   }
 }
