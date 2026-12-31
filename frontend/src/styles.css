@@ -180,6 +180,25 @@ svg {
   padding: var(--space-5) var(--space-5);
 }
 
+/* A side panel is already a container: its sections are flat, split by a line, not boxed again. */
+sms-drawer .card {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+sms-drawer .card ~ .card,
+sms-drawer .card ~ * > .card:first-child {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-strong);
+}
+
+/* The section line already closes the list. */
+sms-drawer .card .rows > .row:last-child {
+  border-bottom: 0;
+}
+
 .card-title {
   margin: 0 0 var(--space-4);
   font-size: 0.95rem;
@@ -366,6 +385,10 @@ svg {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-3);
   align-items: start;
+}
+
+.form-grid + .field {
+  margin-top: var(--space-3);
 }
 
 .form-actions {
