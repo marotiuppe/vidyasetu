@@ -19,7 +19,6 @@ import {
   DashboardApi,
   DashboardData,
   DashboardStat,
-  TodayStatus,
   ViewablePerson,
 } from '../../core/api/dashboard.api';
 import { Notice, NoticesApi } from '../../core/api/notices.api';
@@ -44,6 +43,8 @@ import {
   statGroup,
   canOpen,
 } from './dashboard-links';
+import { FamilyDashboard } from './family-dashboard';
+import { markCurrent } from './lessons';
 
 /** The server sends the classes with the lowest attendance first. */
 const CLASS_LIMIT = 5;
@@ -70,7 +71,7 @@ interface RingCard {
 
 @Component({
   selector: 'sms-dashboard',
-  imports: [Icon, NgTemplateOutlet, RouterLink],
+  imports: [FamilyDashboard, Icon, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.html',
   styleUrls: [
@@ -182,13 +183,7 @@ export class Dashboard {
   /** Today's lessons, with the one running now (or the next one) marked. */
   protected readonly periods = computed(() => {
     const periods = this.data()?.periods;
-    if (!periods) return null;
-    const now = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' });
-    const ahead = periods.findIndex((p) => p.end > now);
-    return periods.map((p, i) => ({
-      ...p,
-      mark: i === ahead ? (p.start <= now ? 'app.dash.period.now' : 'app.dash.period.next') : null,
-    }));
+    return periods ? markCurrent(periods) : null;
   });
   protected readonly classLimit = CLASS_LIMIT;
   protected readonly classes = computed(() =>
@@ -434,29 +429,8 @@ export class Dashboard {
     return formatDate(value, this.i18n.lang());
   }
 
-  protected percent(value: number | null): string {
-    return value === null ? '—' : `${this.num(value, 1)}%`;
-  }
-
   protected dateTime(value: string): string {
     return formatDateTime(value, this.i18n.lang());
-  }
-
-  protected statusText(status: TodayStatus | null): string {
-    return this.i18n.t(`app.dash.status.${status ?? 'notMarked'}`);
-  }
-
-  protected statusBadge(status: TodayStatus | null): string {
-    switch (status) {
-      case 'present':
-        return 'badge badge-success';
-      case 'absent':
-        return 'badge badge-danger';
-      case 'leave':
-        return 'badge badge-warn';
-      default:
-        return 'badge badge-muted';
-    }
   }
 
   private loadDashboard(): void {

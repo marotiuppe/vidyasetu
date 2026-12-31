@@ -22,6 +22,33 @@ export interface DashboardChild {
   today_status: TodayStatus | null;
   fees_due_paise: number | null;
   homework_count: number | null;
+  /** Oldest due date among unpaid invoices. */
+  fees_due_date: string | null;
+  /** Today's lessons; null when the school has no timetable for families. */
+  lessons: { id: number; start: string; end: string; subject: string }[] | null;
+  results_shown: boolean;
+  latest_result: {
+    term: string;
+    percent: number;
+    grade: string | null;
+    rank: number | null;
+    subjects: { name: string; percent: number; grade: string | null }[];
+  } | null;
+  roll_no: number | null;
+  branch_name: string | null;
+  attendance: {
+    present: number;
+    absent: number;
+    leave: number;
+    months: { month: string; present: number; marked: number }[];
+    days: { date: string; status: TodayStatus; remark: string | null }[];
+  } | null;
+  fees: {
+    billed_paise: number;
+    paid_paise: number;
+    pending: { id: number; title: string; due_date: string; balance_paise: number }[];
+    payments: { id: number; receipt_no: string; paid_on: string; amount_paise: number }[];
+  } | null;
 }
 
 export interface DashboardSection {

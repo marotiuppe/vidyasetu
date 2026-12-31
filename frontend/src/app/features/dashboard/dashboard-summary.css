@@ -201,7 +201,7 @@
 }
 
 /* A card or row that opens a screen: the link lies over all of it. */
-.tap {
+.linked-card {
   position: relative;
 }
 
@@ -212,24 +212,24 @@
   border-radius: inherit;
 }
 
-.tap:has(> .cover:hover) {
+.linked-card:has(> .cover:hover) {
   box-shadow: inset 0 0 0 1px var(--green);
 }
 
-.tap:has(> .cover:focus-visible) {
+.linked-card:has(> .cover:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
 /* Buttons, links and chart points inside stay reachable above it. */
-.tap .card-head a,
-.tap .ring-link,
-.tap .plot li {
+.linked-card .card-head a,
+.linked-card .ring-link,
+.linked-card .plot li {
   position: relative;
   z-index: 2;
 }
 
-.tap .plot li {
+.linked-card .plot li {
   position: absolute;
 }
 

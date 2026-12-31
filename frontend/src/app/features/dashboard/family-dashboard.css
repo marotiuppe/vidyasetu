@@ -1,0 +1,243 @@
+/* Profile banner, count cards and the boards under them. */
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One compact line: who, then the four counts. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  background: linear-gradient(120deg, var(--surface-tint), var(--surface) 70%);
+}
+
+.avatar-big {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--primary-ink);
+  background: var(--green);
+  border-radius: 50%;
+}
+
+.who {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.who h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.who p {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.kpis {
+  display: contents;
+}
+
+.kpi {
+  --tone: var(--module-people);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-2);
+  align-content: center;
+  padding: var(--space-2) var(--space-3);
+  border-top: 3px solid var(--tone);
+}
+
+.kpi.is-fees {
+  --tone: var(--module-finance);
+}
+
+.kpi.is-result {
+  --tone: var(--module-academics);
+}
+
+.kpi.is-homework {
+  --tone: var(--module-communication);
+}
+
+.kpi.is-overdue {
+  --tone: var(--danger);
+}
+
+.kpi-icon {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  border-radius: var(--radius);
+}
+
+.kpi-label {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.kpi strong {
+  grid-column: 1;
+  grid-row: 2;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.kpi-note {
+  grid-column: 1 / -1;
+  font-size: 0.68rem;
+  color: var(--text-soft);
+}
+
+.kpi.is-overdue .kpi-note {
+  font-weight: 700;
+  color: var(--danger);
+}
+
+/* What a student looks for first: today's classes, homework and the calendar. */
+.first {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+@media (min-width: 1100px) {
+  .strip {
+    grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr));
+  }
+
+  .first {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.95fr) minmax(0, 1.7fr);
+  }
+}
+
+.boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.board {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.board h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 0.9rem;
+}
+
+.board h4 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.board-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lines li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.lines li.current {
+  background: var(--surface-tint);
+  border-radius: var(--radius);
+}
+
+.lines small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.lines a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.when {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* The whole count card opens its screen. */
+.kpi {
+  position: relative;
+}
+
+.kpi-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.kpi:has(.kpi-open:hover) {
+  background: var(--surface-tint);
+}
+
+.kpi-open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Phones: the counts sit two to a row, so the day's classes come up sooner. */
+@media (max-width: 639px) {
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .profile {
+    grid-column: 1 / -1;
+  }
+
+  .kpi-icon {
+    display: none;
+  }
+}

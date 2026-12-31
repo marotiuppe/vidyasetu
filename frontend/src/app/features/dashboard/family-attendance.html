@@ -1,0 +1,99 @@
+<div class="head">
+  <h3>{{ t('app.dash.kid.attendance') }}</h3>
+  @if (open()) {
+    <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
+      t('app.dash.viewAll')
+    }}</a>
+  }
+</div>
+
+<div>
+  <div class="month">
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm btn-touch"
+      [disabled]="!hasEarlier()"
+      [attr.aria-label]="t('app.dash.cal.previous')"
+      (click)="step(-1)"
+    >
+      ‹
+    </button>
+    <strong aria-live="polite">{{ title() }}</strong>
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm btn-touch"
+      [disabled]="!hasLater()"
+      [attr.aria-label]="t('app.dash.cal.next')"
+      (click)="step(1)"
+    >
+      ›
+    </button>
+  </div>
+
+  <div class="grid weekdays" aria-hidden="true">
+    @for (day of weekdays(); track day) {
+      <span>{{ day }}</span>
+    }
+  </div>
+  <div class="grid">
+    @for (cell of cells(); track cell.key) {
+      @if (cell.date === null) {
+        <span></span>
+      } @else {
+        <span class="cell">
+          <button
+            type="button"
+            [class]="'day' + (cell.mark ? ' is-' + cell.mark.status : '')"
+            [class.is-today]="cell.today"
+            [class.is-selected]="cell.date === selected()"
+            [attr.aria-label]="cell.label"
+            [attr.aria-describedby]="cell.date === selected() ? 'day-card' : null"
+            (click)="pin(cell.date, $event)"
+            (mouseenter)="preview(cell.date)"
+            (mouseleave)="preview(null)"
+            (focus)="preview(cell.date)"
+            (blur)="preview(null)"
+          >
+            <span>{{ cell.number }}</span>
+            @if (cell.mark) {
+              <b>{{ letter(cell.mark.status) }}</b>
+            }
+          </button>
+          @if (cell.mark; as mark) {
+            @if (cell.date === selected()) {
+              <span
+                id="day-card"
+                role="tooltip"
+                class="pop"
+                [class.to-end]="cell.column < 2"
+                [class.to-start]="cell.column > 4"
+                [class.below]="cell.row === 0"
+              >
+                <strong>{{ date(cell.date) }}</strong>
+                <span [class]="'tag is-' + mark.status">{{ statusText(mark) }}</span>
+                @if (mark.remark) {
+                  <span>{{ mark.remark }}</span>
+                } @else if (mark.status !== 'present') {
+                  <span>{{ t('app.dash.cal.noReason') }}</span>
+                }
+              </span>
+            }
+          }
+        </span>
+      }
+    }
+  </div>
+</div>
+
+<ul class="counts">
+  @for (c of summary().counts; track c.status) {
+    <li [class]="'is-' + c.status">
+      <span>{{ t('app.dash.status.' + c.status) }}</span>
+      <strong>{{ c.count }}</strong>
+    </li>
+  }
+  <li class="share">
+    <span>{{ t('app.dash.cal.month') }}</span>
+    <strong>{{ summary().percent === null ? '—' : summary().percent + '%' }}</strong>
+  </li>
+</ul>

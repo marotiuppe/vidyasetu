@@ -93,600 +93,514 @@
     </button>
   </section>
 } @else if (data(); as d) {
-  @if (actions().length) {
-    <nav class="actions" [attr.aria-label]="i18n.t('app.dash.quickActions')">
-      @for (action of actions(); track action.path) {
-        <a
-          class="action rise"
-          [attr.data-path]="action.path"
-          [routerLink]="action.path"
-          [queryParams]="action.query ?? null"
-        >
-          <span class="action-icon"><sms-icon [name]="action.icon" [size]="20" /></span>
-          {{ i18n.t(action.labelKey) }}
-        </a>
-      }
-    </nav>
-  }
+  @if (d.children) {
+    <sms-family-dashboard
+      [data]="d"
+      [notices]="showNotices() ? latest() : null"
+      [links]="childLinks()"
+    />
+  } @else {
+    @if (actions().length) {
+      <nav class="actions" [attr.aria-label]="i18n.t('app.dash.quickActions')">
+        @for (action of actions(); track action.path) {
+          <a
+            class="action rise"
+            [attr.data-path]="action.path"
+            [routerLink]="action.path"
+            [queryParams]="action.query ?? null"
+          >
+            <span class="action-icon"><sms-icon [name]="action.icon" [size]="20" /></span>
+            {{ i18n.t(action.labelKey) }}
+          </a>
+        }
+      </nav>
+    }
 
-  @if (statGroups().length) {
-    <div class="stats" role="group" [attr.aria-label]="i18n.t('app.dash.summaryAria')">
-      @for (group of statGroups(); track group.key) {
-        <section
-          [class]="'card stat-group rise is-' + group.key"
-          [attr.aria-labelledby]="'stats-' + group.key"
-        >
-          <h2 class="stat-group-title" [id]="'stats-' + group.key">{{ group.title }}</h2>
-          <ul>
-            @for (stat of group.stats; track stat.key) {
-              <li class="stat" [attr.data-key]="stat.key" [class.is-linked]="stat.link !== null">
-                <span class="stat-icon"><sms-icon [name]="stat.icon" [size]="16" /></span>
-                <span class="stat-text">
-                  @if (stat.link; as link) {
-                    <a class="stat-link" [routerLink]="link">{{ stat.label }}</a>
-                  } @else {
-                    <span>{{ stat.label }}</span>
-                  }
-                  @if (stat.note; as note) {
-                    <span class="stat-note">{{ note }}</span>
-                  }
-                </span>
-                <strong class="stat-value">{{ stat.value }}</strong>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-    </div>
-  }
-
-  @if (rings().length) {
-    <div class="top">
-      @for (card of rings(); track card.key) {
-        <section
-          class="ring-card rise tap"
-          [class]="'ring-card rise tap is-' + card.key"
-          [attr.aria-labelledby]="'ring-' + card.key"
-        >
-          <h2 [id]="'ring-' + card.key">{{ card.title }}</h2>
-          <ng-container
-            [ngTemplateOutlet]="cover"
-            [ngTemplateOutletContext]="{ to: card.link ?? undefined, label: card.title }"
-          />
-          <div class="ring">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="ring-track" cx="60" cy="60" r="50" />
-              @if (card.percent) {
-                <circle
-                  class="ring-value"
-                  cx="60"
-                  cy="60"
-                  r="50"
-                  pathLength="100"
-                  [attr.stroke-dasharray]="card.percent + ' 100'"
-                />
-              }
-            </svg>
-            <strong>{{ card.percent === null ? '—' : num(card.percent) + '%' }}</strong>
-          </div>
-          @if (card.facts.length) {
-            <dl>
-              @for (fact of card.facts; track fact.label) {
-                <div>
-                  <dt>{{ fact.label }}</dt>
-                  <dd>{{ fact.value }}</dd>
-                </div>
-              }
-            </dl>
-          } @else {
-            <p>{{ i18n.t('app.dash.notMarkedYet') }}</p>
-          }
-          @if (card.link) {
-            <a class="ring-link" [routerLink]="card.link">{{ card.linkLabel }} →</a>
-          }
-        </section>
-      }
-    </div>
-  }
-
-  <div class="layout" [class.has-side]="showNotices() || d.holidays || d.activity">
-    <div class="column">
-      @if (d.attendance_trend; as days) {
-        <section class="card tap" aria-labelledby="trend-title">
-          <ng-container
-            [ngTemplateOutlet]="cover"
-            [ngTemplateOutletContext]="{ to: '/attendance', label: i18n.t('app.dash.trend') }"
-          />
-          <h2 class="card-title" id="trend-title">{{ i18n.t('app.dash.trend') }}</h2>
-          @if (days.length) {
-            <div class="chart">
-              <div class="scale" aria-hidden="true">
-                <span>{{ num(100) }}%</span><span>{{ num(50) }}%</span><span>{{ num(0) }}</span>
-              </div>
-              <div class="plot-wrap">
-                <div class="plot">
-                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                    <path class="area" [attr.d]="line().area" />
-                    <path class="stroke" [attr.d]="line().path" />
-                  </svg>
-                  <ul>
-                    @for (p of line().points; track p.date) {
-                      <li [style.left.%]="p.x" [style.top.%]="p.y" [title]="p.label">
-                        <span class="sr-only">{{ p.label }}</span>
-                      </li>
+    @if (statGroups().length) {
+      <div class="stats" role="group" [attr.aria-label]="i18n.t('app.dash.summaryAria')">
+        @for (group of statGroups(); track group.key) {
+          <section
+            [class]="'card stat-group rise is-' + group.key"
+            [attr.aria-labelledby]="'stats-' + group.key"
+          >
+            <h2 class="stat-group-title" [id]="'stats-' + group.key">{{ group.title }}</h2>
+            <ul>
+              @for (stat of group.stats; track stat.key) {
+                <li class="stat" [attr.data-key]="stat.key" [class.is-linked]="stat.link !== null">
+                  <span class="stat-icon"><sms-icon [name]="stat.icon" [size]="16" /></span>
+                  <span class="stat-text">
+                    @if (stat.link; as link) {
+                      <a class="stat-link" [routerLink]="link">{{ stat.label }}</a>
+                    } @else {
+                      <span>{{ stat.label }}</span>
                     }
-                  </ul>
+                    @if (stat.note; as note) {
+                      <span class="stat-note">{{ note }}</span>
+                    }
+                  </span>
+                  <strong class="stat-value">{{ stat.value }}</strong>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+
+    @if (rings().length) {
+      <div class="top">
+        @for (card of rings(); track card.key) {
+          <section
+            class="ring-card rise linked-card"
+            [class]="'ring-card rise linked-card is-' + card.key"
+            [attr.aria-labelledby]="'ring-' + card.key"
+          >
+            <h2 [id]="'ring-' + card.key">{{ card.title }}</h2>
+            <ng-container
+              [ngTemplateOutlet]="cover"
+              [ngTemplateOutletContext]="{ to: card.link ?? undefined, label: card.title }"
+            />
+            <div class="ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                @if (card.percent) {
+                  <circle
+                    class="ring-value"
+                    cx="60"
+                    cy="60"
+                    r="50"
+                    pathLength="100"
+                    [attr.stroke-dasharray]="card.percent + ' 100'"
+                  />
+                }
+              </svg>
+              <strong>{{ card.percent === null ? '—' : num(card.percent) + '%' }}</strong>
+            </div>
+            @if (card.facts.length) {
+              <dl>
+                @for (fact of card.facts; track fact.label) {
+                  <div>
+                    <dt>{{ fact.label }}</dt>
+                    <dd>{{ fact.value }}</dd>
+                  </div>
+                }
+              </dl>
+            } @else {
+              <p>{{ i18n.t('app.dash.notMarkedYet') }}</p>
+            }
+            @if (card.link) {
+              <a class="ring-link" [routerLink]="card.link">{{ card.linkLabel }} →</a>
+            }
+          </section>
+        }
+      </div>
+    }
+
+    <div class="layout" [class.has-side]="showNotices() || d.holidays || d.activity">
+      <div class="column">
+        @if (d.attendance_trend; as days) {
+          <section class="card linked-card" aria-labelledby="trend-title">
+            <ng-container
+              [ngTemplateOutlet]="cover"
+              [ngTemplateOutletContext]="{ to: '/attendance', label: i18n.t('app.dash.trend') }"
+            />
+            <h2 class="card-title" id="trend-title">{{ i18n.t('app.dash.trend') }}</h2>
+            @if (days.length) {
+              <div class="chart">
+                <div class="scale" aria-hidden="true">
+                  <span>{{ num(100) }}%</span><span>{{ num(50) }}%</span><span>{{ num(0) }}</span>
                 </div>
-                <div class="days" aria-hidden="true">
-                  @for (p of line().points; track p.date) {
-                    <span>{{ p.short }}</span>
-                  }
+                <div class="plot-wrap">
+                  <div class="plot">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                      <path class="area" [attr.d]="line().area" />
+                      <path class="stroke" [attr.d]="line().path" />
+                    </svg>
+                    <ul>
+                      @for (p of line().points; track p.date) {
+                        <li [style.left.%]="p.x" [style.top.%]="p.y" [title]="p.label">
+                          <span class="sr-only">{{ p.label }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                  <div class="days" aria-hidden="true">
+                    @for (p of line().points; track p.date) {
+                      <span>{{ p.short }}</span>
+                    }
+                  </div>
                 </div>
               </div>
-            </div>
-          } @else {
-            <p class="empty">{{ i18n.t('app.dash.trendEmpty') }}</p>
-          }
-        </section>
-      }
-      @if (d.fee_months) {
-        <section class="card tap" aria-labelledby="months-title">
-          <ng-container
-            [ngTemplateOutlet]="cover"
-            [ngTemplateOutletContext]="{ to: '/fees', label: i18n.t('app.dash.feeMonths') }"
-          />
-          <div class="card-head">
-            <h2 class="card-title" id="months-title">{{ i18n.t('app.dash.feeMonths') }}</h2>
-            @if (can('/fees')) {
-              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/fees">{{
-                i18n.t('app.nav.fees')
-              }}</a>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.trendEmpty') }}</p>
             }
-          </div>
-          @if (hasFeeMonths()) {
-            <ul class="bars">
-              @for (m of feeMonths(); track m.month) {
-                <li [title]="m.label">
-                  <span class="sr-only">{{ m.label }}</span>
-                  <span class="bar-value" aria-hidden="true">{{ m.short }}</span>
-                  <span class="bar-track" aria-hidden="true">
-                    <span class="bar" [style.height.%]="m.height"></span>
-                  </span>
-                  <span class="bar-name" aria-hidden="true">{{ m.name }}</span>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="empty">{{ i18n.t('app.dash.feeMonthsEmpty') }}</p>
-          }
-        </section>
-      }
-      @if (d.branches; as branches) {
-        <section class="card panel-wide" aria-labelledby="branches-title">
-          <div class="card-head">
-            <h2 class="card-title" id="branches-title">{{ i18n.t('app.dash.branchSummary') }}</h2>
-            @if (can('/branches')) {
-              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/branches">{{
-                i18n.t('app.nav.branches')
-              }}</a>
-            }
-          </div>
-          @if (branches.length) {
-            <ul class="branches">
-              @for (branch of branches; track branch.id) {
-                <li class="tap">
-                  <ng-container
-                    [ngTemplateOutlet]="cover"
-                    [ngTemplateOutletContext]="{ to: '/branches', label: branch.name }"
-                  />
-
-                  <div class="branch-head">
-                    <strong>{{ branch.name }}</strong>
-                    <span>{{ i18n.t('app.dash.col.students') }}: {{ num(branch.students) }}</span>
-                  </div>
-                  <div class="meter" aria-hidden="true">
-                    <span
-                      [style.width.%]="
-                        branch.marked_today ? (branch.present_today * 100) / branch.marked_today : 0
-                      "
-                    ></span>
-                  </div>
-                  <div class="branch-foot">
-                    <span
-                      >{{ i18n.t('app.dash.col.presentToday') }}: {{ num(branch.present_today) }} /
-                      {{ num(branch.marked_today) }}</span
-                    >
-                    <span
-                      >{{ i18n.t('app.dash.col.due') }}:
-                      <b class="amount">{{ money(branch.due_paise) }}</b></span
-                    >
-                  </div>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="empty">{{ i18n.t('app.dash.noBranches') }}</p>
-          }
-        </section>
-      }
-
-      @if (d.class_attendance && classes().length) {
-        <section class="card" aria-labelledby="classes-title">
-          <div class="card-head">
-            <h2 class="card-title" id="classes-title">{{ i18n.t('app.dash.byClass') }}</h2>
-            @if (classes().length > classLimit && can('/attendance')) {
-              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
-                i18n.t('app.dash.viewAll')
-              }}</a>
-            }
-          </div>
-          @if (classes().length > classLimit) {
-            <p class="row-sub">{{ i18n.t('app.dash.lowestShown', { count: classLimit }) }}</p>
-          }
-          <ul class="branches">
-            @for (c of classes().slice(0, classLimit); track c.section_id) {
-              <li class="tap">
-                <ng-container
-                  [ngTemplateOutlet]="cover"
-                  [ngTemplateOutletContext]="{ to: '/attendance', label: c.label }"
-                />
-
-                <div class="branch-head">
-                  <strong>{{ c.label }}</strong>
-                  <span>{{ num(c.present) }} / {{ num(c.marked) }} · {{ num(c.percent) }}%</span>
-                </div>
-                <div class="meter" [class.is-low]="c.percent < 75" aria-hidden="true">
-                  <span [style.width.%]="c.percent"></span>
-                </div>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-
-      @if (d.children; as kids) {
-        <section class="panel-wide" aria-labelledby="kids-title">
-          <h2 class="card-title" id="kids-title">
-            {{ i18n.t(role() === 'student' ? 'app.dash.myRecord' : 'app.dash.children') }}
-          </h2>
-          @if (kids.length) {
-            <div class="kid-grid">
-              @for (kid of kids; track kid.student_id) {
-                <article class="card kid">
-                  <div class="kid-head">
-                    <h3 class="kid-name">
-                      @if (go('/students', kid.student_id); as link) {
-                        <a [routerLink]="link">{{ kid.name }}</a>
-                      } @else {
-                        {{ kid.name }}
-                      }
-                    </h3>
-                    <span class="row-sub">{{ kid.class_label ?? i18n.t('app.dash.noClass') }}</span>
-                  </div>
-                  <dl class="kid-facts">
-                    <div class="tap">
-                      <ng-container
-                        [ngTemplateOutlet]="cover"
-                        [ngTemplateOutletContext]="{
-                          to: '/attendance',
-                          label: i18n.t('app.dash.kid.attendance'),
-                        }"
-                      />
-
-                      <dt>{{ i18n.t('app.dash.kid.attendance') }}</dt>
-                      <dd>{{ percent(kid.attendance_percent) }}</dd>
-                    </div>
-                    <div class="tap">
-                      <ng-container
-                        [ngTemplateOutlet]="cover"
-                        [ngTemplateOutletContext]="{
-                          to: '/attendance',
-                          label: i18n.t('app.dash.kid.today'),
-                        }"
-                      />
-
-                      <dt>{{ i18n.t('app.dash.kid.today') }}</dt>
-                      <dd>
-                        <span [class]="statusBadge(kid.today_status)">{{
-                          statusText(kid.today_status)
-                        }}</span>
-                      </dd>
-                    </div>
-                    <div class="tap">
-                      <ng-container
-                        [ngTemplateOutlet]="cover"
-                        [ngTemplateOutletContext]="{
-                          to: '/fees',
-                          label: i18n.t('app.dash.kid.feesDue'),
-                        }"
-                      />
-
-                      <dt>{{ i18n.t('app.dash.kid.feesDue') }}</dt>
-                      <dd class="amount">
-                        {{ kid.fees_due_paise === null ? '—' : money(kid.fees_due_paise) }}
-                      </dd>
-                    </div>
-                    <div class="tap">
-                      <ng-container
-                        [ngTemplateOutlet]="cover"
-                        [ngTemplateOutletContext]="{
-                          to: '/homework',
-                          label: i18n.t('app.dash.kid.homework'),
-                        }"
-                      />
-
-                      <dt>{{ i18n.t('app.dash.kid.homework') }}</dt>
-                      <dd>{{ kid.homework_count === null ? '—' : num(kid.homework_count) }}</dd>
-                    </div>
-                  </dl>
-                  @if (childLinks().length) {
-                    <nav
-                      class="kid-links"
-                      [attr.aria-label]="i18n.t('app.dash.kid.linksAria', { name: kid.name })"
-                    >
-                      @for (link of childLinks(); track link.path) {
-                        <a class="btn btn-ghost btn-touch" [routerLink]="link.path">{{
-                          i18n.t(link.labelKey)
-                        }}</a>
-                      }
-                    </nav>
-                  }
-                </article>
+          </section>
+        }
+        @if (d.fee_months) {
+          <section class="card linked-card" aria-labelledby="months-title">
+            <ng-container
+              [ngTemplateOutlet]="cover"
+              [ngTemplateOutletContext]="{ to: '/fees', label: i18n.t('app.dash.feeMonths') }"
+            />
+            <div class="card-head">
+              <h2 class="card-title" id="months-title">{{ i18n.t('app.dash.feeMonths') }}</h2>
+              @if (can('/fees')) {
+                <a class="btn btn-ghost btn-sm btn-touch" routerLink="/fees">{{
+                  i18n.t('app.nav.fees')
+                }}</a>
               }
             </div>
-          } @else {
-            <div class="card">
-              <p class="empty">{{ i18n.t('app.dash.noChildren') }}</p>
+            @if (hasFeeMonths()) {
+              <ul class="bars">
+                @for (m of feeMonths(); track m.month) {
+                  <li [title]="m.label">
+                    <span class="sr-only">{{ m.label }}</span>
+                    <span class="bar-value" aria-hidden="true">{{ m.short }}</span>
+                    <span class="bar-track" aria-hidden="true">
+                      <span class="bar" [style.height.%]="m.height"></span>
+                    </span>
+                    <span class="bar-name" aria-hidden="true">{{ m.name }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.feeMonthsEmpty') }}</p>
+            }
+          </section>
+        }
+        @if (d.branches; as branches) {
+          <section class="card panel-wide" aria-labelledby="branches-title">
+            <div class="card-head">
+              <h2 class="card-title" id="branches-title">{{ i18n.t('app.dash.branchSummary') }}</h2>
+              @if (can('/branches')) {
+                <a class="btn btn-ghost btn-sm btn-touch" routerLink="/branches">{{
+                  i18n.t('app.nav.branches')
+                }}</a>
+              }
             </div>
-          }
-        </section>
-      }
-
-      @if (d.sections_to_mark; as sections) {
-        <section class="card" [class.done]="!sections.length" aria-labelledby="mark-title">
-          <div class="card-head">
-            <h2 class="card-title" id="mark-title">{{ i18n.t('app.dash.toMark') }}</h2>
-            @if (can('/attendance')) {
-              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
-                i18n.t('app.nav.attendance')
-              }}</a>
-            }
-          </div>
-          @if (sections.length) {
-            <ul class="rows">
-              @for (section of sections; track section.id) {
-                <li class="row tap">
-                  <ng-container
-                    [ngTemplateOutlet]="cover"
-                    [ngTemplateOutletContext]="{ to: '/attendance', label: section.label }"
-                  />
-
-                  <div class="row-main">
-                    <strong>{{ section.label }}</strong>
-                  </div>
-                  @if (can('/attendance')) {
-                    <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
-                      i18n.t('app.dash.markNow')
-                    }}</a>
-                  }
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="empty">{{ i18n.t('app.dash.allMarked') }}</p>
-          }
-        </section>
-      }
-
-      @if (periods(); as periods) {
-        <section class="card" aria-labelledby="periods-title">
-          <h2 class="card-title" id="periods-title">{{ i18n.t('app.dash.periods') }}</h2>
-          @if (periods.length) {
-            <ul class="rows">
-              @for (p of periods; track p.id) {
-                <li class="row tap" [class.current]="p.mark">
-                  <ng-container
-                    [ngTemplateOutlet]="cover"
-                    [ngTemplateOutletContext]="{ to: '/timetable/my', label: p.subject }"
-                  />
-                  <div class="row-main">
-                    <strong>{{ p.subject }}</strong>
-                    <span class="row-sub">{{ p.section }}</span>
-                  </div>
-                  @if (p.mark) {
-                    <span class="badge badge-success">{{ i18n.t(p.mark) }}</span>
-                  }
-                  <span class="amount">{{ times(p.start, p.end) }}</span>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="empty">{{ i18n.t('app.dash.noPeriods') }}</p>
-          }
-        </section>
-      }
-
-      @if (d.homework; as tasks) {
-        <section class="card" aria-labelledby="homework-title">
-          <h2 class="card-title" id="homework-title">{{ i18n.t('app.dash.homeworkDue') }}</h2>
-          @if (tasks.length) {
-            <ul class="rows">
-              @for (task of tasks; track task.id) {
-                <li class="row tap">
-                  <ng-container
-                    [ngTemplateOutlet]="cover"
-                    [ngTemplateOutletContext]="{ to: '/homework', label: task.title }"
-                  />
-                  <div class="row-main">
-                    <strong>{{ task.title }}</strong>
-                    <span class="row-sub">{{ task.subject }} · {{ task.section }}</span>
-                  </div>
-                  <span class="row-sub">{{ date(task.due) }}</span>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="empty">{{ i18n.t('app.dash.noHomework') }}</p>
-          }
-        </section>
-      }
-
-      @if (!d.branches) {
-        <ng-container [ngTemplateOutlet]="payments" />
-      }
-
-      @if (d.recent_admissions; as admissions) {
-        <section class="card" aria-labelledby="admissions-title">
-          <div class="card-head">
-            <h2 class="card-title" id="admissions-title">{{ i18n.t('app.dash.admissions') }}</h2>
-            @if (can('/admissions')) {
-              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/admissions">{{
-                i18n.t('app.dash.viewAll')
-              }}</a>
-            }
-          </div>
-          @if (admissions.length) {
-            <ul class="rows">
-              @for (item of admissions; track item.id) {
-                <li class="row tap">
-                  <ng-container
-                    [ngTemplateOutlet]="cover"
-                    [ngTemplateOutletContext]="{
-                      to: '/admissions',
-                      label: item.label,
-                      id: item.id,
-                    }"
-                  />
-
-                  <div class="row-main">
-                    <strong>{{ item.label }}</strong>
-                    <span class="row-sub">{{ date(item.date) }}</span>
-                  </div>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="empty">{{ i18n.t('app.dash.noAdmissions') }}</p>
-          }
-        </section>
-      }
-    </div>
-
-    @if (showNotices() || d.holidays || d.activity) {
-      <aside class="column">
-        @if (d.holidays; as holidays) {
-          <section class="card" aria-labelledby="holidays-title">
-            <h2 class="card-title" id="holidays-title">{{ i18n.t('app.dash.holidays') }}</h2>
-            @if (holidays.length) {
-              <ul class="rows">
-                @for (h of holidays; track h.date + h.name) {
-                  <li class="row tap">
+            @if (branches.length) {
+              <ul class="branches">
+                @for (branch of branches; track branch.id) {
+                  <li class="linked-card">
                     <ng-container
                       [ngTemplateOutlet]="cover"
-                      [ngTemplateOutletContext]="{ to: '/attendance', label: h.name }"
+                      [ngTemplateOutletContext]="{ to: '/branches', label: branch.name }"
                     />
 
-                    <div class="row-main">
-                      <strong>{{ h.name }}</strong>
-                      <span class="row-sub">{{ date(h.date) }}</span>
+                    <div class="branch-head">
+                      <strong>{{ branch.name }}</strong>
+                      <span>{{ i18n.t('app.dash.col.students') }}: {{ num(branch.students) }}</span>
+                    </div>
+                    <div class="meter" aria-hidden="true">
+                      <span
+                        [style.width.%]="
+                          branch.marked_today
+                            ? (branch.present_today * 100) / branch.marked_today
+                            : 0
+                        "
+                      ></span>
+                    </div>
+                    <div class="branch-foot">
+                      <span
+                        >{{ i18n.t('app.dash.col.presentToday') }}:
+                        {{ num(branch.present_today) }} / {{ num(branch.marked_today) }}</span
+                      >
+                      <span
+                        >{{ i18n.t('app.dash.col.due') }}:
+                        <b class="amount">{{ money(branch.due_paise) }}</b></span
+                      >
                     </div>
                   </li>
                 }
               </ul>
             } @else {
-              <p class="empty">{{ i18n.t('app.dash.noHolidays') }}</p>
+              <p class="empty">{{ i18n.t('app.dash.noBranches') }}</p>
             }
           </section>
         }
-        @if (d.branches) {
-          <ng-container [ngTemplateOutlet]="payments" />
-        }
-        @if (showNotices()) {
-          <section class="card latest" aria-labelledby="latest-notices-title">
-            <div class="card-head">
-              <h2 class="card-title" id="latest-notices-title">{{ i18n.t('app.dash.latest') }}</h2>
-              <a class="btn btn-ghost btn-sm btn-touch" routerLink="/notices">{{
-                i18n.t('app.dash.viewAll')
-              }}</a>
-            </div>
-            @if (latest(); as list) {
-              @if (list.length) {
-                <ul class="rows">
-                  @for (n of list; track n.id) {
-                    <li class="row tap">
-                      <ng-container
-                        [ngTemplateOutlet]="cover"
-                        [ngTemplateOutletContext]="{ to: '/notices', label: n.title }"
-                      />
 
-                      <div class="row-main">
-                        <strong>{{ n.title }}</strong>
-                        <span class="row-sub"
-                          >{{ i18n.server('notices.target', n.target_label, n.target_label) }} ·
-                          {{ relativeDate(n.created_at) }}</span
-                        >
-                      </div>
-                      @if (!n.is_read) {
-                        <span class="badge badge-success">{{ i18n.t('app.dash.new') }}</span>
-                      }
-                    </li>
-                  }
-                </ul>
-              } @else {
-                <p class="empty">{{ i18n.t('app.dash.noNotices') }}</p>
-              }
-            } @else {
-              <p class="empty" role="status">{{ i18n.t('app.dash.loadingNotices') }}</p>
-            }
-          </section>
-        }
-        @if (activity(); as items) {
-          <section class="card" aria-labelledby="activity-title">
+        @if (d.class_attendance && classes().length) {
+          <section class="card" aria-labelledby="classes-title">
             <div class="card-head">
-              <h2 class="card-title" id="activity-title">{{ i18n.t('app.dash.activity') }}</h2>
-              @if (can('/audit')) {
-                <a class="btn btn-ghost btn-sm btn-touch" routerLink="/audit">{{
+              <h2 class="card-title" id="classes-title">{{ i18n.t('app.dash.byClass') }}</h2>
+              @if (classes().length > classLimit && can('/attendance')) {
+                <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
                   i18n.t('app.dash.viewAll')
                 }}</a>
               }
             </div>
-            @if (items.length) {
+            @if (classes().length > classLimit) {
+              <p class="row-sub">{{ i18n.t('app.dash.lowestShown', { count: classLimit }) }}</p>
+            }
+            <ul class="branches">
+              @for (c of classes().slice(0, classLimit); track c.section_id) {
+                <li class="linked-card">
+                  <ng-container
+                    [ngTemplateOutlet]="cover"
+                    [ngTemplateOutletContext]="{ to: '/attendance', label: c.label }"
+                  />
+
+                  <div class="branch-head">
+                    <strong>{{ c.label }}</strong>
+                    <span>{{ num(c.present) }} / {{ num(c.marked) }} · {{ num(c.percent) }}%</span>
+                  </div>
+                  <div class="meter" [class.is-low]="c.percent < 75" aria-hidden="true">
+                    <span [style.width.%]="c.percent"></span>
+                  </div>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (d.sections_to_mark; as sections) {
+          <section class="card" [class.done]="!sections.length" aria-labelledby="mark-title">
+            <div class="card-head">
+              <h2 class="card-title" id="mark-title">{{ i18n.t('app.dash.toMark') }}</h2>
+              @if (can('/attendance')) {
+                <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
+                  i18n.t('app.nav.attendance')
+                }}</a>
+              }
+            </div>
+            @if (sections.length) {
               <ul class="rows">
-                @for (item of items; track item.id) {
-                  <li class="row tap">
+                @for (section of sections; track section.id) {
+                  <li class="row linked-card">
+                    <ng-container
+                      [ngTemplateOutlet]="cover"
+                      [ngTemplateOutletContext]="{ to: '/attendance', label: section.label }"
+                    />
+
+                    <div class="row-main">
+                      <strong>{{ section.label }}</strong>
+                    </div>
+                    @if (can('/attendance')) {
+                      <a class="btn btn-ghost btn-sm btn-touch" routerLink="/attendance">{{
+                        i18n.t('app.dash.markNow')
+                      }}</a>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.allMarked') }}</p>
+            }
+          </section>
+        }
+
+        @if (periods(); as periods) {
+          <section class="card" aria-labelledby="periods-title">
+            <h2 class="card-title" id="periods-title">{{ i18n.t('app.dash.periods') }}</h2>
+            @if (periods.length) {
+              <ul class="rows">
+                @for (p of periods; track p.id) {
+                  <li class="row linked-card" [class.current]="p.mark">
+                    <ng-container
+                      [ngTemplateOutlet]="cover"
+                      [ngTemplateOutletContext]="{ to: '/timetable/my', label: p.subject }"
+                    />
+                    <div class="row-main">
+                      <strong>{{ p.subject }}</strong>
+                      <span class="row-sub">{{ p.section }}</span>
+                    </div>
+                    @if (p.mark) {
+                      <span class="badge badge-success">{{ i18n.t(p.mark) }}</span>
+                    }
+                    <span class="amount">{{ times(p.start, p.end) }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.noPeriods') }}</p>
+            }
+          </section>
+        }
+
+        @if (d.homework; as tasks) {
+          <section class="card" aria-labelledby="homework-title">
+            <h2 class="card-title" id="homework-title">{{ i18n.t('app.dash.homeworkDue') }}</h2>
+            @if (tasks.length) {
+              <ul class="rows">
+                @for (task of tasks; track task.id) {
+                  <li class="row linked-card">
+                    <ng-container
+                      [ngTemplateOutlet]="cover"
+                      [ngTemplateOutletContext]="{ to: '/homework', label: task.title }"
+                    />
+                    <div class="row-main">
+                      <strong>{{ task.title }}</strong>
+                      <span class="row-sub">{{ task.subject }} · {{ task.section }}</span>
+                    </div>
+                    <span class="row-sub">{{ date(task.due) }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ i18n.t('app.dash.noHomework') }}</p>
+            }
+          </section>
+        }
+
+        @if (!d.branches) {
+          <ng-container [ngTemplateOutlet]="payments" />
+        }
+
+        @if (d.recent_admissions; as admissions) {
+          <section class="card" aria-labelledby="admissions-title">
+            <div class="card-head">
+              <h2 class="card-title" id="admissions-title">{{ i18n.t('app.dash.admissions') }}</h2>
+              @if (can('/admissions')) {
+                <a class="btn btn-ghost btn-sm btn-touch" routerLink="/admissions">{{
+                  i18n.t('app.dash.viewAll')
+                }}</a>
+              }
+            </div>
+            @if (admissions.length) {
+              <ul class="rows">
+                @for (item of admissions; track item.id) {
+                  <li class="row linked-card">
                     <ng-container
                       [ngTemplateOutlet]="cover"
                       [ngTemplateOutletContext]="{
-                        to: activityPath(item.action),
-                        label: i18n.server('audit.act', item.action, item.action),
+                        to: '/admissions',
+                        label: item.label,
+                        id: item.id,
                       }"
                     />
 
                     <div class="row-main">
-                      <strong
-                        >{{ i18n.server('audit.act', item.action, item.action) }}
-                        @if (item.count > 1) {
-                          × {{ num(item.count) }}
-                        }
-                      </strong>
-                      <span class="row-sub">
-                        @if (item.actor_name) {
-                          {{ item.actor_name }} ·
-                        }
-                        {{ dateTime(item.at) }}
-                      </span>
+                      <strong>{{ item.label }}</strong>
+                      <span class="row-sub">{{ date(item.date) }}</span>
                     </div>
                   </li>
                 }
               </ul>
             } @else {
-              <p class="empty">{{ i18n.t('app.dash.noActivity') }}</p>
+              <p class="empty">{{ i18n.t('app.dash.noAdmissions') }}</p>
             }
           </section>
         }
-      </aside>
-    }
-  </div>
+      </div>
+
+      @if (showNotices() || d.holidays || d.activity) {
+        <aside class="column">
+          @if (d.holidays; as holidays) {
+            <section class="card" aria-labelledby="holidays-title">
+              <h2 class="card-title" id="holidays-title">{{ i18n.t('app.dash.holidays') }}</h2>
+              @if (holidays.length) {
+                <ul class="rows">
+                  @for (h of holidays; track h.date + h.name) {
+                    <li class="row linked-card">
+                      <ng-container
+                        [ngTemplateOutlet]="cover"
+                        [ngTemplateOutletContext]="{ to: '/attendance', label: h.name }"
+                      />
+
+                      <div class="row-main">
+                        <strong>{{ h.name }}</strong>
+                        <span class="row-sub">{{ date(h.date) }}</span>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="empty">{{ i18n.t('app.dash.noHolidays') }}</p>
+              }
+            </section>
+          }
+          @if (d.branches) {
+            <ng-container [ngTemplateOutlet]="payments" />
+          }
+          @if (showNotices()) {
+            <section class="card latest" aria-labelledby="latest-notices-title">
+              <div class="card-head">
+                <h2 class="card-title" id="latest-notices-title">
+                  {{ i18n.t('app.dash.latest') }}
+                </h2>
+                <a class="btn btn-ghost btn-sm btn-touch" routerLink="/notices">{{
+                  i18n.t('app.dash.viewAll')
+                }}</a>
+              </div>
+              @if (latest(); as list) {
+                @if (list.length) {
+                  <ul class="rows">
+                    @for (n of list; track n.id) {
+                      <li class="row linked-card">
+                        <ng-container
+                          [ngTemplateOutlet]="cover"
+                          [ngTemplateOutletContext]="{ to: '/notices', label: n.title }"
+                        />
+
+                        <div class="row-main">
+                          <strong>{{ n.title }}</strong>
+                          <span class="row-sub"
+                            >{{ i18n.server('notices.target', n.target_label, n.target_label) }} ·
+                            {{ relativeDate(n.created_at) }}</span
+                          >
+                        </div>
+                        @if (!n.is_read) {
+                          <span class="badge badge-success">{{ i18n.t('app.dash.new') }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="empty">{{ i18n.t('app.dash.noNotices') }}</p>
+                }
+              } @else {
+                <p class="empty" role="status">{{ i18n.t('app.dash.loadingNotices') }}</p>
+              }
+            </section>
+          }
+          @if (activity(); as items) {
+            <section class="card" aria-labelledby="activity-title">
+              <div class="card-head">
+                <h2 class="card-title" id="activity-title">{{ i18n.t('app.dash.activity') }}</h2>
+                @if (can('/audit')) {
+                  <a class="btn btn-ghost btn-sm btn-touch" routerLink="/audit">{{
+                    i18n.t('app.dash.viewAll')
+                  }}</a>
+                }
+              </div>
+              @if (items.length) {
+                <ul class="rows">
+                  @for (item of items; track item.id) {
+                    <li class="row linked-card">
+                      <ng-container
+                        [ngTemplateOutlet]="cover"
+                        [ngTemplateOutletContext]="{
+                          to: activityPath(item.action),
+                          label: i18n.server('audit.act', item.action, item.action),
+                        }"
+                      />
+
+                      <div class="row-main">
+                        <strong
+                          >{{ i18n.server('audit.act', item.action, item.action) }}
+                          @if (item.count > 1) {
+                            × {{ num(item.count) }}
+                          }
+                        </strong>
+                        <span class="row-sub">
+                          @if (item.actor_name) {
+                            {{ item.actor_name }} ·
+                          }
+                          {{ dateTime(item.at) }}
+                        </span>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="empty">{{ i18n.t('app.dash.noActivity') }}</p>
+              }
+            </section>
+          }
+        </aside>
+      }
+    </div>
+  }
 }
 
 <ng-template #payments>
@@ -703,7 +617,7 @@
       @if (list.length) {
         <ul class="rows">
           @for (payment of list; track payment.id) {
-            <li class="row tap">
+            <li class="row linked-card">
               <ng-container
                 [ngTemplateOutlet]="cover"
                 [ngTemplateOutletContext]="{ to: '/fees', label: payment.label }"

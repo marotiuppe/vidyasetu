@@ -15,6 +15,74 @@ class StatOut(BaseModel):
     total: int | None = None
 
 
+class LessonOut(BaseModel):
+    """One of today's lessons of a child."""
+
+    id: int
+    start: time
+    end: time
+    subject: str
+
+
+class DayMarkOut(BaseModel):
+    date: date
+    status: str
+    remark: str | None = None
+
+
+class MonthAttendanceOut(BaseModel):
+    month: str  # "2026-12"
+    present: int
+    marked: int
+
+
+class ChildAttendanceOut(BaseModel):
+    """This academic year's attendance of one child."""
+
+    present: int
+    absent: int
+    leave: int
+    months: list[MonthAttendanceOut]
+    days: list[DayMarkOut]  # every marked day, oldest first
+
+
+class ChildInvoiceOut(BaseModel):
+    id: int
+    title: str
+    due_date: date
+    balance_paise: int
+
+
+class ChildPaymentOut(BaseModel):
+    id: int
+    receipt_no: str
+    paid_on: date
+    amount_paise: int
+
+
+class ChildFeesOut(BaseModel):
+    billed_paise: int
+    paid_paise: int
+    pending: list[ChildInvoiceOut]  # unpaid, oldest due first
+    payments: list[ChildPaymentOut]  # newest first
+
+
+class SubjectScoreOut(BaseModel):
+    name: str
+    percent: float
+    grade: str | None
+
+
+class LatestResultOut(BaseModel):
+    """The newest term with published marks."""
+
+    term: str
+    percent: float
+    grade: str | None
+    rank: int | None = None
+    subjects: list[SubjectScoreOut] = []
+
+
 class ChildOut(BaseModel):
     student_id: int
     name: str
@@ -23,6 +91,16 @@ class ChildOut(BaseModel):
     today_status: AttendanceStatus | None
     fees_due_paise: int | None
     homework_count: int | None
+    # The oldest due date among the unpaid invoices.
+    fees_due_date: date | None = None
+    # `None` when the timetable or results are not shown to families.
+    lessons: list[LessonOut] | None = None
+    results_shown: bool = False
+    latest_result: LatestResultOut | None = None
+    roll_no: int | None = None
+    branch_name: str | None = None
+    attendance: ChildAttendanceOut | None = None
+    fees: ChildFeesOut | None = None
 
 
 class SectionToMarkOut(BaseModel):

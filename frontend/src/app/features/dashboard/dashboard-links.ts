@@ -199,6 +199,7 @@ export const CHILD_LINKS: PageLink[] = [
   { path: '/homework', labelKey: 'homework.nav', icon: 'book' },
   { path: '/fees', labelKey: 'app.nav.fees', icon: 'wallet' },
   { path: '/results', labelKey: 'exams.results.nav', icon: 'chart' },
+  { path: '/timetable/my', labelKey: 'app.dash.action.myTimetable', icon: 'calendar' },
 ];
 
 /** Where to go instead when the viewer may not open the first screen. */

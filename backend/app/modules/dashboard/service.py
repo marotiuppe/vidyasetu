@@ -45,30 +45,48 @@ from app.modules.attendance.models import (
     StaffAttendance,
     StaffStatus,
 )
-from app.modules.attendance.service import IST, STAFF_ROLES, day_rules, today
+from app.modules.attendance.service import (
+    IST,
+    STAFF_ROLES,
+    day_rules,
+    student_attendance,
+    today,
+)
 from app.modules.audit import service as audit_service
 from app.modules.branches.models import Branch
 from app.modules.dashboard.schemas import (
     ActivityOut,
     AttendanceDayOut,
+    ChildAttendanceOut,
+    ChildFeesOut,
+    ChildInvoiceOut,
     ChildOut,
+    ChildPaymentOut,
     ClassAttendanceOut,
     DashboardBranchOut,
     DashboardOut,
+    DayMarkOut,
     FeeMonthOut,
     FeeSummaryOut,
     HolidayOut,
     HomeworkDueOut,
+    LatestResultOut,
+    LessonOut,
+    MonthAttendanceOut,
     PeriodOut,
     RecentAdmissionOut,
     RecentPaymentOut,
     SectionToMarkOut,
     StatOut,
+    SubjectScoreOut,
     ViewablePersonOut,
 )
+from app.modules.exams import results_service
 from app.modules.exams.models import Subject
 from app.modules.fees.models import Invoice, Payment, PaymentStatus
-from app.modules.fees.service import _Money  # the fee balance rule, shared with the fee screens
+
+# `_Money` is the fee balance rule, shared with the fee screens.
+from app.modules.fees.service import _Money, student_fees
 from app.modules.homework.models import Homework
 from app.modules.schools.models import School
 from app.modules.settings import service as settings_service
@@ -105,6 +123,10 @@ _ACTIVITY_ACTIONS = (
     "student.imported",
     "user.created",
 )
+
+
+# Rows in each of a child's fee lists.
+_CHILD_ROWS = 4
 
 
 @dataclass(frozen=True)
@@ -784,6 +806,7 @@ async def _children(db: AsyncSession, ctx: _Ctx) -> list[ChildOut]:
         today_status = {sid: st for sid, st in status_rows.all()}
 
     dues: dict[int, int] = {}
+    due_dates: dict[int, date] = {}
     if show_fees:
         m = _Money()
         due_rows = await db.execute(
@@ -792,6 +815,16 @@ async def _children(db: AsyncSession, ctx: _Ctx) -> list[ChildOut]:
             .group_by(Invoice.student_id)
         )
         dues = {sid: int(v) for sid, v in due_rows.all()}
+        date_rows = await db.execute(
+            m.base(Invoice.student_id, func.min(Invoice.due_date))
+            .where(
+                Invoice.student_id.in_(ids),
+                Invoice.status_cancelled.is_(False),
+                m.balance > 0,
+            )
+            .group_by(Invoice.student_id)
+        )
+        due_dates = {sid: day for sid, day in date_rows.all()}
 
     # Open homework of each child's section (the homework module's family rule: the child's
     # current-year section, the child's branch, due on or after today).
@@ -811,6 +844,30 @@ async def _children(db: AsyncSession, ctx: _Ctx) -> list[ChildOut]:
             )
             open_homework = {(sec, br): int(n) for sec, br, n in hw_rows.all()}
 
+    show_timetable = ctx.on("timetable") and year is not None
+    show_results = (
+        ctx.on("exams")
+        and year is not None
+        and await settings_service.get_bool(
+            db, "portal.parent_sees_results", school_id=user.school_id
+        )
+    )
+
+    branch_rows = await db.execute(
+        select(Branch.id, Branch.name).where(
+            Branch.school_id == user.school_id, Branch.id.in_({s.branch_id for s in students})
+        )
+    )
+    branch_names = {bid: name for bid, name in branch_rows.all()}
+    roll_numbers: dict[int, int | None] = {}
+    if year is not None:
+        roll_rows = await db.execute(
+            select(Enrollment.student_id, Enrollment.roll_no).where(
+                Enrollment.student_id.in_(ids), Enrollment.academic_year_id == year.id
+            )
+        )
+        roll_numbers = {sid: roll for sid, roll in roll_rows.all()}
+
     out: list[ChildOut] = []
     for s in students:
         class_label, section_id = placements.get(s.id, (None, None))
@@ -826,9 +883,129 @@ async def _children(db: AsyncSession, ctx: _Ctx) -> list[ChildOut]:
                 today_status=today_status.get(s.id) if show_att else None,
                 fees_due_paise=dues.get(s.id, 0) if show_fees else None,
                 homework_count=homework_count,
+                fees_due_date=due_dates.get(s.id),
+                lessons=await _lessons_today(db, ctx, s, section_id) if show_timetable else None,
+                results_shown=show_results,
+                latest_result=await _latest_result(db, ctx, s.id) if show_results else None,
+                roll_no=roll_numbers.get(s.id),
+                branch_name=branch_names.get(s.branch_id),
+                attendance=await _child_attendance(db, ctx, s.id) if show_att else None,
+                fees=await _child_fees(db, ctx, s.id) if show_fees else None,
             )
         )
     return out
+
+
+async def _lessons_today(
+    db: AsyncSession, ctx: _Ctx, student: Student, section_id: int | None
+) -> list[LessonOut]:
+    """Today's lessons of the child's own section (the timetable module's family rule)."""
+    if section_id is None or ctx.year is None:
+        return []
+    rows = await db.execute(
+        select(TimetableEntry.id, PeriodSlot.start_time, PeriodSlot.end_time, Subject.name)
+        .join(PeriodSlot, PeriodSlot.id == TimetableEntry.period_id)
+        .join(Subject, Subject.id == TimetableEntry.subject_id)
+        .where(
+            TimetableEntry.school_id == student.school_id,
+            TimetableEntry.branch_id == student.branch_id,
+            TimetableEntry.section_id == section_id,
+            TimetableEntry.academic_year_id == ctx.year.id,
+            TimetableEntry.weekday == ctx.day.isoweekday(),
+        )
+        .order_by(PeriodSlot.sequence)
+    )
+    return [
+        LessonOut(id=i, start=start, end=end, subject=subject)
+        for i, start, end, subject in rows.all()
+    ]
+
+
+async def _child_attendance(
+    db: AsyncSession, ctx: _Ctx, student_id: int
+) -> ChildAttendanceOut | None:
+    """Through the attendance module, so its family rules apply."""
+    if ctx.year is None:
+        return None
+    start = max(ctx.year.start_date, ctx.day - timedelta(days=364))
+    if start > ctx.day:
+        return None
+    found = await student_attendance(db, ctx.user, student_id, start, ctx.day)
+    months: dict[str, list[int]] = {}
+    for record in found.records:
+        tally = months.setdefault(record.date.strftime("%Y-%m"), [0, 0])
+        tally[0] += record.status == AttendanceStatus.PRESENT.value
+        tally[1] += 1
+    return ChildAttendanceOut(
+        present=found.summary.present,
+        absent=found.summary.absent,
+        leave=found.summary.leave,
+        months=[
+            MonthAttendanceOut(month=month, present=present, marked=marked)
+            for month, (present, marked) in sorted(months.items())
+        ],
+        days=[DayMarkOut(date=r.date, status=r.status, remark=r.remark) for r in found.records],
+    )
+
+
+async def _child_fees(db: AsyncSession, ctx: _Ctx, student_id: int) -> ChildFeesOut:
+    """Through the fees module, so its family rules apply."""
+    found = await student_fees(db, ctx.user, student_id)
+    pending = sorted(
+        (i for i in found.invoices if i.balance_paise > 0), key=lambda i: (i.due_date, i.id)
+    )
+    payments = sorted(
+        (p for i in found.invoices for p in i.payments if p.status != PaymentStatus.REVERSED),
+        key=lambda p: (p.paid_on, p.id),
+        reverse=True,
+    )
+    return ChildFeesOut(
+        billed_paise=found.summary.billed_paise,
+        paid_paise=found.summary.paid_paise,
+        pending=[
+            ChildInvoiceOut(
+                id=i.id, title=i.title, due_date=i.due_date, balance_paise=i.balance_paise
+            )
+            for i in pending[:_CHILD_ROWS]
+        ],
+        payments=[
+            ChildPaymentOut(
+                id=p.id, receipt_no=p.receipt_no, paid_on=p.paid_on, amount_paise=p.amount_paise
+            )
+            for p in payments[:_CHILD_ROWS]
+        ],
+    )
+
+
+async def _latest_result(db: AsyncSession, ctx: _Ctx, student_id: int) -> LatestResultOut | None:
+    """Taken from the report card itself, so families see only what it shows them."""
+    if ctx.year is None:
+        return None
+    try:
+        report = await results_service.build_report(
+            db,
+            ctx.user,
+            student_id,
+            ctx.year.id,
+            include_unpublished=False,
+            format_override=None,
+        )
+    except ApiError:
+        return None  # not enrolled this year
+    for term in reversed(report.terms):
+        if term.total is not None:
+            return LatestResultOut(
+                term=term.name,
+                percent=float(term.total),
+                grade=term.grade,
+                rank=term.rank,
+                subjects=[
+                    SubjectScoreOut(name=s.name, percent=float(s.percent), grade=s.grade)
+                    for s in term.subjects
+                    if s.percent is not None
+                ],
+            )
+    return None
 
 
 # ---- lessons and homework ----

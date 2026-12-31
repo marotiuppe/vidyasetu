@@ -1,0 +1,319 @@
+@if (kids().length > 1) {
+  <div class="tabs" role="group" [attr.aria-label]="i18n.t('app.dash.children')">
+    @for (k of kids(); track k.student_id) {
+      <button
+        type="button"
+        class="tab"
+        [attr.aria-pressed]="k.student_id === kid().student_id"
+        (click)="choose(k.student_id)"
+      >
+        {{ k.name }}
+      </button>
+    }
+  </div>
+}
+
+@if (kid(); as k) {
+  <div class="strip">
+    <section class="card profile">
+      <span class="avatar-big" aria-hidden="true">{{ initials(k.name) }}</span>
+      <div class="who">
+        <h2>{{ k.name }}</h2>
+        <p>
+          {{ k.class_label ?? i18n.t('app.dash.noClass') }}
+          @if (k.roll_no !== null) {
+            · {{ i18n.t('app.dash.kid.roll', { number: num(k.roll_no) }) }}
+          }
+          @if (k.branch_name) {
+            · {{ k.branch_name }}
+          }
+        </p>
+        @if (k.attendance) {
+          <span [class]="statusBadge(k.today_status)"
+            >{{ i18n.t('app.dash.kid.today') }}: {{ statusText(k.today_status) }}</span
+          >
+        }
+      </div>
+    </section>
+
+    <ul class="kpis">
+      @if (k.attendance; as att) {
+        <li class="card kpi is-attendance">
+          @if (can('/attendance')) {
+            <a
+              class="kpi-open"
+              routerLink="/attendance"
+              [attr.aria-label]="i18n.t('app.dash.kid.attendance')"
+            ></a>
+          }
+          <span class="kpi-icon"><sms-icon name="calendar" [size]="18" /></span>
+          <span class="kpi-label">{{ i18n.t('app.dash.kid.attendance') }}</span>
+          <strong>{{
+            k.attendance_percent === null ? '—' : num(k.attendance_percent, 1) + '%'
+          }}</strong>
+          <span class="kpi-note">{{
+            i18n.t('app.dash.kid.daysPresent', {
+              present: num(att.present),
+              total: num(att.present + att.absent + att.leave),
+            })
+          }}</span>
+        </li>
+      }
+      @if (k.fees_due_paise !== null) {
+        <li class="card kpi is-fees" [class.is-overdue]="overdue()">
+          @if (can('/fees')) {
+            <a
+              class="kpi-open"
+              routerLink="/fees"
+              [attr.aria-label]="i18n.t('app.dash.kid.feesDue')"
+            ></a>
+          }
+          <span class="kpi-icon"><sms-icon name="wallet" [size]="18" /></span>
+          <span class="kpi-label">{{ i18n.t('app.dash.kid.feesDue') }}</span>
+          <strong>{{ money(k.fees_due_paise) }}</strong>
+          <span class="kpi-note">
+            @if (k.fees_due_date; as due) {
+              {{
+                i18n.t(overdue() ? 'app.dash.kid.overdueSince' : 'app.dash.kid.dueBy', {
+                  date: date(due),
+                })
+              }}
+            } @else {
+              {{ i18n.t('app.dash.kid.allPaid') }}
+            }
+          </span>
+        </li>
+      }
+      @if (k.results_shown) {
+        <li class="card kpi is-result">
+          @if (can('/results')) {
+            <a
+              class="kpi-open"
+              routerLink="/results"
+              [attr.aria-label]="i18n.t('app.dash.kid.result')"
+            ></a>
+          }
+          <span class="kpi-icon"><sms-icon name="chart" [size]="18" /></span>
+          <span class="kpi-label">{{ i18n.t('app.dash.kid.result') }}</span>
+          @if (k.latest_result; as r) {
+            <strong>{{ num(r.percent, 1) }}%{{ r.grade ? ' · ' + r.grade : '' }}</strong>
+            <span class="kpi-note">
+              {{ r.term }}
+              @if (r.rank !== null) {
+                · {{ i18n.t('app.dash.kid.rank', { number: num(r.rank) }) }}
+              }
+            </span>
+          } @else {
+            <strong>—</strong>
+            <span class="kpi-note">{{ i18n.t('app.dash.kid.noResult') }}</span>
+          }
+        </li>
+      }
+      @if (k.homework_count !== null) {
+        <li class="card kpi is-homework">
+          @if (can('/homework')) {
+            <a
+              class="kpi-open"
+              routerLink="/homework"
+              [attr.aria-label]="i18n.t('app.dash.kid.homework')"
+            ></a>
+          }
+          <span class="kpi-icon"><sms-icon name="book" [size]="18" /></span>
+          <span class="kpi-label">{{ i18n.t('app.dash.kid.homework') }}</span>
+          <strong>{{ num(k.homework_count) }}</strong>
+          <span class="kpi-note">
+            @if (homework()[0]; as next) {
+              {{ i18n.t('app.dash.kid.nextDue', { date: date(next.due) }) }}
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="first">
+    @if (lessons(); as list) {
+      <section class="card board">
+        <div class="board-head">
+          <h3>{{ i18n.t('app.dash.kid.classes') }}</h3>
+          @if (can('/timetable/my')) {
+            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/timetable/my">{{
+              i18n.t('app.dash.viewAll')
+            }}</a>
+          }
+        </div>
+        @if (list.length) {
+          <ul class="lines">
+            @for (l of list; track l.id) {
+              <li [class.current]="l.mark">
+                <span
+                  >{{ l.subject }}<small>{{ times(l.start, l.end) }}</small></span
+                >
+                @if (l.mark) {
+                  <span class="badge badge-success">{{ i18n.t(l.mark) }}</span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">{{ i18n.t('app.dash.kid.noClasses') }}</p>
+        }
+      </section>
+    }
+
+    @if (data().homework) {
+      <section class="card board">
+        <div class="board-head">
+          <h3>{{ i18n.t('app.dash.homeworkDue') }}</h3>
+          @if (can('/homework')) {
+            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/homework">{{
+              i18n.t('app.dash.viewAll')
+            }}</a>
+          }
+        </div>
+        @if (homework().length) {
+          <ul class="lines">
+            @for (task of homework(); track task.id) {
+              <li>
+                <span
+                  >{{ task.title }}<small>{{ task.subject }}</small></span
+                >
+                <span class="when">{{ date(task.due) }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">{{ i18n.t('app.dash.noHomework') }}</p>
+        }
+      </section>
+    }
+
+    @if (k.attendance; as att) {
+      <sms-family-attendance class="card board" [attendance]="att" [open]="can('/attendance')" />
+    }
+  </div>
+
+  <div class="boards">
+    @if (k.results_shown) {
+      <section class="card board">
+        <div class="board-head">
+          <h3>{{ i18n.t('app.dash.kid.subjects') }}</h3>
+          @if (can('/results')) {
+            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/results">{{
+              i18n.t('app.dash.viewAll')
+            }}</a>
+          }
+        </div>
+        @if (k.latest_result?.subjects?.length) {
+          <ul class="bars-h">
+            @for (s of k.latest_result?.subjects; track s.name) {
+              <li>
+                <span class="bar-label">{{ s.name }}</span>
+                <span class="bar-figure">{{ num(s.percent) }}% {{ s.grade }}</span>
+                <span class="meter-h" aria-hidden="true">
+                  <span [style.width.%]="s.percent"></span>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">{{ i18n.t('app.dash.kid.noResult') }}</p>
+        }
+      </section>
+    }
+
+    @if (k.fees; as fees) {
+      <section class="card board">
+        <div class="board-head">
+          <h3>{{ i18n.t('app.nav.fees') }}</h3>
+          @if (can('/fees')) {
+            <a class="btn btn-ghost btn-sm btn-touch" routerLink="/fees">{{
+              i18n.t('app.dash.viewAll')
+            }}</a>
+          }
+        </div>
+        @if (paidShare() !== null) {
+          <p class="paid-line">
+            {{
+              i18n.t('app.dash.kid.paidOf', {
+                paid: money(fees.paid_paise),
+                total: money(fees.billed_paise),
+              })
+            }}
+            <strong>{{ num(paidShare() ?? 0) }}%</strong>
+          </p>
+          <span class="meter-h is-big" aria-hidden="true">
+            <span [style.width.%]="paidShare()"></span>
+          </span>
+        }
+        @if (fees.pending.length) {
+          <h4>{{ i18n.t('app.dash.kid.pending') }}</h4>
+          <ul class="lines">
+            @for (i of fees.pending; track i.id) {
+              <li>
+                <span
+                  >{{ i.title
+                  }}<small>{{
+                    i18n.t('app.dash.kid.dueBy', { date: date(i.due_date) })
+                  }}</small></span
+                >
+                <strong>{{ money(i.balance_paise) }}</strong>
+              </li>
+            }
+          </ul>
+        }
+        @if (fees.payments.length) {
+          <h4>{{ i18n.t('app.dash.kid.paid') }}</h4>
+          <ul class="lines">
+            @for (p of fees.payments; track p.id) {
+              <li>
+                <span
+                  >{{ p.receipt_no }}<small>{{ date(p.paid_on) }}</small></span
+                >
+                <strong>{{ money(p.amount_paise) }}</strong>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @if (notices(); as latest) {
+      <section class="card board">
+        <div class="board-head">
+          <h3>{{ i18n.t('app.dash.latest') }}</h3>
+          <a class="btn btn-ghost btn-sm btn-touch" routerLink="/notices">{{
+            i18n.t('app.dash.viewAll')
+          }}</a>
+        </div>
+        <ul class="lines">
+          @for (n of latest; track n.id) {
+            <li>
+              <a [routerLink]="['/notices', n.id]">{{ n.title }}</a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (data().holidays; as holidays) {
+      <section class="card board">
+        <h3>{{ i18n.t('app.dash.holidays') }}</h3>
+        @if (holidays.length) {
+          <ul class="lines">
+            @for (h of holidays; track h.date + h.name) {
+              <li>
+                <span>{{ h.name }}</span>
+                <span class="when">{{ date(h.date) }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">{{ i18n.t('app.dash.noHolidays') }}</p>
+        }
+      </section>
+    }
+  </div>
+} @else {
+  <section class="card state">{{ i18n.t('app.dash.noChildren') }}</section>
+}
