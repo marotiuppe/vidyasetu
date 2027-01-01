@@ -1,0 +1,113 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ i18n.t('alerts.title') }}</h1>
+    <p class="page-subtitle" role="status">{{ unreadText() }}</p>
+  </div>
+  <div class="header-actions">
+    <button
+      type="button"
+      class="btn btn-ghost"
+      [disabled]="busy() || unread() === 0"
+      (click)="markAll()"
+    >
+      <sms-icon name="check" [size]="16" /> {{ i18n.t('alerts.markAll') }}
+    </button>
+  </div>
+</div>
+
+<div class="stack">
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card" [attr.aria-label]="i18n.t('alerts.listAria')">
+    <div class="card-head">
+      <p class="hint">{{ i18n.t('alerts.subtitle') }}</p>
+      <label class="check">
+        <input type="checkbox" [checked]="unreadOnly()" (change)="onUnreadOnly($event)" />
+        {{ i18n.t('alerts.unreadOnly') }}
+      </label>
+    </div>
+
+    @if (loading()) {
+      <p class="empty" role="status">{{ i18n.t('alerts.loading') }}</p>
+    } @else {
+      <ul class="rows">
+        @for (item of items(); track item.id) {
+          <li class="row alert-row" [class.is-unread]="!item.read_at">
+            <span class="row-main">
+              <span class="alert-title">
+                @if (!item.read_at) {
+                  <span class="unread-dot" aria-hidden="true"></span>
+                }
+                {{ eventLabel(item.event_type) }}
+                <span class="badge">
+                  {{ item.read_at ? i18n.t('alerts.read') : i18n.t('alerts.unread') }}
+                </span>
+              </span>
+              <span>{{ message(item) }}</span>
+              <span class="row-sub">
+                @if (item.student_name) {
+                  {{ i18n.t('alerts.forStudent', { name: item.student_name }) }} ·
+                }
+                {{ when(item.created_at) }}
+              </span>
+            </span>
+            <span class="row-actions">
+              @if (!item.read_at) {
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  [attr.aria-label]="
+                    i18n.t('alerts.markReadAria', { event: eventLabel(item.event_type) })
+                  "
+                  (click)="markRead(item)"
+                >
+                  {{ i18n.t('alerts.markRead') }}
+                </button>
+              }
+              <a
+                class="btn btn-ghost btn-sm"
+                [routerLink]="linkFor(item)"
+                [attr.aria-label]="
+                  i18n.t('alerts.openAria', { event: eventLabel(item.event_type) })
+                "
+                (click)="markRead(item)"
+              >
+                {{ i18n.t('alerts.open') }}
+              </a>
+            </span>
+          </li>
+        } @empty {
+          <li class="empty">
+            {{ unreadOnly() ? i18n.t('alerts.emptyUnread') : i18n.t('alerts.empty') }}
+          </li>
+        }
+      </ul>
+
+      @if (total() > 0) {
+        <nav class="pager" [attr.aria-label]="i18n.t('alerts.pager')">
+          <span>{{ i18n.t('alerts.pageRange', { from: from(), to: to(), total: total() }) }}</span>
+          <span class="row-actions">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="page() <= 1"
+              (click)="prev()"
+            >
+              {{ i18n.t('alerts.previous') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="to() >= total()"
+              (click)="next()"
+            >
+              {{ i18n.t('alerts.next') }}
+            </button>
+          </span>
+        </nav>
+      }
+    }
+  </section>
+</div>

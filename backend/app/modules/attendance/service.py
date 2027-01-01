@@ -45,6 +45,7 @@ from app.modules.attendance.schemas import (
 )
 from app.modules.audit import service as audit
 from app.modules.branches.models import Branch
+from app.modules.notifications import events as alert_events
 from app.modules.settings import service as settings_service
 from app.modules.students.models import Enrollment, Student, StudentStatus
 from app.modules.users.models import Role, User
@@ -348,6 +349,14 @@ async def save_sheet(
             school_id=section.school_id, branch_id=section.branch_id,
         ),
     )
+    if day == today():
+        # After the commit, in its own session: an alert failure never affects the saved sheet.
+        await alert_events.attendance_saved(
+            section.school_id,
+            day,
+            marked={e.student_id for e in entries},
+            absent={e.student_id for e in entries if e.status == AttendanceStatus.ABSENT},
+        )
     return await _build_sheet(db, actor, section, school_class, day, year, None, roster)
 
 

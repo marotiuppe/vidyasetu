@@ -1,0 +1,32 @@
+.receipt-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pay-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-tint);
+}
+
+.pay-to div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pay-to dt {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.pay-to dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}

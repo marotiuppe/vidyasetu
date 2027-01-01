@@ -16,6 +16,8 @@ import { EN_TIMETABLE } from './en.timetable';
 import { EN_STAFF } from './en.staff';
 import { EN_CERTIFICATES } from './en.certificates';
 import { EN_LIBRARY } from './en.library';
+import { EN_RECEIPTS } from './en.receipts';
+import { EN_AUTOMATION } from './en.automation';
 
 /** English UI strings for the Settings area. English is the fallback for every language. */
 export const EN: Record<string, string> = {
@@ -37,6 +39,8 @@ export const EN: Record<string, string> = {
   ...EN_STAFF,
   ...EN_CERTIFICATES,
   ...EN_LIBRARY,
+  ...EN_RECEIPTS,
+  ...EN_AUTOMATION,
   'nav.settings': 'Settings',
   'settings.choice.en': 'English',
   'settings.choice.mr': 'मराठी',

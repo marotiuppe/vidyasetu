@@ -1,0 +1,202 @@
+"""In-app alerts: the signed-in user's inbox, and the Automation page for school staff."""
+
+from sqlalchemy import func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
+
+from app.core.errors import ApiError
+from app.core.tenant import (
+    AUTOMATION_EDIT_ROLES,
+    AUTOMATION_ROLES,
+    AnySelect,
+    scope_alerts,
+    scope_automation_log,
+)
+from app.db.base import utcnow
+from app.modules.notifications import events
+from app.modules.notifications.models import AlertEvent, AlertStatus, NotificationLog
+from app.modules.notifications.schemas import (
+    AlertOut,
+    AlertPage,
+    AutomationOut,
+    FeeRunOut,
+    LogItemOut,
+    LogPage,
+    RuleOut,
+)
+from app.modules.settings import service as settings_service
+from app.modules.settings.service import Ctx
+from app.modules.students.models import Student
+from app.modules.users.models import Role, User
+
+RULE_SETTINGS: dict[AlertEvent, str] = {event: rule.setting for event, rule in events.RULES.items()}
+
+
+def _not_found() -> ApiError:
+    return ApiError(404, "Alert not found", "not_found")
+
+
+def _forbidden() -> ApiError:
+    return ApiError(403, "Not allowed", "forbidden")
+
+
+def _school_of(user: User, *, edit: bool = False) -> int:
+    """The user's school id, or 403 when the role may not use the Automation page."""
+    roles = AUTOMATION_EDIT_ROLES if edit else AUTOMATION_ROLES
+    if user.role not in roles or user.school_id is None:
+        raise _forbidden()
+    return user.school_id
+
+
+def _inbox(stmt: AnySelect, user: User) -> AnySelect:
+    """Only the user's own alerts that were not cancelled."""
+    return scope_alerts(stmt, user).where(NotificationLog.status == AlertStatus.SENT)
+
+
+# ------------------------------------------------------------------ inbox
+
+
+async def list_alerts(
+    db: AsyncSession, user: User, *, unread_only: bool, page: int, page_size: int
+) -> AlertPage:
+    stmt = _inbox(
+        select(NotificationLog, Student.first_name, Student.last_name).outerjoin(
+            Student, Student.id == NotificationLog.student_id
+        ),
+        user,
+    )
+    count = _inbox(select(func.count(NotificationLog.id)), user)
+    if unread_only:
+        stmt = stmt.where(NotificationLog.read_at.is_(None))
+        count = count.where(NotificationLog.read_at.is_(None))
+    total = await db.scalar(count) or 0
+    unread = await unread_count(db, user)
+    rows = await db.execute(
+        stmt.order_by(NotificationLog.created_at.desc(), NotificationLog.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    items = [
+        AlertOut(
+            id=log.id,
+            event_type=log.event_type,
+            params=log.params or {},
+            student_id=log.student_id,
+            student_name=f"{first} {last}" if first is not None and last is not None else None,
+            created_at=log.created_at,
+            read_at=log.read_at,
+        )
+        for log, first, last in rows.all()
+    ]
+    return AlertPage(items=items, total=total, page=page, page_size=page_size, unread=unread)
+
+
+async def unread_count(db: AsyncSession, user: User) -> int:
+    stmt = _inbox(select(func.count(NotificationLog.id)), user).where(
+        NotificationLog.read_at.is_(None)
+    )
+    return int(await db.scalar(stmt) or 0)
+
+
+async def mark_read(db: AsyncSession, user: User, alert_id: int) -> None:
+    stmt = _inbox(select(NotificationLog), user).where(NotificationLog.id == alert_id)
+    log = await db.scalar(stmt)
+    if log is None:
+        raise _not_found()
+    if log.read_at is None:
+        log.read_at = utcnow()
+        await db.commit()
+
+
+async def mark_all_read(db: AsyncSession, user: User) -> None:
+    await db.execute(
+        update(NotificationLog)
+        .where(
+            NotificationLog.school_id == user.school_id,
+            NotificationLog.recipient_user_id == user.id,
+            NotificationLog.status == AlertStatus.SENT,
+            NotificationLog.read_at.is_(None),
+        )
+        .values(read_at=utcnow())
+    )
+    await db.commit()
+
+
+# ------------------------------------------------------------- automation
+
+
+async def automation_rules(db: AsyncSession, user: User) -> AutomationOut:
+    school_id = _school_of(user)
+    keys = [RULE_SETTINGS[event] for event in AlertEvent]
+    values = await settings_service.resolve_many(db, keys, Ctx(school_id=school_id))
+    return AutomationOut(
+        rules=[
+            RuleOut(key=event, enabled=bool(values[RULE_SETTINGS[event]])) for event in AlertEvent
+        ],
+        can_edit=user.role in AUTOMATION_EDIT_ROLES,
+    )
+
+
+async def set_rule(db: AsyncSession, user: User, event: AlertEvent, enabled: bool) -> AutomationOut:
+    _school_of(user, edit=True)
+    await settings_service.put_value(
+        db, user, "school", RULE_SETTINGS[event], enabled, user.school_id, None
+    )
+    return await automation_rules(db, user)
+
+
+async def delivery_log(
+    db: AsyncSession,
+    user: User,
+    *,
+    event_type: AlertEvent | None,
+    page: int,
+    page_size: int,
+) -> LogPage:
+    _school_of(user)
+    recipient = aliased(User)
+    stmt = scope_automation_log(
+        select(
+            NotificationLog,
+            recipient.full_name,
+            Student.first_name,
+            Student.last_name,
+        )
+        .join(recipient, recipient.id == NotificationLog.recipient_user_id)
+        .outerjoin(Student, Student.id == NotificationLog.student_id),
+        user,
+    )
+    count = scope_automation_log(select(func.count(NotificationLog.id)), user)
+    if event_type is not None:
+        stmt = stmt.where(NotificationLog.event_type == event_type)
+        count = count.where(NotificationLog.event_type == event_type)
+    total = await db.scalar(count) or 0
+    rows = await db.execute(
+        stmt.order_by(NotificationLog.created_at.desc(), NotificationLog.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    items = [
+        LogItemOut(
+            id=log.id,
+            event_type=log.event_type,
+            recipient_name=recipient_name,
+            student_name=f"{first} {last}" if first is not None and last is not None else None,
+            created_at=log.created_at,
+            read_at=log.read_at,
+            status=log.status.value,
+        )
+        for log, recipient_name, first, last in rows.all()
+    ]
+    return LogPage(items=items, total=total, page=page, page_size=page_size)
+
+
+async def run_fee_reminders(db: AsyncSession, user: User) -> FeeRunOut:
+    """Send the overdue-fee alerts now. Management sends them for their branch only."""
+    school_id = _school_of(user, edit=True)
+    branch_id = None if user.role == Role.SCHOOL_OWNER else user.branch_id
+    if user.role != Role.SCHOOL_OWNER and branch_id is None:
+        raise _forbidden()
+    created = await events.send_fee_due(db, school_id, branch_id)
+    await db.commit()
+    return FeeRunOut(created=created)

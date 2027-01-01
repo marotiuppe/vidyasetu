@@ -17,6 +17,8 @@ import { MR_TIMETABLE } from './mr.timetable';
 import { MR_STAFF } from './mr.staff';
 import { MR_CERTIFICATES } from './mr.certificates';
 import { MR_LIBRARY } from './mr.library';
+import { MR_RECEIPTS } from './mr.receipts';
+import { MR_AUTOMATION } from './mr.automation';
 
 /** Marathi UI strings. Missing keys fall back to English. Server setting labels use `settings.<key>`. */
 export const MR: Record<string, string> = {
@@ -39,6 +41,8 @@ export const MR: Record<string, string> = {
   ...MR_STAFF,
   ...MR_CERTIFICATES,
   ...MR_LIBRARY,
+  ...MR_RECEIPTS,
+  ...MR_AUTOMATION,
   'nav.settings': 'सेटिंग्ज',
   'settings.choice.en': 'English',
   'settings.choice.mr': 'मराठी',

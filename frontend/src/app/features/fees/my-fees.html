@@ -3,6 +3,21 @@
     <p class="form-error" role="alert">{{ message }}</p>
   }
 
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+
+  @if (uploadFor(); as inv) {
+    @if (receiptInfo(); as info) {
+      <sms-receipt-upload
+        [invoice]="inv"
+        [info]="info"
+        (closed)="closeUpload()"
+        (submitted)="uploaded()"
+      />
+    }
+  }
+
   @if (childrenLoading()) {
     <p class="empty" role="status">{{ i18n.t('fees.daily.loading') }}</p>
   } @else if (!childId()) {
@@ -60,6 +75,12 @@
           <p class="row-sub">
             {{ i18n.t('fees.daily.due', { date: formatDate(inv.due_date, i18n.lang()) }) }}
           </p>
+          @if (canUpload(inv)) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="openUpload(inv)">
+              <sms-icon name="upload" [size]="14" />
+              {{ i18n.t('receipts.upload.open') }}
+            </button>
+          }
           <ul class="stat-strip lines">
             <li class="badge">
               {{ i18n.t('fees.daily.amount.total', { amount: money(inv.total_paise) }) }}
@@ -145,6 +166,9 @@
         </section>
       } @empty {
         <p class="empty">{{ i18n.t('fees.daily.my.noInvoices') }}</p>
+      }
+      @if (receiptInfo()?.enabled) {
+        <sms-receipt-submissions [refresh]="receiptsTick()" />
       }
     }
   }

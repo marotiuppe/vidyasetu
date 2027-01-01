@@ -1,0 +1,188 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ i18n.t('receipts.page.title') }}</h1>
+    <p class="page-subtitle">{{ i18n.t('receipts.page.subtitle') }}</p>
+  </div>
+</div>
+
+<sms-fee-tools-nav />
+
+<div class="stack">
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="receipts-queue-title">
+    <h2 class="card-title" id="receipts-queue-title">{{ i18n.t('receipts.page.listTitle') }}</h2>
+
+    <div class="toolbar" role="search">
+      <label class="field">
+        {{ i18n.t('receipts.page.filter') }}
+        <select class="input" (change)="onStatus($event)">
+          <option value="" [selected]="status() === ''">{{ i18n.t('receipts.page.all') }}</option>
+          @for (st of statuses; track st) {
+            <option [value]="st" [selected]="status() === st">
+              {{ i18n.t('receipts.status.' + st) }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (loading()) {
+      <p class="empty" role="status">{{ i18n.t('receipts.page.loading') }}</p>
+    } @else {
+      <ul class="rows">
+        @for (r of data()?.items ?? []; track r.id) {
+          <li class="row">
+            <span class="row-main">
+              <span>{{ r.student_name }} · {{ r.invoice_no }}</span>
+              <span class="row-sub">{{ r.invoice_title }}</span>
+              <span class="row-sub">
+                {{ i18n.t('receipts.review.utr') }}: {{ r.utr_number }} ·
+                {{ i18n.t('receipts.review.paidOn') }}: {{ dateText(r.paid_on) }}
+              </span>
+            </span>
+            <span class="amount">{{ money(r.amount_paise) }}</span>
+            <span class="badge" [class]="statusClass(r.status)">{{ statusText(r.status) }}</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [attr.aria-label]="
+                i18n.t('receipts.page.reviewAria', { student: r.student_name, invoice: r.invoice_no })
+              "
+              (click)="open(r)"
+            >
+              {{ i18n.t('receipts.page.review') }}
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">{{ i18n.t('receipts.page.empty') }}</li>
+        }
+      </ul>
+
+      @if (total() > 0) {
+        <nav class="row-actions pager" [attr.aria-label]="i18n.t('receipts.page.pager')">
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="page() === 1" (click)="prev()">
+            {{ i18n.t('receipts.page.prev') }}
+          </button>
+          <span class="row-sub">
+            {{ i18n.t('receipts.page.range', { from: from(), to: to(), total: total() }) }}
+          </span>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            [disabled]="to() >= total()"
+            (click)="next()"
+          >
+            {{ i18n.t('receipts.page.next') }}
+          </button>
+        </nav>
+      }
+    }
+  </section>
+</div>
+
+@if (active(); as s) {
+  <sms-drawer [label]="i18n.t('receipts.review.title')" (closed)="close()">
+    <section class="review" aria-labelledby="receipt-review-title">
+      <h2 class="card-title" id="receipt-review-title">{{ i18n.t('receipts.review.title') }}</h2>
+      <p class="row-sub">{{ s.student_name }} · {{ s.invoice_no }} · {{ s.invoice_title }}</p>
+
+      <dl class="facts">
+        <div>
+          <dt>{{ i18n.t('receipts.review.amount') }}</dt>
+          <dd class="amount">{{ money(s.amount_paise) }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('receipts.review.balance') }}</dt>
+          <dd class="amount">{{ money(s.balance_paise) }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('receipts.review.utr') }}</dt>
+          <dd>{{ s.utr_number }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('receipts.review.paidOn') }}</dt>
+          <dd>{{ dateText(s.paid_on) }}</dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('receipts.review.sentOn') }}</dt>
+          <dd>{{ dateText(s.created_at) }}</dd>
+        </div>
+        @if (s.reviewed_at) {
+          <div>
+            <dt>{{ i18n.t('receipts.review.reviewedOn') }}</dt>
+            <dd>{{ dateText(s.reviewed_at) }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (s.amount_paise > s.balance_paise) {
+        <p class="notice" role="note">{{ i18n.t('receipts.review.overBalance') }}</p>
+      }
+
+      <div class="proof-wrap">
+        @if (imageUrl(); as src) {
+          <img class="proof" [src]="src" [alt]="i18n.t('receipts.review.imageAlt')" />
+        } @else if (imageFailed()) {
+          <p class="form-error" role="alert">{{ i18n.t('receipts.review.imageError') }}</p>
+        } @else {
+          <p class="empty" role="status">{{ i18n.t('receipts.review.imageLoading') }}</p>
+        }
+      </div>
+
+      @if (drawerError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      @if (s.status === 'pending') {
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="busy()"
+            (click)="approve(s)"
+          >
+            {{ busy() ? i18n.t('receipts.review.approving') : i18n.t('receipts.review.approve') }}
+          </button>
+        </div>
+
+        <label class="field">
+          {{ i18n.t('receipts.review.reason') }}
+          <textarea
+            class="input reason-text"
+            rows="3"
+            [maxLength]="reasonMax"
+            [value]="reason()"
+            [attr.aria-invalid]="reasonError()"
+            [attr.aria-describedby]="reasonError() ? 'reject-hint reject-err' : 'reject-hint'"
+            (input)="onReason($event)"
+          ></textarea>
+          <span class="hint" id="reject-hint">{{ i18n.t('receipts.review.reasonHint') }}</span>
+          @if (reasonError()) {
+            <span class="field-error" id="reject-err">{{ i18n.t('receipts.review.reasonRequired') }}</span>
+          }
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="reject(s)">
+            {{ busy() ? i18n.t('receipts.review.rejecting') : i18n.t('receipts.review.rejectAction') }}
+          </button>
+        </div>
+      } @else if (s.status === 'rejected') {
+        <p class="row-sub">
+          {{
+            i18n.t('receipts.review.rejectedReason', {
+              reason: s.rejection_reason ?? '',
+            })
+          }}
+        </p>
+      } @else {
+        <p class="row-sub">{{ i18n.t('receipts.review.approvedDone') }}</p>
+      }
+    </section>
+  </sms-drawer>
+}

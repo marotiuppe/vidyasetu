@@ -18,6 +18,7 @@ from app.modules.notices.schemas import (
     NoticeUpdate,
     TargetIn,
 )
+from app.modules.notifications import events as alert_events
 from app.modules.settings import service as settings_service
 from app.modules.users.models import Role, User
 
@@ -332,6 +333,15 @@ async def create_notice(db: AsyncSession, actor: User, data: NoticeCreate) -> No
         school_id=actor.school_id, branch_id=branch_id,
     )
     await db.commit()
+    await alert_events.notice_created(
+        school_id=notice.school_id,
+        notice_id=notice.id,
+        target=notice.target_type,
+        branch_id=notice.branch_id,
+        class_id=notice.class_id,
+        section_id=notice.section_id,
+        title=notice.title,
+    )
     await db.refresh(notice)
     return (await _build(db, actor, [notice], day))[0]
 

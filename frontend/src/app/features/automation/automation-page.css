@@ -1,0 +1,8 @@
+.rule-row {
+  align-items: center;
+}
+
+.rule-title {
+  font-weight: 650;
+  color: var(--text);
+}

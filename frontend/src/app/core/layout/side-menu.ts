@@ -46,7 +46,10 @@ function storedFavourites(): string[] {
 interface Screen {
   path: string;
   label: string;
+  /** Shows the unread notices count. */
   unread: boolean;
+  /** Shows the unread in-app alerts count. */
+  alerts: boolean;
 }
 
 interface Folder {
@@ -86,6 +89,7 @@ export class SideMenu {
   readonly roleLabel = input('');
   readonly logoUrl = input<string | null>(null);
   readonly unread = input(0);
+  readonly alertUnread = input(0);
 
   readonly toggled = output<void>();
   readonly picked = output<void>();
@@ -188,6 +192,7 @@ export class SideMenu {
     for (const item of this.items().filter((i) => (i.group ?? 'top') === key && !i.soon)) {
       const label = item.labelKey ? this.i18n.t(item.labelKey) : item.label;
       const unread = item.unreadBadge === true;
+      const alerts = item.alertBadge === true;
       const children = (item.children ?? []).filter(
         (c) => !c.roles || this.auth.hasRole(...c.roles),
       );
@@ -199,10 +204,11 @@ export class SideMenu {
             path: c.path,
             label: this.i18n.t(c.labelKey),
             unread: false,
+            alerts: false,
           })),
         });
       } else {
-        screens.push({ path: item.path, label, unread });
+        screens.push({ path: item.path, label, unread, alerts });
       }
     }
     return {

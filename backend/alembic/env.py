@@ -24,6 +24,7 @@ from app.modules.fees import models as _fees  # noqa: F401
 from app.modules.homework import models as _homework  # noqa: F401
 from app.modules.library import models as _library  # noqa: F401
 from app.modules.notices import models as _notices  # noqa: F401
+from app.modules.notifications import models as _notifications  # noqa: F401
 from app.modules.promotion import models as _promotion  # noqa: F401
 from app.modules.schools import models as _schools  # noqa: F401
 from app.modules.settings import models as _settings  # noqa: F401

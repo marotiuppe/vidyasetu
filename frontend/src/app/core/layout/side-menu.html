@@ -20,7 +20,7 @@
           (click)="choose(module.key)"
         >
           <span class="tile-face"><sms-icon [name]="icon(module.key)" [size]="20" /></span>
-          @if (module.key === 'communication' && unread() > 0) {
+          @if (module.key === 'communication' && (unread() > 0 || alertUnread() > 0)) {
             <span class="tile-dot"></span>
           }
         </button>
@@ -130,6 +130,13 @@
           class="count alert"
           [attr.aria-label]="i18n.t('app.shell.unreadCount', { count: unread() })"
           >{{ unread() > 99 ? '99+' : unread() }}</span
+        >
+      }
+      @if (screen.alerts && alertUnread() > 0) {
+        <span
+          class="count alert"
+          [attr.aria-label]="i18n.t('app.shell.unreadCount', { count: alertUnread() })"
+          >{{ alertUnread() > 99 ? '99+' : alertUnread() }}</span
         >
       }
     </a>

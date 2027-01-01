@@ -11,8 +11,10 @@ from app.modules.attendance.models import Holiday
 from app.modules.branches.models import Branch
 from app.modules.certificates.models import Certificate
 from app.modules.exams.models import GradeScale
+from app.modules.fees.models import FeeReceiptSubmission
 from app.modules.library.models import LibraryBook, LibraryLoan
 from app.modules.notices.models import Notice, TargetType
+from app.modules.notifications.models import NotificationLog
 from app.modules.promotion.models import PromotionBatch, PromotionItem
 from app.modules.staff.models import LeaveRequest
 from app.modules.students.models import Enrollment, Guardian, Student, StudentStatus
@@ -44,6 +46,11 @@ LIBRARY_MANAGE_ROLES = frozenset(
 LIBRARY_READ_ROLES = LIBRARY_MANAGE_ROLES | frozenset(
     {Role.TEACHER, Role.ACCOUNTANT, Role.STUDENT, Role.PARENT}
 )
+
+# Automation (alert switches and the delivery log): the owner sees the whole school, management
+# and headmasters their branch. Only the owner and management may change the switches.
+AUTOMATION_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER})
+AUTOMATION_EDIT_ROLES = frozenset({Role.SCHOOL_OWNER, Role.MANAGEMENT})
 
 type AnySelect = Select[*tuple[Any, ...]]
 
@@ -91,6 +98,18 @@ def scope_fees(stmt: AnySelect, model: Any, user: User) -> AnySelect:
     if user.role in (Role.SUPER_ADMIN, Role.PARENT, Role.STUDENT, Role.TEACHER):
         return stmt.where(false())
     return scope_tenant(stmt, model, user)
+
+
+def scope_receipt_submissions(stmt: AnySelect, user: User) -> AnySelect:
+    """Fee receipt uploads. Parents and students see the uploads for their own children (through
+    `scope_students`); fee staff see their branch (school owner: the whole school)."""
+    if user.role in (Role.PARENT, Role.STUDENT):
+        if user.school_id is None:
+            return stmt.where(false())
+        # correlate(None): the student subquery must not be correlated with an outer Student join.
+        own = scope_students(select(Student.id), user).correlate(None)
+        return stmt.where(FeeReceiptSubmission.student_id.in_(own))
+    return scope_fees(stmt, FeeReceiptSubmission, user)
 
 
 def scope_admissions(stmt: AnySelect, user: User) -> AnySelect:
@@ -298,6 +317,29 @@ def scope_library_own_loans(stmt: AnySelect, user: User) -> AnySelect:
     if user.role in (Role.PARENT, Role.STUDENT):
         return stmt.where(LibraryLoan.student_id.in_(scope_students(select(Student.id), user)))
     return stmt.where(LibraryLoan.user_id == user.id)
+
+
+def scope_alerts(stmt: AnySelect, user: User) -> AnySelect:
+    """In-app alerts (any select that includes `NotificationLog`): only the user's own inbox."""
+    if user.school_id is None:
+        return stmt.where(false())
+    return stmt.where(
+        NotificationLog.school_id == user.school_id,
+        NotificationLog.recipient_user_id == user.id,
+    )
+
+
+def scope_automation_log(stmt: AnySelect, user: User) -> AnySelect:
+    """Delivery log of the alerts (any select that includes `NotificationLog`). The owner sees the
+    school; management and headmasters see alerts about their branch's students only."""
+    if user.role not in AUTOMATION_ROLES or user.school_id is None:
+        return stmt.where(false())
+    stmt = stmt.where(NotificationLog.school_id == user.school_id)
+    if user.role == Role.SCHOOL_OWNER:
+        return stmt
+    if user.branch_id is None:
+        return stmt.where(false())
+    return stmt.where(NotificationLog.branch_id == user.branch_id)
 
 
 def notice_manager_clause(user: User) -> Any:

@@ -1,0 +1,23 @@
+.alert-row {
+  align-items: flex-start;
+}
+
+.alert-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.alert-row.is-unread .alert-title {
+  color: var(--text);
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}

@@ -62,6 +62,7 @@ from app.modules.fees.schemas import (
     StudentFees,
     Totals,
 )
+from app.modules.notifications import events as alert_events
 from app.modules.promotion.models import PromotionItem
 from app.modules.schools.models import School, SchoolLogo
 from app.modules.settings import service as settings_service
@@ -1077,8 +1078,15 @@ async def cancel_invoice(
 
 
 async def record_payment(
-    db: AsyncSession, actor: User, invoice_id: int, data: PaymentCreate
+    db: AsyncSession,
+    actor: User,
+    invoice_id: int,
+    data: PaymentCreate,
+    *,
+    before_commit: Callable[[int], Awaitable[None]] | None = None,
 ) -> PaymentOut:
+    """Record a payment. `before_commit(payment_id)` runs in the same transaction, after the
+    payment row exists and before commit; if it raises, nothing is saved."""
     school_id = _school_id(actor)
     day = today()
     paid_on = data.paid_on or day
@@ -1117,6 +1125,12 @@ async def record_payment(
         db.add(payment)
         await db.flush()
         pid = payment.id
+        if before_commit is not None:
+            try:
+                await before_commit(pid)
+            except BaseException:
+                await db.rollback()
+                raise
         await audit.record(
             db, actor, "fee.payment_recorded", "payment", pid,
             detail={"amount_paise": data.amount_paise, "method": str(data.method)},
@@ -1126,6 +1140,7 @@ async def record_payment(
         return pid
 
     payment_id = await _retry_once(db, actor, run)
+    await alert_events.payment_recorded(payment_id)
     return (await _payments_out(db, [Payment.id == payment_id]))[0]
 
 

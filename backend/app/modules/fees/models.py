@@ -11,8 +11,10 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    LargeBinary,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -205,4 +207,66 @@ class FeeReminder(Base):
     invoice_id: Mapped[int | None] = mapped_column(Integer)
     channel: Mapped[str] = mapped_column(String(20), default="manual")
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class FeeReceiptStatus(enum.StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class FeeReceiptSubmission(Base):
+    """A parent's upload of a UPI or bank transfer screenshot against one invoice.
+
+    Nothing is approved automatically: a person with payment rights approves (which records a
+    Payment) or rejects it. A rejected row never blocks a new upload of the same UTR or image.
+    """
+
+    __tablename__ = "fee_receipt_submissions"
+    __table_args__ = (
+        ForeignKeyConstraint(["student_id", "school_id"], ["students.id", "students.school_id"]),
+        ForeignKeyConstraint(["invoice_id", "branch_id"], ["invoices.id", "invoices.branch_id"]),
+        ForeignKeyConstraint(["invoice_id", "student_id"], ["invoices.id", "invoices.student_id"]),
+        ForeignKeyConstraint(["branch_id", "school_id"], ["branches.id", "branches.school_id"]),
+        # Duplicate protection: one open (not rejected) submission per UTR and per image per school.
+        Index(
+            "uq_fee_receipts_school_utr_open",
+            "school_id",
+            "utr_number",
+            unique=True,
+            sqlite_where=text("status <> 'rejected'"),
+            postgresql_where=text("status <> 'rejected'"),
+        ),
+        Index(
+            "uq_fee_receipts_school_sha_open",
+            "school_id",
+            "image_sha256",
+            unique=True,
+            sqlite_where=text("status <> 'rejected'"),
+            postgresql_where=text("status <> 'rejected'"),
+        ),
+        Index("ix_fee_receipts_invoice_status", "invoice_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    school_id: Mapped[int] = mapped_column(ForeignKey("schools.id"), index=True)
+    branch_id: Mapped[int] = mapped_column(index=True)
+    student_id: Mapped[int] = mapped_column(index=True)
+    invoice_id: Mapped[int] = mapped_column(index=True)
+    submitted_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    # Re-encoded by Pillow on upload (metadata stripped); see modules/fees/receipts.py.
+    image: Mapped[bytes] = mapped_column(LargeBinary)
+    content_type: Mapped[str] = mapped_column(String(20))
+    image_sha256: Mapped[str] = mapped_column(String(64))
+    amount_paise: Mapped[int] = mapped_column(BigInteger)
+    utr_number: Mapped[str] = mapped_column(String(35))  # upper-case letters and digits
+    paid_on: Mapped[date] = mapped_column(Date)
+    status: Mapped[FeeReceiptStatus] = mapped_column(
+        _enum(FeeReceiptStatus), default=FeeReceiptStatus.PENDING
+    )
+    rejection_reason: Mapped[str | None] = mapped_column(String(200))
+    payment_id: Mapped[int | None] = mapped_column(ForeignKey("payments.id"))
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

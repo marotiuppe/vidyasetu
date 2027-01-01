@@ -12,6 +12,9 @@ export const STUDENT_WRITER_ROLES: Role[] = [
 /** Admissions desk: enquiries, applications, documents and conversion to a student (UX only). */
 export const ADMISSION_ROLES: Role[] = ['school_owner', 'management', 'headmaster', 'clerk'];
 
+/** Automation Center: see the switches and the delivery log (headmaster reads only; UX only). */
+export const AUTOMATION_VIEW_ROLES: Role[] = ['school_owner', 'management', 'headmaster'];
+
 /** Roles that may see the full PEN and APAAR values (UX only; the backend enforces it). */
 export const IDENTIFIER_REVEAL_ROLES: Role[] = ['school_owner', 'management', 'headmaster'];
 

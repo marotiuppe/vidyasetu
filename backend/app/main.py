@@ -43,11 +43,15 @@ from app.modules.datarights.router import student_router as datarights_student_r
 from app.modules.exams.entry_router import router as exams_entry_router
 from app.modules.exams.results_router import router as exams_results_router
 from app.modules.exams.router import router as exams_router
+from app.modules.fees.receipts_router import router as fee_receipts_router
 from app.modules.fees.router import router as fees_router
 from app.modules.fees.tools_router import router as fees_tools_router
 from app.modules.homework.router import router as homework_router
 from app.modules.library.router import router as library_router
 from app.modules.notices.router import router as notices_router
+from app.modules.notifications import loop as notifications_loop
+from app.modules.notifications.router import automation_router as notifications_automation_router
+from app.modules.notifications.router import router as notifications_router
 from app.modules.promotion.router import router as promotion_router
 from app.modules.public.router import router as public_router
 from app.modules.public.router import site_router as public_site_router
@@ -90,10 +94,12 @@ async def _seed_super_admin() -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await _seed_super_admin()
     scheduled = asyncio.create_task(backups.scheduler())
+    fee_alerts = asyncio.create_task(notifications_loop.scheduler())
     try:
         yield
     finally:
         scheduled.cancel()
+        fee_alerts.cancel()
 
 
 app = FastAPI(
@@ -182,6 +188,7 @@ api.include_router(attendance_router)
 api.include_router(notices_router)
 api.include_router(fees_router)
 api.include_router(fees_tools_router)
+api.include_router(fee_receipts_router)
 api.include_router(exams_router)
 api.include_router(exams_entry_router)
 api.include_router(exams_results_router)
@@ -198,6 +205,8 @@ api.include_router(settings_router)
 api.include_router(audit_router)
 api.include_router(consent_router)
 api.include_router(consent_student_router)
+api.include_router(notifications_router)
+api.include_router(notifications_automation_router)
 api.include_router(dashboard_router)
 api.include_router(datarights_router)
 api.include_router(datarights_student_router)

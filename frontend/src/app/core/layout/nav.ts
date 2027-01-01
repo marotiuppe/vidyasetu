@@ -1,6 +1,7 @@
 import { Role } from '../auth/auth.models';
 import {
   ADMISSION_ROLES,
+  AUTOMATION_VIEW_ROLES,
   CERTIFICATE_VIEW_ROLES,
   EXAM_VIEW_ROLES,
   LIBRARY_CATALOGUE_ROLES,
@@ -16,6 +17,7 @@ import {
   PAYSLIP_ROLES,
   FEE_VIEW_ROLES,
   FEE_MANAGER_ROLES,
+  FEE_PAY_ROLES,
   LIBRARY_MANAGE_ROLES,
   LIBRARY_MY_LOAN_ROLES,
   DASHBOARD_VIEWS,
@@ -58,6 +60,8 @@ export interface NavItem {
   soon?: boolean;
   /** Show the unread-notices count next to the label. */
   unreadBadge?: boolean;
+  /** Show the unread in-app alerts count next to the label (parents and students). */
+  alertBadge?: boolean;
   /** Translation key for the label (falls back to `label`). */
   labelKey?: string;
   /** Module switch from /settings/levels; the item is hidden when the server says it is off. */
@@ -216,6 +220,23 @@ export const NAV_ITEMS: NavItem[] = [
     feature: 'notices',
   },
   {
+    label: 'My alerts',
+    labelKey: 'alerts.nav',
+    path: '/alerts',
+    group: 'communication',
+    icon: 'bell',
+    roles: ['parent', 'student'],
+    alertBadge: true,
+  },
+  {
+    label: 'Automation',
+    labelKey: 'automation.nav',
+    path: '/automation',
+    group: 'communication',
+    icon: 'sparkle',
+    roles: AUTOMATION_VIEW_ROLES,
+  },
+  {
     label: 'Fees',
     labelKey: 'app.nav.fees',
     path: '/fees',
@@ -224,6 +245,7 @@ export const NAV_ITEMS: NavItem[] = [
       { path: '/fees/concessions', labelKey: 'fees.tools.nav.concessions', roles: FEE_VIEW_ROLES },
       { path: '/fees/late-fees', labelKey: 'fees.tools.nav.lateFees', roles: FEE_MANAGER_ROLES },
       { path: '/fees/reminders', labelKey: 'fees.tools.nav.reminders', roles: FEE_VIEW_ROLES },
+      { path: '/fees/receipts', labelKey: 'fees.tools.nav.receipts', roles: FEE_PAY_ROLES },
       { path: '/fees/import', labelKey: 'fees.import.crumb', roles: FEE_MANAGER_ROLES },
     ],
     group: 'finance',

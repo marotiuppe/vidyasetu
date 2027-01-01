@@ -1,0 +1,160 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ i18n.t('automation.title') }}</h1>
+    <p class="page-subtitle">{{ i18n.t('automation.subtitle') }}</p>
+  </div>
+</div>
+
+<div class="stack">
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="rules-title">
+    <div class="card-head">
+      <h2 class="card-title" id="rules-title">{{ i18n.t('automation.rules.title') }}</h2>
+    </div>
+    @if (state(); as s) {
+      @if (!s.can_edit) {
+        <p class="hint">{{ i18n.t('automation.readOnly') }}</p>
+      }
+      <ul class="rows">
+        @for (rule of rules(); track rule.key) {
+          <li class="row rule-row">
+            <span class="row-main">
+              <span class="rule-title" [id]="'rule-' + rule.key + '-title'">{{
+                ruleTitle(rule)
+              }}</span>
+              <span class="row-sub">{{ ruleHelp(rule) }}</span>
+            </span>
+            <label class="check">
+              <input
+                type="checkbox"
+                role="switch"
+                [checked]="rule.enabled"
+                [disabled]="!s.can_edit || saving() !== null"
+                [attr.aria-labelledby]="'rule-' + rule.key + '-title'"
+                (change)="toggle(rule, $event)"
+              />
+              <span>{{ rule.enabled ? i18n.t('automation.on') : i18n.t('automation.off') }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty" role="status">{{ i18n.t('automation.loading') }}</p>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="fee-run-title">
+    <div class="card-head">
+      <h2 class="card-title" id="fee-run-title">{{ i18n.t('automation.feeReminders.title') }}</h2>
+    </div>
+    <p class="hint">{{ i18n.t('automation.feeReminders.help') }}</p>
+    @if (canEdit()) {
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="running()"
+          (click)="runFeeReminders()"
+        >
+          <sms-icon name="bell" [size]="16" />
+          {{
+            running()
+              ? i18n.t('automation.feeReminders.running')
+              : i18n.t('automation.feeReminders.button')
+          }}
+        </button>
+      </div>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="log-title">
+    <div class="card-head">
+      <h2 class="card-title" id="log-title">{{ i18n.t('automation.log.title') }}</h2>
+    </div>
+    <p class="hint">{{ i18n.t('automation.log.subtitle') }}</p>
+
+    <div class="toolbar" role="search">
+      <label class="field">
+        {{ i18n.t('automation.log.filter') }}
+        <select class="input" (change)="onEventType($event)">
+          <option value="" [selected]="eventType() === ''">
+            {{ i18n.t('automation.log.all') }}
+          </option>
+          @for (key of eventKeys; track key) {
+            <option [value]="key" [selected]="eventType() === key">{{ eventLabel(key) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (logLoading()) {
+      <p class="empty" role="status">{{ i18n.t('automation.log.loading') }}</p>
+    } @else if (logError(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    } @else {
+      <ul class="rows">
+        @for (entry of log()?.items ?? []; track entry.id) {
+          <li class="row">
+            <span class="row-main">
+              <span>{{ eventLabel(entry.event_type) }}</span>
+              <span class="row-sub">
+                {{ i18n.t('automation.log.to') }}: {{ recipient(entry) }}
+                @if (entry.student_name) {
+                  · {{ i18n.t('automation.log.student') }}: {{ entry.student_name }}
+                }
+              </span>
+            </span>
+            <span class="money">
+              <span class="row-sub">{{ dateTime(entry.created_at) }}</span>
+              <span class="row-sub">{{
+                entry.read_at ? i18n.t('automation.log.read') : i18n.t('automation.log.unread')
+              }}</span>
+            </span>
+            <span class="row-actions">
+              <span
+                class="badge"
+                [class.badge-muted]="entry.status === 'cancelled'"
+                [class.badge-success]="entry.status !== 'cancelled'"
+                >{{ statusText(entry) }}</span
+              >
+            </span>
+          </li>
+        } @empty {
+          <li class="empty">{{ i18n.t('automation.log.empty') }}</li>
+        }
+      </ul>
+
+      @if (total() > 0) {
+        <nav class="pager" [attr.aria-label]="i18n.t('automation.log.title')">
+          <span>{{
+            i18n.t('automation.pageRange', { from: from(), to: to(), total: total() })
+          }}</span>
+          <span class="row-actions">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="page() <= 1"
+              (click)="prev()"
+            >
+              {{ i18n.t('automation.previous') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="to() >= total()"
+              (click)="next()"
+            >
+              {{ i18n.t('automation.next') }}
+            </button>
+          </span>
+        </nav>
+      }
+    }
+  </section>
+</div>

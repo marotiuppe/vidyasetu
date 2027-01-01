@@ -11,10 +11,12 @@ import {
 } from './core/auth/auth.guard';
 import {
   ADMISSION_ROLES,
+  AUTOMATION_VIEW_ROLES,
   CERTIFICATE_VIEW_ROLES,
   EXAM_RESULT_ROLES,
   EXAM_VIEW_ROLES,
   FEE_MANAGER_ROLES,
+  FEE_PAY_ROLES,
   FEE_VIEW_ROLES,
   HOMEWORK_ROLES,
   LIBRARY_CATALOGUE_ROLES,
@@ -207,6 +209,21 @@ export const routes: Routes = [
         loadComponent: () => import('./features/attendance/attendance').then((m) => m.Attendance),
       },
       {
+        // Parent and student inbox of in-app alerts.
+        path: 'alerts',
+        data: { title: 'My alerts', titleKey: 'alerts.nav' },
+        canActivate: [roleGuard('parent', 'student')],
+        loadComponent: () => import('./features/alerts/alerts-page').then((m) => m.AlertsPage),
+      },
+      {
+        // Automation Center: the school's automatic alert switches and delivery log.
+        path: 'automation',
+        data: { title: 'Automation', titleKey: 'automation.nav' },
+        canActivate: [roleGuard(...AUTOMATION_VIEW_ROLES)],
+        loadComponent: () =>
+          import('./features/automation/automation-page').then((m) => m.AutomationPage),
+      },
+      {
         path: 'notices',
         data: { title: 'Noticeboard', titleKey: 'app.nav.notices' },
         canActivate: [
@@ -259,6 +276,12 @@ export const routes: Routes = [
         data: { title: 'Fee reminders', titleKey: 'fees.tools.nav.reminders' },
         canActivate: [roleGuard(...FEE_VIEW_ROLES), moduleGuard('fees')],
         loadComponent: () => import('./features/fees/reminders-page').then((m) => m.RemindersPage),
+      },
+      {
+        path: 'fees/receipts',
+        data: { title: 'Receipt checks', titleKey: 'fees.tools.nav.receipts' },
+        canActivate: [roleGuard(...FEE_PAY_ROLES), moduleGuard('fees')],
+        loadComponent: () => import('./features/fees/receipts-page').then((m) => m.ReceiptsPage),
       },
       {
         path: 'fees/import',

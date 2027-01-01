@@ -1,0 +1,36 @@
+<section class="card" aria-labelledby="receipt-list-title">
+  <h2 class="card-title" id="receipt-list-title">{{ i18n.t('receipts.list.title') }}</h2>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty" role="status">{{ i18n.t('receipts.list.loading') }}</p>
+  } @else {
+    <ul class="rows">
+      @for (r of items(); track r.id) {
+        <li class="row">
+          <span class="row-main">
+            <span>{{ r.invoice_no }} · {{ r.invoice_title }}</span>
+            <span class="row-sub">
+              {{ r.student_name }} · {{ i18n.t('receipts.review.utr') }}: {{ r.utr_number }}
+            </span>
+            <span class="row-sub">
+              {{ i18n.t('receipts.list.sentOn', { date: dateText(r.created_at) }) }}
+            </span>
+            @if (r.status === 'rejected' && r.rejection_reason) {
+              <span class="row-sub">
+                {{ i18n.t('receipts.list.rejectedReason', { reason: r.rejection_reason }) }}
+              </span>
+            }
+          </span>
+          <span class="amount">{{ money(r.amount_paise) }}</span>
+          <span class="badge" [class]="statusClass(r.status)">{{ statusText(r.status) }}</span>
+        </li>
+      } @empty {
+        <li class="empty">{{ i18n.t('receipts.list.empty') }}</li>
+      }
+    </ul>
+  }
+</section>

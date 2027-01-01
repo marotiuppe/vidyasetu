@@ -17,6 +17,7 @@ import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router
 import { filter, map, startWith } from 'rxjs';
 
 import { NoticesService } from '../api/notices.service';
+import { AlertsService } from '../api/alerts.service';
 import { NoticeBell } from './notice-bell';
 import { SchoolService } from '../api/school.service';
 import { SettingsService } from '../api/settings.service';
@@ -62,6 +63,7 @@ export class Shell {
   private readonly location = inject(Location);
   protected readonly school = inject(SchoolService);
   private readonly notices = inject(NoticesService);
+  private readonly alerts = inject(AlertsService);
   private readonly settings = inject(SettingsService);
   protected readonly i18n = inject(I18n);
 
@@ -70,6 +72,7 @@ export class Shell {
   protected readonly userMenuOpen = signal(false);
   protected readonly year = this.school.year;
   protected readonly unread = this.notices.unread;
+  protected readonly alertUnread = this.alerts.unread;
   protected readonly noticesEnabled = computed(
     () => this.auth.user()?.school_id != null && !this.auth.hasRole('super_admin'),
   );
@@ -315,10 +318,14 @@ export class Shell {
         this.school.load();
         this.settings.load();
         this.notices.refresh();
+        this.alerts.refresh();
       });
     });
     const timer = setInterval(() => {
-      if (started) this.notices.refresh();
+      if (started) {
+        this.notices.refresh();
+        this.alerts.refresh();
+      }
     }, NOTICE_POLL_MS);
     destroyRef.onDestroy(() => clearInterval(timer));
     this.router.events

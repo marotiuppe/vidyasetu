@@ -1,0 +1,110 @@
+<sms-drawer [label]="i18n.t('receipts.upload.title')" (closed)="closed.emit()">
+  <section class="receipt-upload" aria-labelledby="receipt-upload-title">
+    <h2 class="card-title" id="receipt-upload-title">{{ i18n.t('receipts.upload.title') }}</h2>
+    <p class="row-sub">{{ i18n.t('receipts.upload.subtitle') }}</p>
+    <p class="row-sub">
+      {{
+        i18n.t('receipts.upload.forInvoice', {
+          invoice: invoice().invoice_no,
+          student: invoice().student_name,
+        })
+      }}
+    </p>
+    <p class="row-sub">
+      {{ i18n.t('receipts.upload.balance', { amount: money(invoice().balance_paise) }) }}
+    </p>
+
+    @if (info().upi_id; as upi) {
+      <dl class="pay-to">
+        <div>
+          <dt>{{ i18n.t('receipts.upload.payTo') }}</dt>
+          <dd>{{ upi }}</dd>
+        </div>
+        @if (info().payee_name; as payee) {
+          <div>
+            <dt>{{ i18n.t('receipts.upload.payee') }}</dt>
+            <dd>{{ payee }}</dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <p class="notice" role="note">{{ i18n.t('receipts.upload.noUpi') }}</p>
+    }
+
+    <form class="stack" [formGroup]="form" (ngSubmit)="submit()" (input)="clearErrors()" novalidate>
+      <label class="field">
+        {{ i18n.t('receipts.upload.amount') }}
+        <input
+          class="input"
+          formControlName="amount"
+          inputmode="decimal"
+          autocomplete="off"
+          [attr.aria-invalid]="!!errors().amount"
+          [attr.aria-describedby]="errors().amount ? 'receipt-amount-err' : null"
+        />
+        @if (errors().amount; as message) {
+          <span class="field-error" id="receipt-amount-err">{{ message }}</span>
+        }
+      </label>
+
+      <label class="field">
+        {{ i18n.t('receipts.upload.utr') }}
+        <input
+          class="input"
+          formControlName="utr"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="35"
+          [attr.aria-invalid]="!!errors().utr"
+          [attr.aria-describedby]="errors().utr ? 'receipt-utr-hint receipt-utr-err' : 'receipt-utr-hint'"
+        />
+        <span class="hint" id="receipt-utr-hint">{{ i18n.t('receipts.upload.utrHint') }}</span>
+        @if (errors().utr; as message) {
+          <span class="field-error" id="receipt-utr-err">{{ message }}</span>
+        }
+      </label>
+
+      <label class="field">
+        {{ i18n.t('receipts.upload.paidOn') }}
+        <input
+          class="input"
+          type="date"
+          formControlName="paidOn"
+          [max]="maxDate"
+          [attr.aria-invalid]="!!errors().paidOn"
+        />
+        @if (errors().paidOn; as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </label>
+
+      <label class="field">
+        {{ i18n.t('receipts.upload.file') }}
+        <input
+          class="input"
+          type="file"
+          [accept]="fileAccept"
+          [attr.aria-invalid]="!!errors().file"
+          (change)="onFile($event)"
+        />
+        @if (errors().file; as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </label>
+
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" (click)="closed.emit()">
+          {{ i18n.t('receipts.upload.cancel') }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ busy() ? i18n.t('receipts.upload.sending') : i18n.t('receipts.upload.submit') }}
+        </button>
+      </div>
+    </form>
+  </section>
+</sms-drawer>

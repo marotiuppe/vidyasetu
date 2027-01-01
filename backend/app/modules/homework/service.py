@@ -14,6 +14,7 @@ from app.modules.exams.common import branch_filter
 from app.modules.exams.models import Subject
 from app.modules.homework.models import Homework
 from app.modules.homework.schemas import HomeworkIn, HomeworkOut, HomeworkPage, HomeworkPatch
+from app.modules.notifications import events as alert_events
 from app.modules.students.models import Enrollment, Student
 from app.modules.timetable import common
 from app.modules.timetable.common import FAMILY_ROLES, not_found
@@ -185,6 +186,15 @@ async def create_homework(db: AsyncSession, actor: User, data: HomeworkIn) -> Ho
     await db.flush()
     await audit.record(db, actor, "homework.created", "homework", homework.id)
     await db.commit()
+    await alert_events.homework_created(
+        school_id=section.school_id,
+        homework_id=homework.id,
+        section_id=section.id,
+        academic_year_id=year.id,
+        title=homework.title,
+        subject=subject.name,
+        due_date=data.due_date,
+    )
     return await _load_out(db, homework.id)
 
 

@@ -238,6 +238,14 @@ _school("fees.reminder_template", "text", G, "Reminder text",
         "Text used for fee reminders. Placeholders: {guardian}, {student}, {amount}, {date}.",
         "Dear {guardian}, fee of {amount} for {student} is due since {date}. Please pay at the "
         "school office.", max_len=500)
+_school("fees.receipt_upload_enabled", "bool", G, "Receipt upload",
+        "Let parents upload a UPI or bank receipt for an unpaid invoice. Staff check and approve "
+        "each one; nothing is approved automatically.", False)
+_school("fees.upi_id", "string", G, "UPI ID",
+        "UPI ID parents pay to, for example name@bank. Shown when they upload a receipt.",
+        max_len=100, pattern=r"^([A-Za-z0-9._-]{2,50}@[A-Za-z0-9.-]{2,50})?$")
+_school("fees.upi_payee_name", "string", G, "UPI payee name",
+        "Name of the account holder shown with the UPI ID.", max_len=100)
 G = "Year-end promotion"
 _school("promotion.undo_hours", "int", G, "Undo window (hours)",
         "How long after a year-end promotion it can still be undone.", 48,
@@ -273,6 +281,19 @@ _school("students.gov_ids_enabled", "bool", G, "Store PEN and APAAR IDs",
 G = "Admissions"
 _school("admissions.online_form_enabled", "bool", G, "Online admission form",
         "Let families apply through the public admission form for this school.", False)
+G = "Automation"
+_school("automation.homework", "bool", G, "Homework alerts",
+        "Tell families in the section when homework is given. Families see it in their alerts.",
+        False, edit=_OWNER_MGMT)
+_school("automation.notices", "bool", G, "Notice alerts",
+        "Tell the families a notice is for when it is posted.", False, edit=_OWNER_MGMT)
+_school("automation.results", "bool", G, "Result alerts",
+        "Tell families when exam results are published.", False, edit=_OWNER_MGMT)
+_school("automation.fee_payment", "bool", G, "Payment alerts",
+        "Tell families when a fee payment is recorded.", False, edit=_OWNER_MGMT)
+_school("automation.fee_due", "bool", G, "Fee due alerts",
+        "Remind families of overdue unpaid fees, at most once a week for each invoice.",
+        False, edit=_OWNER_MGMT)
 G = "Library"
 _school("library.loan_days", "int", G, "Loan period (days)",
         "How many days a borrower may keep a book before it is due.", 14, min=1, max=90)
@@ -354,7 +375,7 @@ G = "Personal"
 _add(SettingDef("user.language", "user", "choice", "en", G, "Language",
                 "Language of the app.", _EVERYONE, _EVERYONE, choices=("en", "mr"),
                 inherit="academic.default_language"))
-for _n in ("attendance", "fees", "notices", "results"):
+for _n in ("attendance", "fees", "notices", "results", "homework"):
     _add(SettingDef(f"user.notify_{_n}", "user", "choice", "app", G, f"Notify: {_n}",
                     f"How you want to hear about {_n}.", _EVERYONE, _EVERYONE,
                     choices=NOTIFY_CHOICES))

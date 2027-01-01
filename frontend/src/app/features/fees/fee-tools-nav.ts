@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
-import { FEE_MANAGER_ROLES, FEE_VIEW_ROLES } from '../../core/auth/permissions';
+import { FEE_MANAGER_ROLES, FEE_PAY_ROLES, FEE_VIEW_ROLES } from '../../core/auth/permissions';
 import { I18n } from '../../core/i18n/i18n';
 
 interface ToolLink {
@@ -49,6 +49,8 @@ export class FeeToolsNav {
       list.push({ path: '/fees/late-fees', labelKey: 'fees.tools.nav.lateFees' });
     if (this.auth.hasRole(...FEE_VIEW_ROLES))
       list.push({ path: '/fees/reminders', labelKey: 'fees.tools.nav.reminders' });
+    if (this.auth.hasRole(...FEE_PAY_ROLES))
+      list.push({ path: '/fees/receipts', labelKey: 'fees.tools.nav.receipts' });
     return list;
   });
 }

@@ -47,6 +47,7 @@ from app.modules.exams.schemas import (
     TermOut,
     TermPatch,
 )
+from app.modules.notifications import events as alert_events
 from app.modules.users.models import User
 
 DEFAULT_SCALE_NAME = "CBSE 9-point"
@@ -429,6 +430,14 @@ async def update_exam(db: AsyncSession, actor: User, exam_id: int, data: ExamPat
             db, actor, "exam.locked" if exam.locked else "exam.unlocked", "exam", exam.id
         )
     await db.commit()
+    if publish_changed and exam.published:
+        await alert_events.exam_published(
+            school_id=exam.school_id,
+            branch_id=exam.branch_id,
+            exam_id=exam.id,
+            exam_name=exam.name,
+            term_name=term.name,
+        )
     return exam_out(exam, term.name)
 
 

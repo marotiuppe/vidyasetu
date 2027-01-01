@@ -10,6 +10,7 @@
       [roleLabel]="roleLabel()"
       [logoUrl]="showSchoolLogo() ? logoUrl() : null"
       [unread]="unread()"
+      [alertUnread]="alertUnread()"
       (toggled)="toggleCollapsed()"
       (picked)="closeOverlays()"
       (logoFailed)="logoFailed.set(true)"
