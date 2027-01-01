@@ -1,0 +1,251 @@
+@if (enabled()) {
+  <button
+    #launcher
+    type="button"
+    class="launcher"
+    [attr.aria-expanded]="open()"
+    aria-controls="assistant-panel"
+    (click)="toggle()"
+  >
+    <sms-icon name="chat" [size]="18" />
+    <span>{{ i18n.t('assistant.open') }}</span>
+  </button>
+
+  @if (open()) {
+    <div
+      id="assistant-panel"
+      class="panel"
+      role="dialog"
+      aria-labelledby="assistant-title"
+      (keydown.escape)="close()"
+    >
+      <header class="panel-head">
+        <h2 #heading id="assistant-title" class="panel-title" tabindex="-1">
+          {{ i18n.t('assistant.title') }}
+        </h2>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="i18n.t('assistant.close')"
+          (click)="close()"
+        >
+          <sms-icon name="close" [size]="18" />
+        </button>
+      </header>
+
+      @switch (mode()) {
+        @case ('chat') {
+          <div class="panel-body">
+            <div
+              #log
+              class="log"
+              role="log"
+              aria-live="polite"
+              [attr.aria-label]="i18n.t('assistant.log')"
+            >
+              @for (m of messages(); track m.id) {
+                <p class="msg" [class.msg-visitor]="m.from === 'visitor'">
+                  <span class="sr-only">
+                    {{ m.from === 'visitor' ? i18n.t('assistant.you') : i18n.t('assistant.bot') }}:
+                  </span>
+                  {{ m.text }}
+                </p>
+              }
+            </div>
+
+            @if (showFallback()) {
+              <div class="fallback">
+                <button type="button" class="btn btn-ghost" (click)="startEnquiry('call')">
+                  {{ i18n.t('assistant.callMe') }}
+                </button>
+                <button type="button" class="btn btn-ghost" (click)="startEnquiry('visit')">
+                  {{ i18n.t('assistant.bookVisit') }}
+                </button>
+              </div>
+            }
+
+            @if (quickQuestions().length > 0) {
+              <p class="quick-label" id="assistant-questions-label">
+                {{ i18n.t('assistant.questions') }}
+              </p>
+              <ul class="quick-list" aria-labelledby="assistant-questions-label">
+                @for (f of quickQuestions(); track f.id) {
+                  <li>
+                    <button type="button" class="quick-btn" (click)="askFaq(f)">
+                      {{ f.question }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+
+            <form class="ask" (submit)="askTyped($event)">
+              <label class="sr-only" for="assistant-ask">
+                {{ i18n.t('assistant.inputLabel') }}
+              </label>
+              <input
+                id="assistant-ask"
+                class="input"
+                type="text"
+                maxlength="300"
+                autocomplete="off"
+                [placeholder]="i18n.t('assistant.inputPlaceholder')"
+                [value]="draft()"
+                (input)="onDraft($event)"
+              />
+              <button type="submit" class="btn btn-primary" [disabled]="!draft().trim()">
+                {{ i18n.t('assistant.send') }}
+              </button>
+            </form>
+
+            <div class="apply-row">
+              <button type="button" class="btn btn-ghost" (click)="applyOnline()">
+                {{ i18n.t('assistant.applyOnline') }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @case ('form') {
+          <div class="panel-body">
+            <h3 #modeTitle class="mode-title" tabindex="-1">
+              {{
+                purpose() === 'visit'
+                  ? i18n.t('assistant.form.visitTitle')
+                  : i18n.t('assistant.form.callTitle')
+              }}
+            </h3>
+            <p class="hint">{{ i18n.t('assistant.form.hint') }}</p>
+
+            <form class="enquiry" [formGroup]="form" (ngSubmit)="submitLead()" novalidate>
+              <label class="field">
+                <span>{{ i18n.t('assistant.form.parentName') }} <span aria-hidden="true">*</span></span>
+                <input
+                  class="input"
+                  formControlName="parent_name"
+                  autocomplete="name"
+                  maxlength="200"
+                />
+                @if (form.controls.parent_name.touched && form.controls.parent_name.invalid) {
+                  <span class="field-error">{{ i18n.t('admissions.form.nameRequired') }}</span>
+                }
+              </label>
+
+              <label class="field">
+                <span>{{ i18n.t('assistant.form.phone') }} <span aria-hidden="true">*</span></span>
+                <input
+                  class="input"
+                  type="tel"
+                  formControlName="phone"
+                  autocomplete="tel"
+                  maxlength="20"
+                />
+                @if (form.controls.phone.touched && form.controls.phone.invalid) {
+                  <span class="field-error">
+                    {{
+                      form.controls.phone.hasError('required')
+                        ? i18n.t('admissions.form.phoneRequired')
+                        : i18n.t('admissions.form.phoneInvalid')
+                    }}
+                  </span>
+                }
+              </label>
+
+              <label class="field">
+                {{ i18n.t('assistant.form.studentName') }}
+                <input class="input" formControlName="student_name" autocomplete="off" maxlength="200" />
+              </label>
+
+              @if (info().branches.length > 1) {
+                <label class="field">
+                  <span>{{ i18n.t('assistant.form.branch') }} <span aria-hidden="true">*</span></span>
+                  <select class="input" formControlName="branch_id" (change)="onBranchChange()">
+                    <option [ngValue]="0">{{ i18n.t('assistant.form.pickBranch') }}</option>
+                    @for (b of info().branches; track b.id) {
+                      <option [ngValue]="b.id">{{ b.name }}</option>
+                    }
+                  </select>
+                  @if (form.controls.branch_id.touched && form.controls.branch_id.invalid) {
+                    <span class="field-error">{{ i18n.t('admissions.form.branchRequired') }}</span>
+                  }
+                </label>
+              }
+
+              <label class="field">
+                {{ i18n.t('assistant.form.class') }}
+                <select class="input" formControlName="class_id">
+                  <option [ngValue]="0">{{ i18n.t('assistant.form.classAny') }}</option>
+                  @for (c of classOptions(); track c.id) {
+                    <option [ngValue]="c.id">{{ c.name }}</option>
+                  }
+                </select>
+              </label>
+
+              <label class="field">
+                {{ i18n.t('assistant.form.visitDate') }}
+                <input
+                  class="input"
+                  type="date"
+                  formControlName="preferred_visit_date"
+                  [min]="today"
+                  [max]="latestVisit"
+                />
+                @if (form.controls.preferred_visit_date.invalid) {
+                  <span class="field-error">{{ i18n.t('assistant.form.dateRange') }}</span>
+                }
+              </label>
+
+              <!-- Honeypot: keep it empty. People cannot see or reach it. -->
+              <div class="hp" aria-hidden="true">
+                <label>
+                  {{ i18n.t('apply.honeypot') }}
+                  <input type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+                </label>
+              </div>
+
+              <label class="consent">
+                <input type="checkbox" formControlName="consent" />
+                <span>
+                  {{ i18n.t('assistant.form.consent') }}
+                  <a [routerLink]="['/s', code(), 'privacy']">{{
+                    i18n.t('assistant.form.privacyLink')
+                  }}</a>
+                </span>
+              </label>
+              @if (form.controls.consent.touched && form.controls.consent.invalid) {
+                <p class="field-error">{{ i18n.t('apply.consentRequired') }}</p>
+              }
+
+              @if (submitError(); as message) {
+                <p class="form-error" role="alert">{{ message }}</p>
+              }
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-ghost" (click)="backToChat()">
+                  {{ i18n.t('assistant.form.back') }}
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+                  {{ submitting() ? i18n.t('assistant.form.submitting') : i18n.t('assistant.form.submit') }}
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+
+        @case ('sent') {
+          <div class="panel-body">
+            <h3 #modeTitle class="mode-title" tabindex="-1">
+              {{ i18n.t('assistant.sent.title') }}
+            </h3>
+            <p class="hint">{{ i18n.t('assistant.sent.hint') }}</p>
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" (click)="backToChat()">
+                {{ i18n.t('assistant.form.back') }}
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  }
+}

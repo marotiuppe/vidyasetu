@@ -1,0 +1,169 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ i18n.t('assistant.leads.title') }}</h1>
+    <p class="page-subtitle">{{ i18n.t('assistant.leads.subtitle') }}</p>
+  </div>
+</div>
+
+<sms-admission-subnav />
+
+<div class="stack">
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="leads-title">
+    <h2 class="card-title" id="leads-title">{{ i18n.t('assistant.leads.title') }}</h2>
+
+    <div class="toolbar">
+      <label class="field">
+        {{ i18n.t('assistant.leads.status') }}
+        <select class="input" (change)="setStatus($event)">
+          <option value="" [selected]="status() === ''">
+            {{ i18n.t('assistant.leads.statusAll') }}
+          </option>
+          @for (s of statuses; track s) {
+            <option [value]="s" [selected]="status() === s">{{ i18n.t(statusKey(s)) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (loading()) {
+      <p class="empty" role="status">{{ i18n.t('assistant.leads.loading') }}</p>
+    } @else if (items().length === 0) {
+      <p class="empty" role="status">{{ i18n.t('assistant.leads.empty') }}</p>
+    } @else {
+      <ul class="rows">
+        @for (lead of items(); track lead.id) {
+          <li class="row">
+            <span class="row-main">
+              <button type="button" class="lead-open" (click)="open(lead)">
+                {{ lead.parent_name }}
+              </button>
+              <span class="row-sub">
+                @if (lead.student_name) {
+                  {{ i18n.t('assistant.leads.student') }}: {{ lead.student_name }} ·
+                }
+                {{ lead.class_name ?? i18n.t('admissions.noClass') }}
+                @if (canPickBranch && lead.branch_name) {
+                  · {{ lead.branch_name }}
+                }
+              </span>
+              <span class="row-sub">
+                <a class="tel" [href]="telHref(lead.phone)">{{ lead.phone }}</a>
+                ·
+                {{
+                  lead.preferred_visit_date
+                    ? i18n.t('assistant.leads.visitOn', {
+                        date: formatDate(lead.preferred_visit_date, lang()),
+                      })
+                    : i18n.t('assistant.leads.noVisit')
+                }}
+              </span>
+            </span>
+            <span class="badge" [class]="badge(lead.lead_status)">
+              {{ i18n.t(statusKey(lead.lead_status)) }}
+            </span>
+          </li>
+        }
+      </ul>
+
+      <nav class="pager" [attr.aria-label]="i18n.t('assistant.leads.title')">
+        <span>{{ i18n.t('admissions.range', { from: from(), to: to(), total: total() }) }}</span>
+        <span class="row-actions">
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="page() <= 1" (click)="prev()">
+            {{ i18n.t('admissions.prev') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            [disabled]="to() >= total()"
+            (click)="next()"
+          >
+            {{ i18n.t('admissions.next') }}
+          </button>
+        </span>
+      </nav>
+    }
+  </section>
+</div>
+
+@if (selected(); as lead) {
+  <sms-drawer [open]="true" [label]="lead.parent_name" (closed)="closeLead()">
+    <section class="panel-stack" aria-labelledby="lead-title">
+      <h2 class="card-title" id="lead-title">{{ lead.parent_name }}</h2>
+      <p class="hint">
+        {{ i18n.t('assistant.leads.received', { date: formatDate(lead.created_at, lang()) }) }}
+      </p>
+
+      <dl class="facts">
+        @if (lead.student_name) {
+          <dt>{{ i18n.t('assistant.leads.student') }}</dt>
+          <dd>{{ lead.student_name }}</dd>
+        }
+        <dt>{{ i18n.t('assistant.leads.phone') }}</dt>
+        <dd><a class="tel" [href]="telHref(lead.phone)">{{ lead.phone }}</a></dd>
+        <dt>{{ i18n.t('admissions.form.class') }}</dt>
+        <dd>{{ lead.class_name ?? i18n.t('admissions.noClass') }}</dd>
+        @if (lead.branch_name) {
+          <dt>{{ i18n.t('assistant.leads.branch') }}</dt>
+          <dd>{{ lead.branch_name }}</dd>
+        }
+      </dl>
+
+      <a class="btn btn-primary call-btn" [href]="telHref(lead.phone)">
+        <sms-icon name="phone" [size]="16" />
+        {{ i18n.t('assistant.leads.call') }} {{ lead.phone }}
+      </a>
+
+      <h3 class="group-title">{{ i18n.t('assistant.leads.questions') }}</h3>
+      @if (lead.chat_history.length > 0) {
+        <ul class="questions">
+          @for (q of lead.chat_history; track $index) {
+            <li>{{ q }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="hint">{{ i18n.t('assistant.leads.noQuestions') }}</p>
+      }
+
+      <form class="stack-tight" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <label class="field">
+          {{ i18n.t('assistant.leads.statusField') }}
+          <select class="input" formControlName="lead_status">
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ i18n.t(statusKey(s)) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          {{ i18n.t('assistant.leads.visitField') }}
+          <input class="input" type="date" formControlName="preferred_visit_date" />
+        </label>
+
+        <label class="field">
+          {{ i18n.t('assistant.leads.note') }}
+          <textarea class="input" rows="4" maxlength="500" formControlName="note"></textarea>
+          @if (form.controls.note.invalid) {
+            <span class="field-error">{{ i18n.t('assistant.faqs.form.required') }}</span>
+          }
+        </label>
+
+        @if (saveError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+        @if (saved()) {
+          <p class="hint" role="status">{{ i18n.t('assistant.leads.saved') }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? i18n.t('assistant.leads.saving') : i18n.t('assistant.leads.save') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </sms-drawer>
+}

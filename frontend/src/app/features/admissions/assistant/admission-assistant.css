@@ -1,0 +1,259 @@
+:host {
+  display: contents;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Floating launcher, bottom right, kept clear of the form's submit button by the panel offset. */
+.launcher {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary-ink);
+  background: var(--primary);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+}
+
+.launcher:focus-visible,
+.icon-btn:focus-visible,
+.quick-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.panel {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + 44px + var(--space-3));
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  width: min(392px, calc(100vw - 2 * var(--space-4)));
+  max-height: min(600px, calc(100dvh - 140px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+@media (max-width: 639px) {
+  .panel {
+    left: var(--space-2);
+    right: var(--space-2);
+    width: auto;
+    max-height: calc(100dvh - 120px);
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.panel-title:focus,
+.mode-title:focus {
+  outline: none;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  overflow-y: auto;
+  min-height: 0;
+  font-size: 0.875rem;
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.msg {
+  margin: 0;
+  max-width: 88%;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  background: var(--surface-tint);
+  border-radius: var(--radius-md);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.msg-visitor {
+  align-self: flex-end;
+  color: var(--primary-ink);
+  background: var(--primary);
+}
+
+.fallback,
+.apply-row,
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.fallback .btn,
+.apply-row .btn,
+.form-actions .btn {
+  min-height: 44px;
+}
+
+.quick-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quick-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.quick-btn {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.quick-btn:hover {
+  background: var(--surface-tint);
+}
+
+.ask {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.ask .input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.ask .btn {
+  min-height: 44px;
+}
+
+.mode-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.enquiry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.enquiry .input {
+  min-height: 44px;
+}
+
+.consent {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.consent input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.consent a {
+  color: var(--green);
+}
+
+/* Honeypot: off-screen for people and skipped by keyboard and screen readers. */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-soft);
+}

@@ -23,6 +23,7 @@ import { GENDERS, Gender, RELATIONS, Relation } from '../../core/api/students.ap
 import { I18n } from '../../core/i18n/i18n';
 import { todayIst } from '../../core/ui/dates';
 import { PHONE_PATTERN } from '../students/student-labels';
+import { AdmissionAssistant } from './assistant/admission-assistant';
 
 const PRODUCT_NAME = 'Vidyasetu';
 
@@ -32,7 +33,7 @@ const PRODUCT_NAME = 'Vidyasetu';
  */
 @Component({
   selector: 'sms-apply-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AdmissionAssistant],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './apply-page.html',
   styleUrl: './apply-page.css',

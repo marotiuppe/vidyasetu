@@ -37,7 +37,13 @@
       <p class="page-subtitle">{{ i18n.t('apply.subtitle') }}</p>
     </div>
 
-    <form class="card apply-card apply-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <form
+      id="apply-form"
+      class="card apply-card apply-form"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+    >
       <h2 class="group-title">{{ i18n.t('apply.student') }}</h2>
       <div class="form-grid">
         @if (data.branches.length > 1) {
@@ -192,3 +198,9 @@
     </form>
   }
 </main>
+
+@if (info(); as data) {
+  @if (data.open) {
+    <sms-admission-assistant [code]="code()" [info]="data" />
+  }
+}

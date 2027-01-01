@@ -281,6 +281,9 @@ _school("students.gov_ids_enabled", "bool", G, "Store PEN and APAAR IDs",
 G = "Admissions"
 _school("admissions.online_form_enabled", "bool", G, "Online admission form",
         "Let families apply through the public admission form for this school.", False)
+_school("admissions.assistant_enabled", "bool", G, "Admission assistant",
+        "Show the question-and-answer chat on the public admission page, and take enquiries "
+        "from it.", False, edit=_OWNER_MGMT)
 G = "Automation"
 _school("automation.homework", "bool", G, "Homework alerts",
         "Tell families in the section when homework is given. Families see it in their alerts.",

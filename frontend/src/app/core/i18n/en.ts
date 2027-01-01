@@ -18,6 +18,7 @@ import { EN_CERTIFICATES } from './en.certificates';
 import { EN_LIBRARY } from './en.library';
 import { EN_RECEIPTS } from './en.receipts';
 import { EN_AUTOMATION } from './en.automation';
+import { EN_ASSISTANT } from './en.assistant';
 
 /** English UI strings for the Settings area. English is the fallback for every language. */
 export const EN: Record<string, string> = {
@@ -41,6 +42,7 @@ export const EN: Record<string, string> = {
   ...EN_LIBRARY,
   ...EN_RECEIPTS,
   ...EN_AUTOMATION,
+  ...EN_ASSISTANT,
   'nav.settings': 'Settings',
   'settings.choice.en': 'English',
   'settings.choice.mr': 'मराठी',

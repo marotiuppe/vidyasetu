@@ -18,6 +18,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { Icon } from '../../core/ui/icon';
 import { sourceKey, statusBadge, statusKey } from './admission-labels';
 import { Drawer } from '../../core/ui/drawer';
+import { AdmissionSubnav } from './admission-subnav';
 
 const PAGE_SIZE = 25;
 
@@ -29,7 +30,7 @@ interface Filters {
 
 @Component({
   selector: 'sms-admission-list',
-  imports: [Drawer, RouterOutlet, RouterLink, Icon],
+  imports: [Drawer, RouterOutlet, RouterLink, Icon, AdmissionSubnav],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admission-list.html',
   styleUrl: './admission-list.css',

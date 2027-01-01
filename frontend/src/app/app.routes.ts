@@ -163,6 +163,18 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'admissions/leads',
+        data: { title: 'Enquiry calls', titleKey: 'assistant.leads.nav' },
+        canActivate: [roleGuard(...ADMISSION_ROLES), moduleGuard('admissions')],
+        loadComponent: () => import('./features/admissions/lead-list').then((m) => m.LeadList),
+      },
+      {
+        path: 'admissions/faqs',
+        data: { title: 'Chat answers', titleKey: 'assistant.faqs.nav' },
+        canActivate: [roleGuard(...ADMISSION_ROLES), moduleGuard('admissions')],
+        loadComponent: () => import('./features/admissions/faq-list').then((m) => m.FaqList),
+      },
+      {
         path: 'admissions',
         data: { title: 'Admissions', titleKey: 'admissions.nav' },
         canActivate: [roleGuard(...ADMISSION_ROLES), moduleGuard('admissions')],

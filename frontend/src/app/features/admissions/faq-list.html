@@ -1,0 +1,158 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ i18n.t('assistant.faqs.title') }}</h1>
+    <p class="page-subtitle">{{ i18n.t('assistant.faqs.subtitle') }}</p>
+  </div>
+  @if (canWrite) {
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" (click)="startNew()">
+        <sms-icon name="plus" [size]="16" />
+        {{ i18n.t('assistant.faqs.add') }}
+      </button>
+    </div>
+  }
+</div>
+
+<sms-admission-subnav />
+
+<div class="stack">
+  @if (!canWrite) {
+    <p class="hint" role="note">{{ i18n.t('assistant.faqs.readOnly') }}</p>
+  }
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="faqs-title">
+    <h2 class="card-title" id="faqs-title">{{ i18n.t('assistant.faqs.title') }}</h2>
+
+    @if (loading()) {
+      <p class="empty" role="status">{{ i18n.t('assistant.faqs.loading') }}</p>
+    } @else if (items().length === 0) {
+      <p class="empty" role="status">{{ i18n.t('assistant.faqs.empty') }}</p>
+    } @else {
+      <ul class="rows">
+        @for (faq of items(); track faq.id) {
+          <li class="row">
+            <span class="row-main">
+              <span class="faq-question">{{ faq.question }}</span>
+              <span class="row-sub">
+                {{ i18n.t(faq.language === 'mr' ? 'settings.choice.mr' : 'settings.choice.en') }}
+                · {{ branchLabel(faq) }} ·
+                {{ i18n.t('assistant.faqs.order', { n: faq.sort_order }) }}
+              </span>
+            </span>
+            <span class="row-actions">
+              <span class="badge" [class]="faq.active ? 'badge-success' : 'badge-muted'">
+                {{ faq.active ? i18n.t('assistant.faqs.shown') : i18n.t('assistant.faqs.hidden') }}
+              </span>
+              @if (canEdit(faq)) {
+                <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(faq)">
+                  <sms-icon name="edit" [size]="14" />
+                  {{ i18n.t('assistant.faqs.edit') }}
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="remove(faq)">
+                  <sms-icon name="trash" [size]="14" />
+                  {{ i18n.t('assistant.faqs.delete') }}
+                </button>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>
+
+@if (editing(); as draft) {
+  <sms-drawer
+    [open]="true"
+    [label]="draft.id === null ? i18n.t('assistant.faqs.form.newTitle') : i18n.t('assistant.faqs.form.editTitle')"
+    (closed)="closeEditor()"
+  >
+    <section class="panel-stack">
+      <h2 class="card-title">
+        {{
+          draft.id === null
+            ? i18n.t('assistant.faqs.form.newTitle')
+            : i18n.t('assistant.faqs.form.editTitle')
+        }}
+      </h2>
+
+      <form class="stack-tight" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <label class="field">
+          {{ i18n.t('assistant.faqs.form.question') }} <span aria-hidden="true">*</span>
+          <input class="input" type="text" maxlength="300" autocomplete="off" formControlName="question" />
+          @if (fieldError(form.controls.question); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </label>
+
+        <label class="field">
+          {{ i18n.t('assistant.faqs.form.answer') }} <span aria-hidden="true">*</span>
+          <textarea class="input" rows="6" maxlength="2000" formControlName="answer"></textarea>
+          @if (fieldError(form.controls.answer); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </label>
+
+        <label class="field">
+          {{ i18n.t('assistant.faqs.form.keywords') }}
+          <input class="input" type="text" maxlength="300" autocomplete="off" formControlName="keywords" />
+          <span class="hint">{{ i18n.t('assistant.faqs.form.keywordsHint') }}</span>
+          @if (fieldError(form.controls.keywords); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </label>
+
+        <label class="field">
+          {{ i18n.t('assistant.faqs.form.language') }}
+          <select class="input" formControlName="language">
+            @for (l of languages; track l) {
+              <option [value]="l">{{ i18n.t(l === 'mr' ? 'settings.choice.mr' : 'settings.choice.en') }}</option>
+            }
+          </select>
+        </label>
+
+        @if (owner) {
+          <label class="field">
+            {{ i18n.t('assistant.faqs.form.branch') }}
+            <select class="input" formControlName="branch_id">
+              <option [ngValue]="0">{{ i18n.t('assistant.faqs.allBranches') }}</option>
+              @for (b of branches(); track b.id) {
+                <option [ngValue]="b.id">{{ b.name }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        <label class="field">
+          {{ i18n.t('assistant.faqs.form.sortOrder') }}
+          <input class="input" type="number" min="0" max="999" step="1" formControlName="sort_order" />
+          @if (fieldError(form.controls.sort_order); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </label>
+
+        <label class="check">
+          <input type="checkbox" formControlName="active" />
+          {{ i18n.t('assistant.faqs.form.active') }}
+        </label>
+
+        @if (saveError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" (click)="closeEditor()">
+            {{ i18n.t('assistant.faqs.form.cancel') }}
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? i18n.t('assistant.faqs.form.saving') : i18n.t('assistant.faqs.form.save') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </sms-drawer>
+}

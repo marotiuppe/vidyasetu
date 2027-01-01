@@ -549,7 +549,7 @@ def _hidden() -> ApiError:
     return ApiError(status.HTTP_404_NOT_FOUND, "Not found", "not_found")
 
 
-async def _public_school(db: AsyncSession, code: str) -> School:
+async def public_school(db: AsyncSession, code: str) -> School:
     """The school for a public form. Unknown code, inactive school, module or form switched off:
     all give the same 404 so nothing about the school is revealed."""
     school: School | None = await db.scalar(
@@ -567,7 +567,7 @@ async def _public_school(db: AsyncSession, code: str) -> School:
 
 
 async def public_info(db: AsyncSession, code: str) -> PublicAdmissions:
-    school = await _public_school(db, code)
+    school = await public_school(db, code)
     branches = list(
         await db.scalars(
             select(Branch)
@@ -592,7 +592,7 @@ async def public_info(db: AsyncSession, code: str) -> PublicAdmissions:
 
 
 async def public_apply(db: AsyncSession, code: str, data: PublicApply) -> PublicReference:
-    school = await _public_school(db, code)
+    school = await public_school(db, code)
     if data.website.strip():
         # Honeypot: a filled hidden field means a bot. Answer like a real save, store nothing.
         return PublicReference(reference="APP-0")

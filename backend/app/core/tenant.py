@@ -6,6 +6,7 @@ from typing import Any
 from sqlalchemy import Select, and_, exists, false, or_, select
 
 from app.modules.academics.models import AcademicYear
+from app.modules.admissions.assistant_models import AdmissionFaq, AdmissionLead
 from app.modules.admissions.models import AdmissionApplication
 from app.modules.attendance.models import Holiday
 from app.modules.branches.models import Branch
@@ -123,6 +124,42 @@ def scope_admissions(stmt: AnySelect, user: User) -> AnySelect:
     if user.branch_id is None:
         return stmt.where(false())
     return stmt.where(AdmissionApplication.branch_id == user.branch_id)
+
+
+ADMISSIONS_STAFF_ROLES = frozenset(
+    {Role.SCHOOL_OWNER, Role.MANAGEMENT, Role.HEADMASTER, Role.CLERK}
+)
+
+
+def scope_admission_leads(stmt: AnySelect, user: User) -> AnySelect:
+    """Admission enquiries (any select that includes `AdmissionLead`): the owner sees the school;
+    other admissions staff their branch plus enquiries not tied to a branch. Without a branch they
+    see only the enquiries not tied to a branch."""
+    if user.role not in ADMISSIONS_STAFF_ROLES or user.school_id is None:
+        return stmt.where(false())
+    stmt = stmt.where(AdmissionLead.school_id == user.school_id)
+    if user.role == Role.SCHOOL_OWNER:
+        return stmt
+    if user.branch_id is None:
+        return stmt.where(AdmissionLead.branch_id.is_(None))
+    return stmt.where(
+        or_(AdmissionLead.branch_id == user.branch_id, AdmissionLead.branch_id.is_(None))
+    )
+
+
+def scope_admission_faqs(stmt: AnySelect, user: User) -> AnySelect:
+    """Chat answers (any select that includes `AdmissionFaq`): the owner sees all of the school's;
+    other admissions staff see the answers of their branch plus the ones for every branch."""
+    if user.role not in ADMISSIONS_STAFF_ROLES or user.school_id is None:
+        return stmt.where(false())
+    stmt = stmt.where(AdmissionFaq.school_id == user.school_id)
+    if user.role == Role.SCHOOL_OWNER:
+        return stmt
+    if user.branch_id is None:
+        return stmt.where(AdmissionFaq.branch_id.is_(None))
+    return stmt.where(
+        or_(AdmissionFaq.branch_id == user.branch_id, AdmissionFaq.branch_id.is_(None))
+    )
 
 
 def scope_exams(stmt: AnySelect, model: Any, user: User) -> AnySelect:
