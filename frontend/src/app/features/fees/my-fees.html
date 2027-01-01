@@ -76,7 +76,7 @@
             {{ i18n.t('fees.daily.due', { date: formatDate(inv.due_date, i18n.lang()) }) }}
           </p>
           @if (canUpload(inv)) {
-            <button type="button" class="btn btn-primary btn-sm" (click)="openUpload(inv)">
+            <button type="button" class="btn btn-primary btn-sm upload" (click)="openUpload(inv)">
               <sms-icon name="upload" [size]="14" />
               {{ i18n.t('receipts.upload.open') }}
             </button>
