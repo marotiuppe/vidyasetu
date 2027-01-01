@@ -4,6 +4,7 @@ Nothing here approves a receipt on its own. Approval records a normal Payment th
 `service.record_payment`, in the same transaction that flips the submission to `approved`.
 """
 
+import asyncio
 import hashlib
 import io
 import re
@@ -12,6 +13,7 @@ from datetime import date
 from typing import Any, cast
 
 from fastapi import HTTPException, status
+from fastapi.concurrency import run_in_threadpool
 from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy import func, select, update
 from sqlalchemy.engine import CursorResult
@@ -42,13 +44,16 @@ from app.modules.students.models import Student
 from app.modules.users.models import User
 
 MAX_RECEIPT_BYTES = 2 * 1024 * 1024
-MAX_RECEIPT_PIXELS = 25_000_000
+MAX_RECEIPT_PIXELS = 12_000_000
+MAX_RECEIPT_SIDE = 2000
 MAX_PENDING_PER_INVOICE = 3
 
 _PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 _JPEG_MAGIC = b"\xff\xd8\xff"
 _UTR_SPACES = re.compile(r"\s+")
 _UTR_VALID = re.compile(r"[A-Z0-9]{8,35}")
+# Decoding an image is memory-hungry and the server is small.
+_IMAGE_SLOTS = asyncio.Semaphore(2)
 
 
 def _family_school(actor: User) -> int:
@@ -73,7 +78,8 @@ def normalise_utr(value: str) -> str:
 
 
 def normalise_receipt_image(raw: bytes) -> tuple[bytes, str]:
-    """Check the real file type (magic bytes, not the client's claim), decode it and re-encode it.
+    """Check the real file type (magic bytes, not the client's claim), decode it and re-encode it
+    as a JPEG no larger than MAX_RECEIPT_SIDE on either side.
 
     Re-encoding drops all metadata (EXIF, GPS, text chunks) and keeps only the pixels. Returns the
     new bytes and their content type.
@@ -83,9 +89,9 @@ def normalise_receipt_image(raw: bytes) -> tuple[bytes, str]:
     if len(raw) > MAX_RECEIPT_BYTES:
         raise ApiError(413, "The file is larger than 2 MB", "file_too_large")
     if raw.startswith(_PNG_MAGIC):
-        kind, content_type = "PNG", "image/png"
+        kind = "PNG"
     elif raw.startswith(_JPEG_MAGIC):
-        kind, content_type = "JPEG", "image/jpeg"
+        kind = "JPEG"
     else:
         raise _invalid_image()
     try:
@@ -101,12 +107,13 @@ def normalise_receipt_image(raw: bytes) -> tuple[bytes, str]:
             frame = Image.open(io.BytesIO(raw), formats=[kind])
             frame.load()
             upright = ImageOps.exif_transpose(frame)
+            flat = upright.convert("RGB")
+            flat.thumbnail((MAX_RECEIPT_SIDE, MAX_RECEIPT_SIDE))
             out = io.BytesIO()
-            if kind == "PNG":
-                upright.convert("RGBA").save(out, format="PNG", optimize=True)
-            else:
-                upright.convert("RGB").save(out, format="JPEG", quality=90)
-            return out.getvalue(), content_type
+            flat.save(out, format="JPEG", quality=85)
+            if out.tell() > MAX_RECEIPT_BYTES:
+                raise ApiError(413, "The image is too large", "file_too_large")
+            return out.getvalue(), "image/jpeg"
     except ApiError:
         raise
     except (
@@ -121,8 +128,26 @@ def normalise_receipt_image(raw: bytes) -> tuple[bytes, str]:
         raise _invalid_image() from None
 
 
+async def _check_utr_not_paid(
+    db: AsyncSession, school_id: int, utr: str, *, excluding: int | None = None
+) -> None:
+    """Raise 409 when a received payment (for example one the office typed in) has this UTR."""
+    reference = func.upper(func.replace(Payment.reference, " ", ""))
+    stmt = select(Payment.id).where(
+        Payment.school_id == school_id,
+        Payment.status == PaymentStatus.RECEIVED,
+        reference == utr,
+    )
+    if excluding is not None:
+        stmt = stmt.where(Payment.id != excluding)
+    if await db.scalar(stmt.limit(1)) is not None:
+        raise ApiError(409, "A payment with this UTR number is already recorded", "duplicate_utr")
+
+
 async def _check_duplicates(db: AsyncSession, school_id: int, utr: str, digest: str) -> None:
-    """Raise 409 when an open (not rejected) submission already has this UTR or this image."""
+    """Raise 409 when this UTR is already paid, or an open (not rejected) submission already has
+    this UTR or this image."""
+    await _check_utr_not_paid(db, school_id, utr)
     open_ = FeeReceiptSubmission.status != FeeReceiptStatus.REJECTED
     same_utr = await db.scalar(
         select(FeeReceiptSubmission.id)
@@ -248,9 +273,6 @@ async def submit(
         raise ApiError(422, "Amount must be more than zero", "invalid_amount")
     if paid_on > today():
         raise ApiError(422, "Payment date cannot be in the future", "future_date")
-    image, content_type = normalise_receipt_image(data)
-    digest = hashlib.sha256(image).hexdigest()
-
     # Own children only: the invoice must belong to a student this login may see.
     inv = await db.scalar(
         scope_students(select(Invoice).join(Student, Student.id == Invoice.student_id), actor)
@@ -289,6 +311,10 @@ async def submit(
             "Receipts for this invoice are already waiting for review",
             "too_many_pending",
         )
+    await _check_utr_not_paid(db, school_id, utr)
+    async with _IMAGE_SLOTS:
+        image, content_type = await run_in_threadpool(normalise_receipt_image, data)
+    digest = hashlib.sha256(image).hexdigest()
     await _check_duplicates(db, school_id, utr, digest)
 
     branch_id = inv.branch_id
@@ -395,6 +421,8 @@ async def approve(db: AsyncSession, actor: User, submission_id: int) -> ReceiptS
     school_id = sub.school_id
     branch_id = sub.branch_id
     invoice_id = sub.invoice_id
+    utr = sub.utr_number
+    await _check_utr_not_paid(db, school_id, utr)
     payment_in = PaymentCreate(
         amount_paise=sub.amount_paise,
         method=PaymentMethod.UPI,
@@ -404,6 +432,7 @@ async def approve(db: AsyncSession, actor: User, submission_id: int) -> ReceiptS
 
     async def flip(payment_id: int) -> None:
         # Runs inside record_payment's transaction. Only one caller can move pending -> approved.
+        await _check_utr_not_paid(db, school_id, utr, excluding=payment_id)
         result = cast(
             CursorResult[Any],
             await db.execute(

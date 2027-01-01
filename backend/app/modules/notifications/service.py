@@ -1,8 +1,9 @@
 """In-app alerts: the signed-in user's inbox, and the Automation page for school staff."""
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
+from sqlalchemy.sql.elements import ColumnElement
 
 from app.core.errors import ApiError
 from app.core.tenant import (
@@ -11,6 +12,7 @@ from app.core.tenant import (
     AnySelect,
     scope_alerts,
     scope_automation_log,
+    scope_students,
 )
 from app.db.base import utcnow
 from app.modules.notifications import events
@@ -48,9 +50,29 @@ def _school_of(user: User, *, edit: bool = False) -> int:
     return user.school_id
 
 
-def _inbox(stmt: AnySelect, user: User) -> AnySelect:
-    """Only the user's own alerts that were not cancelled."""
-    return scope_alerts(stmt, user).where(NotificationLog.status == AlertStatus.SENT)
+async def _visible(db: AsyncSession, user: User) -> list[ColumnElement[bool]]:
+    """What the user may still read, checked now and not only when the alert was made: the alert
+    is not cancelled, its student is still theirs, and the school still shows that kind of data
+    to families."""
+    own = scope_students(select(Student.id), user)
+    conditions: list[ColumnElement[bool]] = [
+        NotificationLog.status == AlertStatus.SENT,
+        or_(NotificationLog.student_id.is_(None), NotificationLog.student_id.in_(own)),
+    ]
+    if user.role in (Role.PARENT, Role.STUDENT) and user.school_id is not None:
+        hidden = [
+            event
+            for event, rule in events.RULES.items()
+            if rule.portal is not None
+            and not await settings_service.get_bool(db, rule.portal, school_id=user.school_id)
+        ]
+        if hidden:
+            conditions.append(NotificationLog.event_type.not_in(hidden))
+    return conditions
+
+
+def _inbox(stmt: AnySelect, user: User, visible: list[ColumnElement[bool]]) -> AnySelect:
+    return scope_alerts(stmt, user).where(*visible)
 
 
 # ------------------------------------------------------------------ inbox
@@ -59,13 +81,15 @@ def _inbox(stmt: AnySelect, user: User) -> AnySelect:
 async def list_alerts(
     db: AsyncSession, user: User, *, unread_only: bool, page: int, page_size: int
 ) -> AlertPage:
+    visible = await _visible(db, user)
     stmt = _inbox(
         select(NotificationLog, Student.first_name, Student.last_name).outerjoin(
             Student, Student.id == NotificationLog.student_id
         ),
         user,
+        visible,
     )
-    count = _inbox(select(func.count(NotificationLog.id)), user)
+    count = _inbox(select(func.count(NotificationLog.id)), user, visible)
     if unread_only:
         stmt = stmt.where(NotificationLog.read_at.is_(None))
         count = count.where(NotificationLog.read_at.is_(None))
@@ -92,14 +116,16 @@ async def list_alerts(
 
 
 async def unread_count(db: AsyncSession, user: User) -> int:
-    stmt = _inbox(select(func.count(NotificationLog.id)), user).where(
+    visible = await _visible(db, user)
+    stmt = _inbox(select(func.count(NotificationLog.id)), user, visible).where(
         NotificationLog.read_at.is_(None)
     )
     return int(await db.scalar(stmt) or 0)
 
 
 async def mark_read(db: AsyncSession, user: User, alert_id: int) -> None:
-    stmt = _inbox(select(NotificationLog), user).where(NotificationLog.id == alert_id)
+    visible = await _visible(db, user)
+    stmt = _inbox(select(NotificationLog), user, visible).where(NotificationLog.id == alert_id)
     log = await db.scalar(stmt)
     if log is None:
         raise _not_found()
@@ -114,8 +140,8 @@ async def mark_all_read(db: AsyncSession, user: User) -> None:
         .where(
             NotificationLog.school_id == user.school_id,
             NotificationLog.recipient_user_id == user.id,
-            NotificationLog.status == AlertStatus.SENT,
             NotificationLog.read_at.is_(None),
+            *await _visible(db, user),
         )
         .values(read_at=utcnow())
     )
