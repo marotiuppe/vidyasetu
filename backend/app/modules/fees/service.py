@@ -1089,7 +1089,9 @@ def normalise_reference(value: str | None) -> str:
     """One form for a transaction number however it was typed: "UTR: 1234-5678" and
     "12345678" are the same."""
     cleaned = _REFERENCE_NOISE.sub("", (value or "").upper())
-    return _REFERENCE_PREFIX.sub("", cleaned)
+    stripped = _REFERENCE_PREFIX.sub("", cleaned)
+    # Never shorten a number so far that it stops identifying a transfer.
+    return stripped if len(stripped) >= 8 else cleaned
 
 
 async def reference_already_paid(
@@ -1099,18 +1101,21 @@ async def reference_already_paid(
     *,
     invoice_id: int | None = None,
     excluding: int | None = None,
+    methods: tuple[PaymentMethod, ...] = (),
 ) -> bool:
-    """True when a received transfer payment of the school (or of one invoice) has this
-    transaction number."""
+    """True when a received payment of the school (or of one invoice) has this transaction
+    number. Every payment method is looked at unless `methods` narrows it."""
     wanted = normalise_reference(reference)
-    if len(wanted) < 8:
+    # Words such as a bank's name, or a couple of digits, are not a transaction number.
+    if len(wanted) < 4 or not any(c.isdigit() for c in wanted):
         return False
     stmt = select(Payment.reference).where(
         Payment.school_id == school_id,
         Payment.status == PaymentStatus.RECEIVED,
-        Payment.method.in_(TRANSFER_METHODS),
         Payment.reference.is_not(None),
     )
+    if methods:
+        stmt = stmt.where(Payment.method.in_(methods))
     if invoice_id is not None:
         stmt = stmt.where(Payment.invoice_id == invoice_id)
     if excluding is not None:
@@ -1145,7 +1150,7 @@ async def record_payment(
         # The same transfer twice on one invoice is a double entry. Across invoices it is
         # allowed here: one transfer can pay the fees of two children.
         if data.method in TRANSFER_METHODS and await reference_already_paid(
-            db, school_id, data.reference, invoice_id=inv.id
+            db, school_id, data.reference, invoice_id=inv.id, methods=TRANSFER_METHODS
         ):
             raise ApiError(
                 409, "This transaction number is already recorded on this invoice",
