@@ -1,5 +1,7 @@
 """In-app alerts: the signed-in user's inbox, and the Automation page for school staff."""
 
+from typing import Any
+
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -146,6 +148,48 @@ async def mark_all_read(db: AsyncSession, user: User) -> None:
         .values(read_at=utcnow())
     )
     await db.commit()
+
+
+# ---------------------------------------- data export (see app/modules/datarights/export.py)
+
+
+def _export_row(log: NotificationLog) -> dict[str, Any]:
+    return {
+        "event": log.event_type.value,
+        "channel": log.channel,
+        "details": log.params or {},
+        "created_at": log.created_at,
+        "read_at": log.read_at,
+    }
+
+
+async def export_own(db: AsyncSession, user: User) -> list[dict[str, Any]]:
+    """The user's own alerts, limited to the ones they may still read in the app."""
+    stmt = _inbox(select(NotificationLog), user, await _visible(db, user))
+    rows = await db.scalars(stmt.order_by(NotificationLog.id))
+    return [{**_export_row(log), "student_id": log.student_id} for log in rows]
+
+
+async def export_student(
+    db: AsyncSession, actor: User, student_id: int, school_id: int
+) -> list[dict[str, Any]]:
+    """Alerts about one student, for a student record export. The caller has already checked that
+    the student is in the actor's scope. A parent gets only their own alerts, since another
+    guardian's alerts and read times are not theirs; staff get every recipient, cancelled too."""
+    about = (NotificationLog.student_id == student_id, NotificationLog.school_id == school_id)
+    if actor.role == Role.PARENT:
+        stmt = _inbox(select(NotificationLog), actor, await _visible(db, actor)).where(*about)
+        rows = await db.scalars(stmt.order_by(NotificationLog.id))
+        return [_export_row(log) for log in rows]
+    result = await db.execute(
+        select(NotificationLog, User.full_name)
+        .join(User, User.id == NotificationLog.recipient_user_id)
+        .where(*about)
+        .order_by(NotificationLog.id)
+    )
+    return [
+        {**_export_row(log), "recipient": name, "status": log.status.value} for log, name in result
+    ]
 
 
 # ------------------------------------------------------------- automation
