@@ -34,6 +34,7 @@ from app.modules.admissions.assistant_schemas import (
 )
 from app.modules.audit import service as audit
 from app.modules.branches.models import Branch
+from app.modules.schools.models import School
 from app.modules.settings import service as settings_service
 from app.modules.users.models import Role, User
 
@@ -157,6 +158,10 @@ async def submit_lead(db: AsyncSession, code: str, data: LeadIn) -> LeadReferenc
         if found is None:
             raise _unprocessable("Class does not belong to the chosen branch", "invalid_class")
 
+    # One enquiry at a time per school, so a double click cannot pass the repeat check twice and
+    # the daily cap holds. NO KEY UPDATE leaves other inserts that refer to the school free.
+    lock = select(School.id).where(School.id == school.id).with_for_update(key_share=True)
+    await db.execute(lock)
     now = utcnow()
     window_start = now - DEDUPE_WINDOW
     open_recent = await db.execute(
