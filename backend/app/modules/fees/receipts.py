@@ -38,7 +38,7 @@ from app.modules.fees.receipt_schemas import (
     ReceiptSubmissionPage,
 )
 from app.modules.fees.schemas import PaymentCreate
-from app.modules.fees.service import record_payment, today
+from app.modules.fees.service import record_payment, reference_already_paid, today
 from app.modules.settings import service as settings_service
 from app.modules.students.models import Student
 from app.modules.users.models import User
@@ -52,7 +52,7 @@ _PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 _JPEG_MAGIC = b"\xff\xd8\xff"
 _UTR_SPACES = re.compile(r"\s+")
 _UTR_VALID = re.compile(r"[A-Z0-9]{8,35}")
-# Decoding an image is memory-hungry and the server is small.
+# Decoding an image is memory-hungry and the server is small: nobody queues for a slot.
 _IMAGE_SLOTS = asyncio.Semaphore(2)
 
 
@@ -132,15 +132,7 @@ async def _check_utr_not_paid(
     db: AsyncSession, school_id: int, utr: str, *, excluding: int | None = None
 ) -> None:
     """Raise 409 when a received payment (for example one the office typed in) has this UTR."""
-    reference = func.upper(func.replace(Payment.reference, " ", ""))
-    stmt = select(Payment.id).where(
-        Payment.school_id == school_id,
-        Payment.status == PaymentStatus.RECEIVED,
-        reference == utr,
-    )
-    if excluding is not None:
-        stmt = stmt.where(Payment.id != excluding)
-    if await db.scalar(stmt.limit(1)) is not None:
+    if await reference_already_paid(db, school_id, utr, excluding=excluding):
         raise ApiError(409, "A payment with this UTR number is already recorded", "duplicate_utr")
 
 
@@ -280,8 +272,17 @@ async def submit(
     )
     if inv is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Invoice not found")
+    await _check_utr_not_paid(db, school_id, utr)
+    # No transaction (and so no lock or connection) is held while the image is decoded.
+    await db.commit()
+    if _IMAGE_SLOTS.locked():
+        raise ApiError(429, "The server is busy, try again in a moment", "busy")
+    async with _IMAGE_SLOTS:
+        image, content_type = await run_in_threadpool(normalise_receipt_image, data)
+    digest = hashlib.sha256(image).hexdigest()
     # Same row lock that payments take, so two uploads or a payment and an upload cannot race.
     await db.execute(update(Invoice).where(Invoice.id == inv.id).values(updated_at=utcnow()))
+    await db.refresh(inv)
     if inv.status_cancelled:
         raise ApiError(409, "This invoice is cancelled", "invoice_cancelled")
     received = int(
@@ -311,10 +312,6 @@ async def submit(
             "Receipts for this invoice are already waiting for review",
             "too_many_pending",
         )
-    await _check_utr_not_paid(db, school_id, utr)
-    async with _IMAGE_SLOTS:
-        image, content_type = await run_in_threadpool(normalise_receipt_image, data)
-    digest = hashlib.sha256(image).hexdigest()
     await _check_duplicates(db, school_id, utr, digest)
 
     branch_id = inv.branch_id

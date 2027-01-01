@@ -1,5 +1,6 @@
 import csv
 import io
+import re
 from collections import defaultdict
 from collections.abc import Awaitable, Callable, Collection
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.core.errors import ApiError
 from app.core.schema_types import ImportRowError, RowRejected
 from app.core.tenant import scope_branches, scope_fees, scope_students
 from app.db.base import utcnow
@@ -1077,6 +1079,45 @@ async def cancel_invoice(
 # ---- payments ----
 
 
+_REFERENCE_NOISE = re.compile(r"[^A-Z0-9]")
+_REFERENCE_PREFIX = re.compile(r"^(?:(?:UPI|UTR|RRN|REF|TXN|NO|ID)(?=[A-Z]*[0-9]))+")
+# Methods whose reference is a bank transaction number.
+TRANSFER_METHODS = (PaymentMethod.UPI, PaymentMethod.BANK, PaymentMethod.ONLINE)
+
+
+def normalise_reference(value: str | None) -> str:
+    """One form for a transaction number however it was typed: "UTR: 1234-5678" and
+    "12345678" are the same."""
+    cleaned = _REFERENCE_NOISE.sub("", (value or "").upper())
+    return _REFERENCE_PREFIX.sub("", cleaned)
+
+
+async def reference_already_paid(
+    db: AsyncSession,
+    school_id: int,
+    reference: str | None,
+    *,
+    invoice_id: int | None = None,
+    excluding: int | None = None,
+) -> bool:
+    """True when a received transfer payment of the school (or of one invoice) has this
+    transaction number."""
+    wanted = normalise_reference(reference)
+    if len(wanted) < 8:
+        return False
+    stmt = select(Payment.reference).where(
+        Payment.school_id == school_id,
+        Payment.status == PaymentStatus.RECEIVED,
+        Payment.method.in_(TRANSFER_METHODS),
+        Payment.reference.is_not(None),
+    )
+    if invoice_id is not None:
+        stmt = stmt.where(Payment.invoice_id == invoice_id)
+    if excluding is not None:
+        stmt = stmt.where(Payment.id != excluding)
+    return any(normalise_reference(found) == wanted for found in await db.scalars(stmt))
+
+
 async def record_payment(
     db: AsyncSession,
     actor: User,
@@ -1101,6 +1142,15 @@ async def record_payment(
         balance = inv.gross_paise - inv.discount_paise - inv.carried_forward_paise - paid
         if data.amount_paise > balance:
             raise _conflict("Amount exceeds the invoice balance")
+        # The same transfer twice on one invoice is a double entry. Across invoices it is
+        # allowed here: one transfer can pay the fees of two children.
+        if data.method in TRANSFER_METHODS and await reference_already_paid(
+            db, school_id, data.reference, invoice_id=inv.id
+        ):
+            raise ApiError(
+                409, "This transaction number is already recorded on this invoice",
+                "duplicate_reference",
+            )
         number_year = day.year
         prefix = await settings_service.get_str(db, "fees.receipt_prefix", school_id=school_id)
         receipt_prefix = f"{prefix or 'RCT'}-{number_year}-"
